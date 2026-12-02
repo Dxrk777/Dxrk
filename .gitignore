@@ -48,6 +48,7 @@ agent/skills/
 .atl/
 .agents/
 .claude/
+.claude-flow/
 .opencode/
 .windsurf/
 .memory/

@@ -1,0 +1,30 @@
+{
+  "$schema": "https://opencode.ai/config.json",
+  "mcp": {
+    "servers": {
+      "ruflo": {
+        "type": "local",
+        "command": [
+          "npx",
+          "-y",
+          "ruflo@3.80.9",
+          "mcp",
+          "start"
+        ],
+        "environment": {
+          "npm_config_update_notifier": "false",
+          "CLAUDE_FLOW_MODE": "v3",
+          "CLAUDE_FLOW_HOOKS_ENABLED": "true",
+          "CLAUDE_FLOW_TOPOLOGY": "mesh",
+          "CLAUDE_FLOW_MAX_AGENTS": "5",
+          "CLAUDE_FLOW_MEMORY_BACKEND": "memory"
+        },
+        "protocol": "legacy",
+        "timeout": {
+          "startup": 60000,
+          "catalog": 60000
+        }
+      }
+    }
+  }
+}
