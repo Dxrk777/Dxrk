@@ -550,7 +550,7 @@ def _is_writable_dir(directory: str) -> bool:
         os.close(fd)
         os.unlink(path)
         return True
-    except (OSError, PermissionError):
+    except OSError, PermissionError:
         return False
 
 
