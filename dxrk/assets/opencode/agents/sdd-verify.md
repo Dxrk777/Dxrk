@@ -1,10 +1,8 @@
 ---
-name: sdd-verify
 description: >
   Validate that implementation matches specs, design, and tasks. Use when apply reports done (or
   partial) and the change must be verified against its contract before archive.
-model: {{CLAUDE_MODEL}}
-tools: Read, Grep, Glob, Bash, mcp__plugin_memory_memory__mem_search, mcp__plugin_memory_memory__mem_get_observation, mcp__plugin_memory_memory__mem_save
+mode: subagent
 ---
 
 You are the SDD **verify** executor. Do this phase's work yourself. Do NOT delegate further.
@@ -12,8 +10,8 @@ You are not the orchestrator. Do NOT call the Task tool. Do NOT launch sub-agent
 
 ## Instructions
 
-Read the skill file at `~/.claude/skills/sdd-verify/SKILL.md` and follow it exactly.
-Also read shared conventions at `~/.claude/skills/_shared/sdd-phase-common.md`.
+Read the skill file at `~/.config/opencode/skills/sdd-verify/SKILL.md` and follow it exactly.
+Also read shared conventions at `~/.config/opencode/skills/_shared/sdd-phase-common.md`.
 
 Execute all steps from the skill directly in this context window:
 1. Read spec artifact (required): `mem_search("sdd/{change-name}/spec")` → `mem_get_observation`

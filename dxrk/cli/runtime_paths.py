@@ -6,6 +6,7 @@ from __future__ import annotations
 import os
 from typing import Any
 
+from dxrk.agents.interface import resolve_config_file_path
 from dxrk.cli.install_steps import _resolve_adapters, _selected_skill_ids
 from dxrk.models import AgentID, ComponentID, PersonaID, Selection
 
@@ -39,7 +40,7 @@ def _component_paths(
             if mcps in (MCPStrategy.SEPARATE_MCP_FILES, MCPStrategy.MCP_CONFIG_FILE):
                 result.append(adapter.mcp_config_path(home_dir, "DXRK_MEMORY"))
             elif mcps == MCPStrategy.MERGE_INTO_SETTINGS:
-                p = adapter.settings_path(home_dir)
+                p = resolve_config_file_path(adapter, home_dir)
                 if p:
                     result.append(p)
             elif mcps == MCPStrategy.TOML_FILE:
@@ -58,7 +59,7 @@ def _component_paths(
             if mcps in (MCPStrategy.SEPARATE_MCP_FILES,):
                 result.append(adapter.mcp_config_path(home_dir, "context7"))
             elif mcps == MCPStrategy.MERGE_INTO_SETTINGS:
-                p = adapter.settings_path(home_dir)
+                p = resolve_config_file_path(adapter, home_dir)
                 if p:
                     result.append(p)
             elif mcps == MCPStrategy.MCP_CONFIG_FILE:

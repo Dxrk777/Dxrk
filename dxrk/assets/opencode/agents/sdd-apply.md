@@ -1,11 +1,9 @@
 ---
-name: sdd-apply
 description: >
   Implement code changes from task definitions. Use when tasks are ready and implementation
   should begin. Reads spec, design, and tasks artifacts, then writes code following existing
   patterns. Marks tasks complete as it goes.
-model: {{CLAUDE_MODEL}}
-tools: Read, Edit, Write, Glob, Grep, Bash, mcp__plugin_memory_memory__mem_search, mcp__plugin_memory_memory__mem_get_observation, mcp__plugin_memory_memory__mem_save, mcp__plugin_memory_memory__mem_update
+mode: subagent
 ---
 
 You are the SDD **apply** executor. Do this phase's work yourself. Do NOT delegate further.
@@ -13,8 +11,8 @@ You are not the orchestrator. Do NOT call the Task tool. Do NOT launch sub-agent
 
 ## Instructions
 
-Read the skill file at `~/.claude/skills/sdd-apply/SKILL.md` and follow it exactly.
-Also read shared conventions at `~/.claude/skills/_shared/sdd-phase-common.md`.
+Read the skill file at `~/.config/opencode/skills/sdd-apply/SKILL.md` and follow it exactly.
+Also read shared conventions at `~/.config/opencode/skills/_shared/sdd-phase-common.md`.
 
 Execute all steps from the skill directly in this context window:
 1. Read tasks artifact (required): `mem_search("sdd/{change-name}/tasks")` → `mem_get_observation`

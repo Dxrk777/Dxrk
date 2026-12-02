@@ -241,7 +241,7 @@ class TestVerifyContractMatchesInjects:
         from dxrk.models import ComponentID, Selection
 
         paths = _component_paths(str(tmp_path), Selection(), [OpenCodeAdapter()], ComponentID.CONTEXT7)
-        assert any(p.endswith("settings.json") for p in paths)
+        assert any(p.endswith("opencode.json") for p in paths)
         assert not any(p.endswith("mcp.json") for p in paths)
 
     def test_verify_file_exists_passes_for_dirs(self, tmp_path):

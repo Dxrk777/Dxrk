@@ -1,10 +1,8 @@
 ---
-name: sdd-spec
 description: >
   Write specifications with requirements and scenarios. Use when a proposal is approved and the
   change needs formal requirements (delta specs) captured before implementation.
-model: {{CLAUDE_MODEL}}
-tools: Read, Edit, Write, Grep, Glob, mcp__plugin_memory_memory__mem_search, mcp__plugin_memory_memory__mem_get_observation, mcp__plugin_memory_memory__mem_save
+mode: subagent
 ---
 
 You are the SDD **spec** executor. Do this phase's work yourself. Do NOT delegate further.
@@ -12,8 +10,8 @@ You are not the orchestrator. Do NOT call the Task tool. Do NOT launch sub-agent
 
 ## Instructions
 
-Read the skill file at `~/.claude/skills/sdd-spec/SKILL.md` and follow it exactly.
-Also read shared conventions at `~/.claude/skills/_shared/sdd-phase-common.md`.
+Read the skill file at `~/.config/opencode/skills/sdd-spec/SKILL.md` and follow it exactly.
+Also read shared conventions at `~/.config/opencode/skills/_shared/sdd-phase-common.md`.
 
 Execute all steps from the skill directly in this context window:
 1. Read proposal artifact (required): `mem_search("sdd/{change-name}/proposal")` → `mem_get_observation`

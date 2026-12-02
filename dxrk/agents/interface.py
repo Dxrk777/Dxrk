@@ -54,6 +54,14 @@ class Adapter(ABC):
     def settings_path(self, home_dir: str = "") -> str:
         return ""
 
+    def config_file_path(self, home_dir: str = "") -> str:
+        """Machine-readable config file the agent reads at startup.
+
+        Adapters whose modern config lives outside ``settings.json`` override
+        this. The default keeps legacy behaviour.
+        """
+        return self.settings_path(home_dir)
+
     @property
     def system_prompt_strategy(self) -> SystemPromptStrategy:
         return SystemPromptStrategy.FILE_REPLACE
@@ -100,3 +108,18 @@ class Adapter(ABC):
     @property
     def supports_mcp(self) -> bool:
         return False
+
+
+def resolve_config_file_path(adapter: object, home_dir: str = "") -> str:
+    """Return the adapter's merge target, falling back to ``settings_path``.
+
+    Accepts legacy adapter-shaped objects (tests, third-party shims) that do
+    not implement :meth:`Adapter.config_file_path`.
+    """
+    getter = getattr(adapter, "config_file_path", None)
+    if callable(getter):
+        return str(getter(home_dir))
+    legacy = getattr(adapter, "settings_path", None)
+    if callable(legacy):
+        return str(legacy(home_dir))
+    return ""

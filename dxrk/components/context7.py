@@ -8,6 +8,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass, field
 
+from dxrk.agents.interface import resolve_config_file_path
 from dxrk.components import filemerge
 from dxrk.models import AgentID, MCPStrategy
 
@@ -21,6 +22,12 @@ _DEFAULT_CONTEXT7_OVERLAY_JSON = (
 )
 
 _OPENCODE_CONTEXT7_OVERLAY_JSON = (
+    b'{\n  "mcp": {\n    "servers": {\n      "context7": {\n'
+    b'        "type": "remote",\n        "url": "https://mcp.context7.com/mcp"\n'
+    b"      }\n    }\n  }\n}\n"
+)
+
+_KILOCODE_CONTEXT7_OVERLAY_JSON = (
     b'{\n  "mcp": {\n    "context7": {\n'
     b'      "type": "remote",\n      "url": "https://mcp.context7.com/mcp",\n      "enabled": true\n    }\n  }\n}\n'
 )
@@ -99,12 +106,14 @@ def _inject_separate_file(home_dir: str, adapter) -> InjectionResult:
 
 
 def _inject_merge_into_settings(home_dir: str, adapter) -> InjectionResult:
-    settings_path = adapter.settings_path(home_dir)
+    settings_path = resolve_config_file_path(adapter, home_dir)
     if not settings_path:
         return InjectionResult()
 
-    if adapter.agent in (AgentID.OPENCODE, AgentID.KILOCODE):
+    if adapter.agent == AgentID.OPENCODE:
         overlay = opencode_context7_overlay_json()
+    elif adapter.agent == AgentID.KILOCODE:
+        overlay = _KILOCODE_CONTEXT7_OVERLAY_JSON
     else:
         overlay = default_context7_overlay_json()
 

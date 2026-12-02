@@ -44,9 +44,7 @@ class TestResolveProfileStrategy:
         assert result == SDDProfileStrategyID.GENERATED_MULTI
 
     def test_resolves_to_explicit_value(self, tmp_path):
-        result = sdd.resolve_profile_strategy(
-            str(tmp_path), SDDProfileStrategyID.EXTERNAL_SINGLE_ACTIVE
-        )
+        result = sdd.resolve_profile_strategy(str(tmp_path), SDDProfileStrategyID.EXTERNAL_SINGLE_ACTIVE)
         assert result == SDDProfileStrategyID.EXTERNAL_SINGLE_ACTIVE
 
 
@@ -97,6 +95,7 @@ class TestReadCurrentModelAssignments:
 class TestInject:
     def test_inject_minimal_opencode(self, tmp_path):
         from dxrk.agents.opencode.adapter import OpenCodeAdapter
+
         adapter = OpenCodeAdapter()
         result = sdd.inject(
             home_dir=str(tmp_path),
@@ -112,11 +111,13 @@ class TestInject:
             strict_tdd=False,
         )
         assert result.Changed is True
-        settings = tmp_path / ".config" / "opencode" / "settings.json"
-        assert settings.exists()
+        agents_dir = tmp_path / ".config" / "opencode" / "agents"
+        assert (agents_dir / "sdd-apply.md").exists()
+        assert not (tmp_path / ".config" / "opencode" / "settings.json").exists()
 
     def test_inject_minimal_claude(self, tmp_path):
         from dxrk.agents.claude.adapter import ClaudeAdapter
+
         adapter = ClaudeAdapter()
         result = sdd.inject(
             home_dir=str(tmp_path),
@@ -141,6 +142,7 @@ class TestInject:
 class TestClaudeModelAlias:
     def test_resolve_claude_model_alias(self):
         from dxrk.components.sdd import _resolve_claude_model_alias
+
         alias = _resolve_claude_model_alias(
             {"sdd-init": "claude-sonnet-4-20250514"},
             "sdd-init",
@@ -149,8 +151,10 @@ class TestClaudeModelAlias:
 
     def test_resolve_defaults_to_sonnet(self):
         from dxrk.components.sdd import _resolve_claude_model_alias
+
         alias = _resolve_claude_model_alias({}, "unknown-phase")
         assert alias == ClaudeModelAlias.SONNET
+
 
 import sys
 

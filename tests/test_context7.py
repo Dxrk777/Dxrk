@@ -61,11 +61,14 @@ class TestInject:
 
     def test_inject_merge_into_settings_opencode(self, tmp_path):
         from dxrk.agents.opencode.adapter import OpenCodeAdapter
+
         adapter = OpenCodeAdapter()
         result = context7.inject(str(tmp_path), adapter)
         assert result.Changed is True
-        settings = tmp_path / ".config" / "opencode" / "settings.json"
-        assert settings.exists()
+        config = tmp_path / ".config" / "opencode" / "opencode.json"
+        assert config.exists()
+        data = json.loads(config.read_text())
+        assert data["mcp"]["servers"]["context7"]["type"] == "remote"
 
     def test_inject_mcp_config_file_default(self, tmp_path):
         adapter = FakeAdapter(AgentID.CURSOR)
@@ -117,7 +120,10 @@ class TestOverlayAccessors:
 
     def test_opencode_overlay(self):
         data = json.loads(context7.opencode_context7_overlay_json())
-        assert data["mcp"]["context7"]["type"] == "remote"
+        server = data["mcp"]["servers"]["context7"]
+        assert server["type"] == "remote"
+        assert server["url"] == "https://mcp.context7.com/mcp"
+        assert "enabled" not in server
 
     def test_vscode_overlay(self):
         data = json.loads(context7.vscode_context7_overlay_json())

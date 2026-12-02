@@ -1553,7 +1553,7 @@ class TestSddInjectBranches:
         opts = sdd.InjectOptions(
             opencode_model_assignments={
                 "sdd-orchestrator": ModelAssignment("opencode", "model-x"),
-                "sdd-init": ModelAssignment("opencode", "model-y"),
+                "sdd-explore": ModelAssignment("opencode", "model-y"),
                 "sdd-archive": ModelAssignment("", ""),
             },
             profiles=[
@@ -1568,13 +1568,17 @@ class TestSddInjectBranches:
         )
         result = sdd.inject(str(tmp_path), OpenCodeAdapter(), SDDModeID.MULTI, opts)
         assert result.Changed is True
+        # V2: Markdown agents carry per-phase models; settings.json is left alone.
         merged = json.loads(settings.read_text(encoding="utf-8"))
-        assert merged["agent"]["sdd-init"]["model"] == "opencode/model-y"
-        assert merged["agent"]["dxrk"]["model"] == "opencode/model-x"
-        assert "model" not in merged["agent"]["sdd-apply"]
-        assert "sdd-orchestrator-blue" in merged["agent"]
+        assert merged["agent"]["sdd-init"]["model"] == "opencode/keep-me"
+        assert "sdd-orchestrator-blue" not in merged["agent"]
+        agents_dir = Path(str(tmp_path)) / ".config" / "opencode" / "agents"
+        explore_agent = (agents_dir / "sdd-explore.md").read_text(encoding="utf-8")
+        apply_agent = (agents_dir / "sdd-apply.md").read_text(encoding="utf-8")
+        assert "model: opencode/model-y" in explore_agent
+        assert "model:" not in apply_agent.split("---")[1]
         assert (Path(str(tmp_path)) / ".config" / "opencode" / "plugins" / "background-agents.ts").exists()
-        assert (Path(str(tmp_path)) / ".config" / "opencode" / "prompts" / "sdd" / "sdd-init.md").exists()
+        assert not (Path(str(tmp_path)) / ".config" / "opencode" / "prompts" / "sdd" / "sdd-init.md").exists()
         sdd.inject(str(tmp_path), OpenCodeAdapter(), SDDModeID.MULTI, opts)
 
     def test_empty_commands_dir(self, tmp_path: Path) -> None:

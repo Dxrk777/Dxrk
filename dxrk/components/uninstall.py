@@ -13,6 +13,7 @@ from collections.abc import Callable
 from dataclasses import dataclass, field
 from typing import Any, cast
 
+from dxrk.agents.interface import resolve_config_file_path
 from dxrk.components import filemerge
 from dxrk.components import gga as _gga
 from dxrk.components import permissions as _permissions
@@ -441,9 +442,9 @@ def _context7_operations(adapter, home_dir: str) -> list[Operation]:
         ops.append(_remove_dir_if_empty(os.path.dirname(path)))
 
     elif mcp == MCPStrategy.MERGE_INTO_SETTINGS:
-        path = adapter.settings_path(home_dir)
+        path = resolve_config_file_path(adapter, home_dir)
         if adapter.agent == AgentID.OPENCODE:
-            ops.append(_rewrite_json_file(path, ["mcp", "context7"]))
+            ops.append(_rewrite_json_file(path, ["mcp", "servers", "context7"]))
         else:
             ops.append(_rewrite_json_file(path, ["mcpServers", "context7"]))
 
@@ -468,7 +469,7 @@ def _memory_targets(adapter, home_dir: str) -> list[str]:
     if mcp in (MCPStrategy.SEPARATE_MCP_FILES, MCPStrategy.MCP_CONFIG_FILE):
         targets.append(adapter.mcp_config_path(home_dir, "memory"))
     elif mcp == MCPStrategy.MERGE_INTO_SETTINGS:
-        targets.append(adapter.settings_path(home_dir))
+        targets.append(resolve_config_file_path(adapter, home_dir))
     elif mcp == MCPStrategy.TOML_FILE:
         targets.append(adapter.mcp_config_path(home_dir, "DXRK_MEMORY"))
         targets.append(os.path.join(home_dir, ".codex", "memory-instructions.md"))
@@ -488,9 +489,9 @@ def _memory_operations(adapter, home_dir: str) -> list[Operation]:
         ops.append(_remove_dir_if_empty(os.path.dirname(path)))
 
     elif mcp == MCPStrategy.MERGE_INTO_SETTINGS:
-        path = adapter.settings_path(home_dir)
+        path = resolve_config_file_path(adapter, home_dir)
         if adapter.agent == AgentID.OPENCODE:
-            ops.append(_rewrite_json_file(path, ["mcp", "memory"]))
+            ops.append(_rewrite_json_file(path, ["mcp", "servers", "DXRK_MEMORY"]))
         else:
             ops.append(_rewrite_json_file(path, ["mcpServers", "memory"]))
 

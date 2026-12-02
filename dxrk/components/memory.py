@@ -19,6 +19,7 @@ from io import BytesIO
 from typing import Any
 from urllib.request import Request, urlopen
 
+from dxrk.agents.interface import resolve_config_file_path
 from dxrk.components import filemerge
 from dxrk.components.assets import must_read
 from dxrk.models import AgentID
@@ -121,8 +122,21 @@ def _DXRK_MEMORY_server_json_with_cmd(cmd: str) -> bytes:
 
 
 def _DXRK_MEMORY_overlay_json(agent_id: AgentID, cmd: str) -> bytes:
-    if agent_id in (AgentID.OPENCODE, AgentID.KILOCODE):
+    if agent_id == AgentID.OPENCODE:
         cfg: dict[str, Any] = {
+            "mcp": {
+                "servers": {
+                    "DXRK_MEMORY": {
+                        "__replace__": {
+                            "type": "local",
+                            "command": [cmd] + filemerge.memory_mcp_args(cmd),
+                        }
+                    }
+                }
+            }
+        }
+    elif agent_id == AgentID.KILOCODE:
+        cfg = {
             "mcp": {
                 "DXRK_MEMORY": {
                     "__replace__": {
@@ -175,7 +189,7 @@ def inject(home_dir: str, adapter) -> InjectionResult:
         files.append(mcp_path)
 
     elif strategy == MCPStrategy.MERGE_INTO_SETTINGS:
-        settings_path = adapter.settings_path(home_dir)
+        settings_path = resolve_config_file_path(adapter, home_dir)
         if settings_path:
             cmd = _stable_DXRK_MEMORY_command_for_merged_config(settings_path, adapter.agent)
             overlay = _DXRK_MEMORY_overlay_json(adapter.agent, cmd)
@@ -356,7 +370,13 @@ def _existing_merged_DXRK_MEMORY_command(raw: bytes, agent_id: AgentID) -> tuple
     server = None
     if agent_id == AgentID.OPENCODE:
         mcp = root.get("mcp", {})
-        server = mcp.get("DXRK_MEMORY") if isinstance(mcp, dict) else None
+        if isinstance(mcp, dict):
+            servers = mcp.get("servers")
+            if isinstance(servers, dict):
+                server = servers.get("DXRK_MEMORY")
+            else:
+                # Legacy Dxrk installs wrote the server directly under mcp.
+                server = mcp.get("DXRK_MEMORY")
     elif agent_id == AgentID.VSCODE_COPILOT:
         servers = root.get("servers", {})
         server = servers.get("DXRK_MEMORY") if isinstance(servers, dict) else None

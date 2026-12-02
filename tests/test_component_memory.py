@@ -135,11 +135,12 @@ class TestInject:
         adapter = OpenCodeAdapter()
         result = memory.inject(str(tmp_path), adapter)
         assert result.Changed is True
-        settings = tmp_path / ".config" / "opencode" / "settings.json"
-        assert settings.exists()
-        data = json.loads(settings.read_text())
+        config = tmp_path / ".config" / "opencode" / "opencode.json"
+        assert config.exists()
+        data = json.loads(config.read_text())
         assert "mcp" in data
-        assert "DXRK_MEMORY" in data["mcp"]
+        assert "DXRK_MEMORY" in data["mcp"]["servers"]
+        assert json.loads(config.read_text())["mcp"]["servers"]["DXRK_MEMORY"]["type"] == "local"
 
 
 class TestLookPath:

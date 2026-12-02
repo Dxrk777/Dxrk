@@ -643,8 +643,10 @@ def inject(
                 changed = changed or wr.Changed
                 files.append(out_path)
 
-    # 2b. OpenCode agent definitions merge
-    if adapter.agent in (AgentID.OPENCODE, AgentID.KILOCODE):
+    # 2b. KiloCode agent definitions merge (V1 JSON overlay).
+    # OpenCode V2 uses Markdown agents from step 3c instead — its JSON
+    # `agent`/`prompt`/`permission` keys are deprecated and silently ignored.
+    if adapter.agent == AgentID.KILOCODE:
         settings_path = adapter.settings_path(home_dir)
         if settings_path:
             overlay_content = _must_read(_overlay_asset_path(sdd_mode))
@@ -683,16 +685,15 @@ def inject(
                 changed = changed or profile_result[0].Changed
                 profile_result[1]
 
-            # Managed OpenCode plugin expected by verify/uninstall: copy the
-            # background-agents.ts asset (OpenCode only, not KiloCode).
-            if adapter.agent == AgentID.OPENCODE:
-                plugin_dir = os.path.join(home_dir, ".config", "opencode", "plugins")
-                os.makedirs(plugin_dir, mode=0o755, exist_ok=True)
-                plugin_src = _must_read("opencode/plugins/background-agents.ts")
-                plugin_out = os.path.join(plugin_dir, "background-agents.ts")
-                wr = filemerge.write_file_atomic(plugin_out, plugin_src.encode("utf-8"), 0o644)
-                changed = changed or wr.Changed
-                files.append(plugin_out)
+    # 2b-bis. Managed OpenCode plugin expected by verify/uninstall.
+    if adapter.agent == AgentID.OPENCODE:
+        plugin_dir = os.path.join(home_dir, ".config", "opencode", "plugins")
+        os.makedirs(plugin_dir, mode=0o755, exist_ok=True)
+        plugin_src = _must_read("opencode/plugins/background-agents.ts")
+        plugin_out = os.path.join(plugin_dir, "background-agents.ts")
+        wr = filemerge.write_file_atomic(plugin_out, plugin_src.encode("utf-8"), 0o644)
+        changed = changed or wr.Changed
+        files.append(plugin_out)
 
     # 3. SDD skill files
     if adapter.supports_skills:
@@ -777,6 +778,9 @@ def inject(
                 phase = fname.rsplit(".", 1)[0]
                 alias = _resolve_claude_model_alias(opts.claude_model_assignments, phase)
                 content = content.replace("{{CLAUDE_MODEL}}", adapter.claude_model_id(alias))
+            if adapter.agent == AgentID.OPENCODE:
+                phase = fname.rsplit(".", 1)[0]
+                content = _inject_opencode_model_frontmatter(content, phase, opts.opencode_model_assignments)
             out_path = os.path.join(agents_dir, fname)
             wr = filemerge.write_file_atomic(out_path, content.encode("utf-8"), 0o644)
             changed = changed or wr.Changed
@@ -784,6 +788,33 @@ def inject(
                 files.append(out_path)
 
     return InjectionResult(Changed=changed, Files=files)
+
+
+def _inject_opencode_model_frontmatter(
+    content: str,
+    phase: str,
+    assignments: dict[str, ModelAssignment],
+) -> str:
+    """Insert a V2 `model:` key into a sub-agent's YAML frontmatter.
+
+    OpenCode V2 resolves models per agent from Markdown frontmatter using the
+    `provider/model` form. Templates ship without a model so the installer can
+    honour the user's selection.
+    """
+    assignment = assignments.get(phase) or assignments.get("default")
+    if assignment is None:
+        return content
+    if not assignment.provider_id or not assignment.model_id:
+        return content
+    if not content.startswith("---\n"):
+        return content
+    end = content.find("\n---", 4)
+    if end == -1:
+        return content
+    frontmatter = "\n" + content[4:end]
+    if "\nmodel:" in frontmatter:
+        return content
+    return content[:end] + f"\nmodel: {assignment.full_id()}" + content[end:]
 
 
 def _inline_opencode_sdd_prompts(

@@ -46,6 +46,11 @@ class OpenCodeAdapter(Adapter):
     def settings_path(self, home_dir: str = "") -> str:
         return str(Path(home_dir) / ".config" / "opencode" / "settings.json")
 
+    def config_file_path(self, home_dir: str = "") -> str:
+        # V2 reads opencode.json/opencode.jsonc; a plain JSON file lets Dxrk
+        # merge without parsing (or clobbering) user comments in the JSONC.
+        return str(Path(home_dir) / ".config" / "opencode" / "opencode.json")
+
     @property
     def system_prompt_strategy(self) -> SystemPromptStrategy:
         return SystemPromptStrategy.FILE_REPLACE
