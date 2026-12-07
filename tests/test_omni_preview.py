@@ -4,6 +4,7 @@
 from __future__ import annotations
 
 import json
+import os
 from pathlib import Path
 
 import pytest
@@ -70,7 +71,10 @@ def test_discover_runs_filters_and_orders(tmp_path: Path) -> None:
     (first / "final.mp4").write_bytes(b"v")
     (first / "contact_sheet.png").write_bytes(b"c")
     second = _run(root, "second", {"status": "failed", "longform": True, "progress": "bad"})
-    _run(root, "third", {"created_at": "2026-01-01T00:00:00"})
+    third = _run(root, "third", {"created_at": "2026-01-01T00:00:00"})
+    os.utime(first, (1000, 1000))
+    os.utime(second, (2000, 2000))
+    os.utime(third, (3000, 3000))
     _run(root, ".hidden", {"status": "ok"})
     (root / "not-a-run").write_text("x", encoding="utf-8")
     (root / "broken").mkdir()
@@ -125,6 +129,12 @@ def test_read_log_tail(tmp_path: Path) -> None:
     assert preview.read_log_tail(log, max_bytes=10) == "x" * 10
     with pytest.raises(preview.PreviewError, match="positivo"):
         preview.read_log_tail(log, max_bytes=0)
+
+
+def test_read_log_tail_normalizes_line_endings(tmp_path: Path) -> None:
+    log = tmp_path / "engine.log"
+    log.write_bytes(b"one\r\ntwo\r\n")
+    assert preview.read_log_tail(log) == "one\ntwo\n"
 
 
 def test_read_log_tail_wraps_os_error(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:

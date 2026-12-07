@@ -126,7 +126,8 @@ def read_log_tail(path: Path, max_bytes: int = 64_000) -> str:
                 data = handle.read()
     except OSError as exc:
         raise PreviewError(f"no pude leer el log {path}: {exc}") from exc
-    return data.decode("utf-8", errors="replace")
+    text = data.decode("utf-8", errors="replace")
+    return text.replace("\r\n", "\n").replace("\r", "\n")
 
 
 __all__ = [
