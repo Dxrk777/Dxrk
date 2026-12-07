@@ -27,9 +27,9 @@ classifiers = [
 
 dependencies = [
     "textual>=8.2.8,<9.0",
-    "httpx>=0.28.1,<1.0",
+    "httpx>=0.29.0,<1.0",
     "PyYAML>=6.0.4",
-    "cryptography>=50.0.2,<51.0",
+    "cryptography>=51.0.0,<52.0",
     "beautifulsoup4>=4.15.0,<5",
     "psutil>=7.2.2",
     "urllib3>=2.8.0",
@@ -46,11 +46,11 @@ Issues = "https://github.com/Dxrk777/Dxrk/issues"
 dxrk-py = "dxrk.__main__:main"
 
 [project.optional-dependencies]
-dev = ["pytest>=9.2.0", "pytest-cov>=7.1.0", "coverage>=7.17.5", "pytest-asyncio>=1.5.0"]
+dev = ["pytest>=9.2.0", "pytest-cov>=7.1.0", "coverage>=7.18.0", "pytest-asyncio>=1.5.0"]
 typecheck = ["mypy>=2.4.1", "pytest>=9.2.0"]
 swe = ["fire>=0.7.1", "python-dotenv>=1.2.4"]
 bench = ["pytest-benchmark>=5.3.1"]
-omni = ["edge-tts>=7.3.1,<8", "Pillow>=13.0.0,<14", "websockets>=13,<16"]
+omni = ["edge-tts>=7.4.2,<8", "Pillow>=13.0.0,<14", "websockets>=13,<16"]
 
 [tool.mypy]
 python_version = "3.14"
