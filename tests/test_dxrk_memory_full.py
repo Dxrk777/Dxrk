@@ -1464,7 +1464,7 @@ class TestMcpServer:
     def test_tool_registry_19(self):
         from dxrk.memory.mcp_server import TOOLS
 
-        assert len(TOOLS) == 35
+        assert len(TOOLS) == 39
         expected = {
             "dxrk_memory_status",
             "dxrk_memory_search",
@@ -1506,6 +1506,11 @@ class TestMcpServer:
             # Fase 2: Judge Externo Continuo
             "dxrk_memory_judge_status",
             "dxrk_memory_judge_run",
+            # Claude-era aliases used by OpenCode SDD templates
+            "mem_search",
+            "mem_get_observation",
+            "mem_save",
+            "mem_update",
         }
         assert set(TOOLS.keys()) == expected
 
@@ -1521,7 +1526,7 @@ class TestMcpServer:
         from dxrk.memory.mcp_server import _dispatch
 
         resp = _dispatch({"method": "tools/list", "id": 2, "params": {}})
-        assert len(resp["result"]["tools"]) == 35
+        assert len(resp["result"]["tools"]) == 39
         names = {t["name"] for t in resp["result"]["tools"]}
         assert "dxrk_memory_status" in names
         # Fase 2 tools

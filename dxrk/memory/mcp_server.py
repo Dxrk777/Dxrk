@@ -2,7 +2,8 @@
 """DxrkMemory MCP server — stdlib-only stdio JSON-RPC 2.0.
 
 Stdlib-only MCP engine backed by SqliteBackend (FTS5 trigram) + KnowledgeGraph.
-Exposes 35 tools under dxrk_memory_* namespace.
+Exposes 39 tools: 35 canonical dxrk_memory_* tools plus 4 Claude Memory-compatible
+mem_* aliases used by the OpenCode SDD agent templates.
 
 Transport: newline-delimited JSON (stdio). Handles initialize / tools/list / tools/call
 and notifications. Designed for ``dxrk-mcp --malla <path>`` or env DXRK_MEMORY_PATH.
@@ -130,6 +131,8 @@ _MCP_WRITE_TOOLS: frozenset[str] = frozenset(
         "dxrk_memory_forget",
         "dxrk_memory_pin",
         "dxrk_memory_quarantine",
+        "mem_save",
+        "mem_update",
     }
 )
 
@@ -558,6 +561,84 @@ TOOLS: dict[str, dict[str, Any]] = {
             "properties": {
                 "malla": {"type": "string"},
             },
+        },
+    },
+    # Claude-era aliases used by the OpenCode SDD agent templates.
+    "mem_search": {
+        "description": "Claude Memory compat: search SDD artifacts or arbitrary recalls (project/scope/limit accepted)",
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "query": {"type": "string"},
+                "project": {"type": "string"},
+                "scope": {"type": "string"},
+                "limit": {"type": "integer", "default": 5},
+                "n_results": {"type": "integer", "default": 5},
+                "partition": {"type": "string"},
+                "subgroup": {"type": "string"},
+                "since": {"type": "string"},
+                "before": {"type": "string"},
+                "malla": {"type": "string"},
+            },
+            "required": ["query"],
+        },
+    },
+    "mem_get_observation": {
+        "description": "Claude Memory compat: fetch a full observation/recall by id",
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "id": {"type": "string"},
+                "observation_id": {"type": "string"},
+                "recall_id": {"type": "string"},
+                "malla": {"type": "string"},
+            },
+            "required": ["id"],
+        },
+    },
+    "mem_save": {
+        "description": "Claude Memory compat: save an observation, upserting the latest recall for its topic_key",
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "title": {"type": "string"},
+                "type": {"type": "string"},
+                "content": {"type": "string"},
+                "memory": {"type": "string"},
+                "topic_key": {"type": "string"},
+                "scope": {"type": "string"},
+                "project": {"type": "string"},
+                "capture_prompt": {"type": "boolean"},
+                "partition": {"type": "string"},
+                "subgroup": {"type": "string"},
+                "source_file": {"type": "string"},
+                "chunk_index": {"type": "integer", "default": 0},
+                "importance": {"type": "number"},
+                "malla": {"type": "string"},
+            },
+            "required": ["title"],
+        },
+    },
+    "mem_update": {
+        "description": "Claude Memory compat: update an observation by id or topic_key",
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "id": {"type": "string"},
+                "recall_id": {"type": "string"},
+                "observation_id": {"type": "string"},
+                "topic_key": {"type": "string"},
+                "title": {"type": "string"},
+                "content": {"type": "string"},
+                "memory": {"type": "string"},
+                "type": {"type": "string"},
+                "scope": {"type": "string"},
+                "project": {"type": "string"},
+                "capture_prompt": {"type": "boolean"},
+                "partition": {"type": "string"},
+                "malla": {"type": "string"},
+            },
+            "required": ["content"],
         },
     },
 }

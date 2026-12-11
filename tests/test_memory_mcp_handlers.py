@@ -11,7 +11,7 @@ from dxrk.memory.mcp_server import TOOLS, _handle_tool
 
 def test_every_exposed_tool_has_a_handler() -> None:
     assert set(TOOL_HANDLERS) == set(TOOLS)
-    assert len(TOOL_HANDLERS) == len(TOOLS) == 35
+    assert len(TOOL_HANDLERS) == len(TOOLS) == 39
 
 
 def test_handle_tool_dispatches_through_registry(tmp_path: Path, monkeypatch) -> None:  # type: ignore[no-untyped-def]

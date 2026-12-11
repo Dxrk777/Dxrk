@@ -13,11 +13,12 @@ import re
 from collections.abc import Callable
 from datetime import UTC, datetime
 from pathlib import Path
-from typing import Any
+from typing import Any, cast
 
 from .graph import KnowledgeGraph
 from .malla import DxrkMemory
 from .search import sanitize_query
+from .types import DxrkRecall
 
 ToolHandler = Callable[[dict[str, Any], str], dict[str, Any]]
 
@@ -613,6 +614,217 @@ def handle_judge_run(args: dict[str, Any], malla_path: str) -> dict[str, Any]:
     }
 
 
+# ---------------------------------------------------------------------------
+# Claude-era ``mem_*`` compatibility aliases used by OpenCode SDD templates.
+# They keep the canonical handlers as the single source of truth and only
+# adapt argument/result shapes. Claude-only kwargs (project, scope,
+# capture_prompt, session_id) are accepted and ignored.
+# ---------------------------------------------------------------------------
+
+
+def _string_arg(args: dict[str, Any], key: str) -> str:
+    value = args.get(key)
+    return value.strip() if isinstance(value, str) else ""
+
+
+def _positive_int(value: Any, default: int) -> int:
+    try:
+        return max(1, int(value))
+    except (TypeError, ValueError):
+        return default
+
+
+def _int_or(value: Any, default: int) -> int:
+    try:
+        return int(value)
+    except (TypeError, ValueError):
+        return default
+
+
+def _recall_observation(row: dict[str, Any], *, preview: bool) -> dict[str, Any]:
+    meta = cast(dict[str, Any], row["metadata"])
+    text = str(row.get("document") or "")
+    rid = str(row.get("id") or "")
+    return {
+        "id": rid,
+        "title": str(meta.get("source_file") or rid),
+        "type": str(meta.get("type") or "note"),
+        "topic_key": str(meta.get("subgroup") or ""),
+        "partition": str(meta.get("partition") or ""),
+        "subgroup": str(meta.get("subgroup") or ""),
+        "content": text[:500] if preview else text,
+        "created_at": str(meta.get("filed_at") or ""),
+    }
+
+
+def _hit_observation(hit: dict[str, Any]) -> dict[str, Any]:
+    rid = str(hit.get("id") or "")
+    return {
+        "id": rid,
+        "title": str(hit.get("source_file") or rid),
+        "type": "note",
+        "topic_key": str(hit.get("subgroup") or ""),
+        "partition": str(hit.get("partition") or ""),
+        "subgroup": str(hit.get("subgroup") or ""),
+        "content": str(hit.get("text") or "")[:500],
+        "created_at": str(hit.get("created_at") or ""),
+        "similarity": hit.get("similarity"),
+    }
+
+
+def _live_rows(rows: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    live = [row for row in rows if not cast(dict[str, Any], row["metadata"]).get("valid_to")]
+    live.sort(key=lambda row: str(cast(dict[str, Any], row["metadata"]).get("filed_at", "")), reverse=True)
+    return live
+
+
+def _latest_live_row(rows: list[dict[str, Any]]) -> dict[str, Any] | None:
+    live = _live_rows(rows)
+    return live[0] if live else None
+
+
+def _lookup_topic_rows(
+    dm: DxrkMemory,
+    query: str,
+    partition: str | None,
+    limit: int,
+) -> list[dict[str, Any]]:
+    exact = _live_rows(dm.list_recalls(partition=partition, subgroup=query, limit=2000))
+    if exact:
+        return exact[:limit]
+    if not query.endswith("/"):
+        return []
+    rows = dm.list_recalls(partition=partition, limit=2000)
+    matched = [
+        row
+        for row in _live_rows(rows)
+        if str(cast(dict[str, Any], row["metadata"]).get("subgroup", "")).startswith(query)
+    ]
+    return matched[:limit]
+
+
+def handle_mem_search(args: dict[str, Any], malla_path: str) -> dict[str, Any]:
+    """Claude ``mem_search`` alias: topic lookup first, then hybrid search."""
+    query = _string_arg(args, "query")
+    if not query:
+        return {"error": "query is required"}
+    limit = _positive_int(args.get("n_results", args.get("limit", 5)), 5)
+    partition = _string_arg(args, "partition")
+    subgroup = _string_arg(args, "subgroup")
+    dm = _get_memory(malla_path)
+    topic_rows: list[dict[str, Any]] = []
+    if not subgroup:
+        topic_rows = _lookup_topic_rows(dm, query, partition or None, limit)
+    if topic_rows:
+        previews = [_recall_observation(row, preview=True) for row in topic_rows]
+        return {"query": query, "results": previews, "count": len(previews), "malla_path": malla_path}
+    # Deterministic SDD keys (``sdd/...``) are exact/prefix lookups only:
+    # a miss must return nothing instead of the nearest unrelated vector hit.
+    if not subgroup and query.startswith("sdd/"):
+        return {"query": query, "results": [], "count": 0, "malla_path": malla_path}
+    search_res = handle_search(
+        {
+            "query": query,
+            "n_results": limit,
+            "partition": partition or None,
+            "subgroup": subgroup or None,
+            "since": args.get("since"),
+            "before": args.get("before"),
+        },
+        malla_path,
+    )
+    result = cast(dict[str, Any], search_res.get("result") or {})
+    hits = cast(list[dict[str, Any]], result.get("results") or [])
+    previews = [_hit_observation(hit) for hit in hits]
+    return {"query": query, "results": previews, "count": len(previews), "malla_path": malla_path}
+
+
+def handle_mem_get_observation(args: dict[str, Any], malla_path: str) -> dict[str, Any]:
+    """Claude ``mem_get_observation`` alias for ``dxrk_memory_get_recall``."""
+    obs_id = _string_arg(args, "id") or _string_arg(args, "observation_id") or _string_arg(args, "recall_id")
+    if not obs_id:
+        return {"error": "id is required"}
+    res = handle_get_recall({"recall_id": obs_id}, malla_path)
+    recall = res.get("recall")
+    if not isinstance(recall, dict):
+        return {"error": f"observation not found: {obs_id}"}
+    return {
+        "observation": _recall_observation(recall, preview=False),
+        "recall": recall,
+        "malla_path": malla_path,
+    }
+
+
+def handle_mem_save(args: dict[str, Any], malla_path: str) -> dict[str, Any]:
+    """Claude ``mem_save`` alias with best-effort ``topic_key`` upsert."""
+    title = _string_arg(args, "title")
+    content = _string_arg(args, "content") or _string_arg(args, "memory")
+    if not title:
+        return {"error": "title is required"}
+    if not content:
+        return {"error": "content is required"}
+    memory_type = _string_arg(args, "type") or "note"
+    topic_key = _string_arg(args, "topic_key") or title
+    partition = _string_arg(args, "partition") or ("sdd" if topic_key.startswith("sdd/") else "default")
+    subgroup = _string_arg(args, "subgroup") or topic_key
+    source_file = _string_arg(args, "source_file") or title
+    chunk_index = _int_or(args.get("chunk_index", 0), 0)
+    dm = _get_memory(malla_path)
+    existing = _latest_live_row(dm.list_recalls(partition=partition, subgroup=subgroup, limit=2000))
+    new_id = DxrkRecall.make_id(partition, subgroup, source_file, chunk_index)
+    existing_id = str(existing["id"]) if existing else ""
+    supersedes = existing_id if existing_id and existing_id != new_id else None
+    add_args: dict[str, Any] = {
+        "partition": partition,
+        "subgroup": subgroup,
+        "content": content,
+        "source_file": source_file,
+        "chunk_index": chunk_index,
+    }
+    if supersedes:
+        add_args["supersedes"] = supersedes
+    if args.get("importance") is not None:
+        add_args["importance"] = args.get("importance")
+    added = handle_add_recall(add_args, malla_path)
+    if "error" in added:
+        return added
+    recall_id = str(added["recall_id"])
+    return {
+        "ok": True,
+        "id": recall_id,
+        "recall_id": recall_id,
+        "title": title,
+        "type": memory_type,
+        "topic_key": topic_key,
+        "partition": partition,
+        "subgroup": subgroup,
+        "superseded": supersedes,
+        "malla_path": malla_path,
+    }
+
+
+def handle_mem_update(args: dict[str, Any], malla_path: str) -> dict[str, Any]:
+    """Claude ``mem_update`` alias for ``dxrk_memory_update_recall``."""
+    content = _string_arg(args, "content") or _string_arg(args, "memory")
+    if not content:
+        return {"error": "content is required"}
+    recall_id = _string_arg(args, "id") or _string_arg(args, "recall_id") or _string_arg(args, "observation_id")
+    if not recall_id:
+        topic_key = _string_arg(args, "topic_key") or _string_arg(args, "title")
+        if not topic_key:
+            return {"error": "id or topic_key is required"}
+        partition = _string_arg(args, "partition") or ("sdd" if topic_key.startswith("sdd/") else "default")
+        dm = _get_memory(malla_path)
+        row = _latest_live_row(dm.list_recalls(partition=partition, subgroup=topic_key, limit=2000))
+        if row is None:
+            return {"error": f"observation not found for topic_key: {topic_key}"}
+        recall_id = str(row["id"])
+    updated = handle_update_recall({"recall_id": recall_id, "content": content}, malla_path)
+    if "error" in updated:
+        return updated
+    return {"ok": True, "id": recall_id, "recall_id": recall_id, "updated": True, "malla_path": malla_path}
+
+
 TOOL_HANDLERS: dict[str, ToolHandler] = {
     "dxrk_memory_status": handle_status,
     "dxrk_memory_search": handle_search,
@@ -649,4 +861,9 @@ TOOL_HANDLERS: dict[str, ToolHandler] = {
     "dxrk_memory_rollback_check": handle_rollback_check,
     "dxrk_memory_judge_status": handle_judge_status,
     "dxrk_memory_judge_run": handle_judge_run,
+    # Claude-era aliases used by OpenCode SDD templates
+    "mem_search": handle_mem_search,
+    "mem_get_observation": handle_mem_get_observation,
+    "mem_save": handle_mem_save,
+    "mem_update": handle_mem_update,
 }

@@ -673,7 +673,7 @@ class TestMcpAliases:
         assert calls == [str(tmp_path.resolve())]
 
     def test_tool_names_are_stable(self) -> None:
-        assert len(TOOLS) == 35
+        assert len(TOOLS) == 39
         assert "dxrk_memory_add_recall" in TOOLS
         assert "dxrk_memory_list_subgroups" in TOOLS
         assert "dxrk_memory_add_drawer" not in TOOLS
