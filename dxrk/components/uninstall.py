@@ -281,33 +281,37 @@ class Service:
                     )
 
         elif component_id == ComponentID.PERMISSIONS:
-            sp = adapter.settings_path(home)
-            if sp:
-                targets.append(sp)
-                agent = adapter.agent
-                if agent == AgentID.CLAUDE_CODE:
-                    ops.append(_rewrite_json_file(sp, ["permissions"]))
-                elif agent == AgentID.OPENCODE:
-                    ops.append(_rewrite_json_file(sp, ["permission"]))
-                elif agent == AgentID.GEMINI_CLI:
-                    ops.append(_rewrite_json_file(sp, ["general", "defaultApprovalMode"]))
-                elif agent == AgentID.VSCODE_COPILOT:
-                    ops.append(_rewrite_json_file(sp, ["chat.tools.autoApprove"]))
-                try:
-                    perms_file = adapter.permissions_file(home)
-                except AttributeError:
-                    perms_file = ""
-                if perms_file and agent == AgentID.CURSOR:
-                    targets.append(perms_file)
-                    ops.append(_rewrite_json_file(perms_file, ["terminalAllowlist"], ["mcpAllowlist"]))
-                elif perms_file and agent == AgentID.KIRO_IDE:
-                    targets.append(perms_file)
-                    ops.append(
-                        _remove_file_if_matches(
-                            perms_file,
-                            _permissions._KIRO_PERMISSIONS_YAML.encode("utf-8"),
-                        )
+            agent = adapter.agent
+            if agent == AgentID.OPENCODE:
+                config_path = resolve_config_file_path(adapter, home)
+                if config_path:
+                    targets.append(config_path)
+                    ops.append(_remove_opencode_v2_permissions(config_path))
+            else:
+                sp = adapter.settings_path(home)
+                if sp:
+                    targets.append(sp)
+                    if agent == AgentID.CLAUDE_CODE:
+                        ops.append(_rewrite_json_file(sp, ["permissions"]))
+                    elif agent == AgentID.GEMINI_CLI:
+                        ops.append(_rewrite_json_file(sp, ["general", "defaultApprovalMode"]))
+                    elif agent == AgentID.VSCODE_COPILOT:
+                        ops.append(_rewrite_json_file(sp, ["chat.tools.autoApprove"]))
+            try:
+                perms_file = adapter.permissions_file(home)
+            except AttributeError:
+                perms_file = ""
+            if perms_file and agent == AgentID.CURSOR:
+                targets.append(perms_file)
+                ops.append(_rewrite_json_file(perms_file, ["terminalAllowlist"], ["mcpAllowlist"]))
+            elif perms_file and agent == AgentID.KIRO_IDE:
+                targets.append(perms_file)
+                ops.append(
+                    _remove_file_if_matches(
+                        perms_file,
+                        _permissions._KIRO_PERMISSIONS_YAML.encode("utf-8"),
                     )
+                )
 
         elif component_id == ComponentID.THEME:
             sp = adapter.settings_path(home)
@@ -554,6 +558,48 @@ def _rewrite_json_file(path: str, *json_paths: JsonPath) -> Operation:
         if _json_is_empty_object(updated):
             _remove_file_if_exists(p)
             return True, True, None
+        filemerge.write_file_atomic(p, updated, 0o644)
+        return True, False, None
+
+    return Operation(OpType.REWRITE_FILE, path, apply)
+
+
+def _remove_opencode_v2_permissions(path: str) -> Operation:
+    """Drop Dxrk's ordered V2 rules from ``opencode.json``.
+
+    Only rules byte-for-byte equal to ``_OPENCODE_V2_PERMISSIONS`` entries are
+    removed; user rules and unrelated keys (``$schema``, ``mcp``...) survive.
+    An emptied array drops the ``permissions`` key and an emptied object drops
+    the file. Invalid JSON, non-object JSON and non-list ``permissions`` are
+    left untouched.
+    """
+
+    def apply(p: str) -> tuple[bool, bool, str | None]:
+        try:
+            raw = _read_managed_file(p)
+        except FileNotFoundError:
+            return False, False, None
+        except OSError as e:
+            return False, False, str(e)
+
+        root = _unmarshal_json_object(raw.encode("utf-8"))
+        if not isinstance(root, dict):
+            return False, False, None
+        rules = root.get("permissions")
+        if not isinstance(rules, list):
+            return False, False, None
+        managed = _permissions._OPENCODE_V2_PERMISSIONS
+        kept = [rule for rule in rules if rule not in managed]
+        if len(kept) == len(rules):
+            return False, False, None
+        if kept:
+            root["permissions"] = kept
+        else:
+            del root["permissions"]
+        if not root:
+            _remove_file_if_exists(p)
+            return True, True, None
+        updated = (json.dumps(root, indent=2, ensure_ascii=False) + "\n").encode("utf-8")
         filemerge.write_file_atomic(p, updated, 0o644)
         return True, False, None
 

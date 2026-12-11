@@ -16,8 +16,8 @@ import pytest
 
 from dxrk.agents.interface import resolve_config_file_path
 from dxrk.agents.opencode.adapter import OpenCodeAdapter
-from dxrk.components import context7, memory, sdd, uninstall
-from dxrk.models import AgentID, ModelAssignment, SDDModeID
+from dxrk.components import context7, memory, permissions, sdd, uninstall
+from dxrk.models import AgentID, ComponentID, ModelAssignment, SDDModeID
 
 ASSETS = Path(__file__).resolve().parents[1] / "dxrk" / "assets" / "opencode"
 AGENT_TEMPLATES = [
@@ -179,6 +179,14 @@ def test_resolve_config_file_path_handles_bare_object():
     assert resolve_config_file_path(object(), "/home") == ""
 
 
+def test_resolve_config_file_path_handles_none_settings_path():
+    class LegacyAdapter:
+        def settings_path(self, home_dir: str = "") -> str | None:
+            return None
+
+    assert resolve_config_file_path(LegacyAdapter(), "/home") == ""
+
+
 def test_memory_reads_legacy_shape_when_servers_missing():
     raw = json.dumps({"mcp": {"DXRK_MEMORY": {"command": ["/bin/python"]}}}).encode("utf-8")
     assert memory._existing_merged_DXRK_MEMORY_command(raw, AgentID.OPENCODE) == ("/bin/python", True)
@@ -250,3 +258,141 @@ def test_opencode_model_frontmatter_edges():
     assert sdd._inject_opencode_model_frontmatter(unterminated, "sdd-apply", assignment) == unterminated
     existing = "---\ndescription: x\nmodel: a/b\n---\n"
     assert sdd._inject_opencode_model_frontmatter(existing, "sdd-apply", assignment) == existing
+
+
+def _apply_permissions_uninstall(home: Path) -> uninstall.Result:
+    service = uninstall.Service(home_dir=str(home))
+    operations, targets = service._component_operations(OpenCodeAdapter(), ComponentID.PERMISSIONS)
+    return service._execute_plan((targets, operations), [])
+
+
+class TestPermissionsUninstall:
+    def test_install_then_uninstall_roundtrip(self, tmp_path):
+        permissions.inject(str(tmp_path), OpenCodeAdapter())
+        path = _config_path(tmp_path)
+        assert path.exists()
+
+        _apply_permissions_uninstall(tmp_path)
+
+        assert not path.exists()
+
+    def test_removes_dxrk_rules_and_preserves_user_config(self, tmp_path):
+        user_rule = {"action": "edit", "resource": "src/**", "effect": "allow"}
+        path = _write_config(
+            tmp_path,
+            {
+                "$schema": "https://opencode.ai/config.json",
+                "mcp": {"servers": {"keep": {"type": "remote", "url": "https://example.test/mcp"}}},
+                "permissions": [user_rule, *permissions._OPENCODE_V2_PERMISSIONS],
+            },
+        )
+
+        _apply_permissions_uninstall(tmp_path)
+
+        data = json.loads(path.read_text(encoding="utf-8"))
+        assert data["permissions"] == [user_rule]
+        assert data["$schema"] == "https://opencode.ai/config.json"
+        assert data["mcp"]["servers"]["keep"]["url"] == "https://example.test/mcp"
+
+    def test_deletes_permissions_key_when_no_rules_remain(self, tmp_path):
+        path = _write_config(
+            tmp_path,
+            {
+                "$schema": "https://opencode.ai/config.json",
+                "permissions": list(permissions._OPENCODE_V2_PERMISSIONS),
+            },
+        )
+
+        _apply_permissions_uninstall(tmp_path)
+
+        data = json.loads(path.read_text(encoding="utf-8"))
+        assert "permissions" not in data
+        assert data["$schema"] == "https://opencode.ai/config.json"
+
+    def test_legacy_settings_json_is_left_untouched(self, tmp_path):
+        legacy = tmp_path / ".config" / "opencode" / "settings.json"
+        legacy.parent.mkdir(parents=True)
+        legacy.write_text('{"permission": {"bash": {"*": "allow"}}}', encoding="utf-8")
+        permissions.inject(str(tmp_path), OpenCodeAdapter())
+
+        _apply_permissions_uninstall(tmp_path)
+
+        assert legacy.read_text(encoding="utf-8") == '{"permission": {"bash": {"*": "allow"}}}'
+
+    def test_uninstall_is_idempotent(self, tmp_path):
+        user_rule = {"action": "edit", "resource": "src/**", "effect": "allow"}
+        path = _write_config(tmp_path, {"permissions": [user_rule, *permissions._OPENCODE_V2_PERMISSIONS]})
+
+        _apply_permissions_uninstall(tmp_path)
+        first = path.read_bytes()
+        _apply_permissions_uninstall(tmp_path)
+
+        assert path.read_bytes() == first
+        assert json.loads(first) == {"permissions": [user_rule]}
+
+    def test_missing_config_file_is_noop(self, tmp_path):
+        path = _config_path(tmp_path)
+        service = uninstall.Service(home_dir=str(tmp_path))
+        operations, targets = service._component_operations(OpenCodeAdapter(), ComponentID.PERMISSIONS)
+
+        assert str(path) in targets
+        assert [op.apply(str(path)) for op in operations] == [(False, False, None)]
+        assert not path.exists()
+
+    @pytest.mark.parametrize(
+        "payload",
+        [
+            b"{not valid json",
+            b'["not", "an", "object"]',
+            b'{"permissions": {"bash": {"*": "allow"}}}',
+        ],
+    )
+    def test_invalid_or_non_list_payload_is_left_untouched(self, tmp_path, payload):
+        path = _config_path(tmp_path)
+        path.parent.mkdir(parents=True)
+        path.write_bytes(payload)
+
+        _apply_permissions_uninstall(tmp_path)
+
+        assert path.read_bytes() == payload
+
+    def test_read_error_is_reported(self, tmp_path, monkeypatch):
+        path = _write_config(tmp_path, {"permissions": []})
+        service = uninstall.Service(home_dir=str(tmp_path))
+        operations, _ = service._component_operations(OpenCodeAdapter(), ComponentID.PERMISSIONS)
+        monkeypatch.setattr(
+            uninstall,
+            "_read_managed_file",
+            lambda p: (_ for _ in ()).throw(OSError("denied")),
+        )
+
+        assert operations[0].apply(str(path)) == (False, False, "denied")
+
+
+def test_claude_permissions_uninstall_still_removes_settings_key(tmp_path):
+    from dxrk.agents.claude.adapter import ClaudeAdapter
+
+    adapter = ClaudeAdapter()
+    permissions.inject(str(tmp_path), adapter)
+    settings = tmp_path / ".claude" / "settings.json"
+    assert "permissions" in json.loads(settings.read_text(encoding="utf-8"))
+
+    service = uninstall.Service(home_dir=str(tmp_path))
+    operations, targets = service._component_operations(adapter, ComponentID.PERMISSIONS)
+    service._execute_plan((targets, operations), [])
+
+    assert not settings.exists()
+
+
+def test_non_opencode_agent_without_settings_path_is_noop(tmp_path):
+    from dxrk.agents.claude.adapter import ClaudeAdapter
+
+    class NoSettingsClaudeAdapter(ClaudeAdapter):
+        def settings_path(self, home_dir: str = "") -> str:
+            return ""
+
+    service = uninstall.Service(home_dir=str(tmp_path))
+    operations, targets = service._component_operations(NoSettingsClaudeAdapter(), ComponentID.PERMISSIONS)
+
+    assert operations == []
+    assert targets == []

@@ -116,10 +116,9 @@ def resolve_config_file_path(adapter: object, home_dir: str = "") -> str:
     Accepts legacy adapter-shaped objects (tests, third-party shims) that do
     not implement :meth:`Adapter.config_file_path`.
     """
-    getter = getattr(adapter, "config_file_path", None)
-    if callable(getter):
-        return str(getter(home_dir))
-    legacy = getattr(adapter, "settings_path", None)
-    if callable(legacy):
-        return str(legacy(home_dir))
+    for attr in ("config_file_path", "settings_path"):
+        getter = getattr(adapter, attr, None)
+        if callable(getter):
+            value = getter(home_dir)
+            return str(value) if value else ""
     return ""
