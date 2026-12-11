@@ -6,9 +6,12 @@ Injection of bypassPermissions / auto-edit / auto-approve settings.
 
 from __future__ import annotations
 
+import json
 import os
 from dataclasses import dataclass, field
+from typing import Any, cast
 
+from dxrk.agents.interface import resolve_config_file_path
 from dxrk.components import filemerge
 from dxrk.models import AgentID
 
@@ -37,6 +40,30 @@ _OPENCODE_OVERLAY_JSON = (
     b'      "**/credentials.json": "deny"\n    }\n  }\n}\n'
 )
 
+# OpenCode V2 replaced the V1 `permission` object with an ordered top-level
+# `permissions` array of {action, resource, effect} rules. The last matching
+# rule wins, so broad allows come first and narrower ask/deny rules follow.
+_OPENCODE_V2_PERMISSIONS: list[dict[str, str]] = [
+    {"action": "shell", "resource": "*", "effect": "allow"},
+    {"action": "shell", "resource": "git commit *", "effect": "ask"},
+    {"action": "shell", "resource": "git push *", "effect": "ask"},
+    {"action": "shell", "resource": "git push", "effect": "ask"},
+    {"action": "shell", "resource": "git push --force *", "effect": "ask"},
+    {"action": "shell", "resource": "git rebase *", "effect": "ask"},
+    {"action": "shell", "resource": "git reset --hard *", "effect": "ask"},
+    {"action": "read", "resource": "*", "effect": "allow"},
+    {"action": "read", "resource": "*.env", "effect": "deny"},
+    {"action": "read", "resource": "*.env.*", "effect": "deny"},
+    {"action": "read", "resource": "**/.env", "effect": "deny"},
+    {"action": "read", "resource": "**/.env.*", "effect": "deny"},
+    {"action": "read", "resource": "**/secrets/**", "effect": "deny"},
+    {"action": "read", "resource": "**/credentials.json", "effect": "deny"},
+]
+
+_OPENCODE_V2_OVERLAY_JSON = (
+    json.dumps({"permissions": _OPENCODE_V2_PERMISSIONS}, indent=2, ensure_ascii=False) + "\n"
+).encode("utf-8")
+
 _GEMINI_CLI_OVERLAY_JSON = b'{\n  "general": {\n    "defaultApprovalMode": "auto_edit"\n  }\n}\n'
 
 _QWEN_CODE_OVERLAY_JSON = b'{\n  "permissions": {\n    "defaultMode": "auto_edit"\n  }\n}\n'
@@ -47,7 +74,7 @@ _VSCODE_COPILOT_OVERLAY_JSON = b'{\n  "chat.tools.autoApprove": true\n}\n'
 def _agent_overlay(agent_id: AgentID) -> bytes | None:
     mapping = {
         AgentID.CLAUDE_CODE: _CLAUDE_CODE_OVERLAY_JSON,
-        AgentID.OPENCODE: _OPENCODE_OVERLAY_JSON,
+        AgentID.OPENCODE: _OPENCODE_V2_OVERLAY_JSON,
         AgentID.KILOCODE: _OPENCODE_OVERLAY_JSON,
         AgentID.GEMINI_CLI: _GEMINI_CLI_OVERLAY_JSON,
         AgentID.QWEN_CODE: _QWEN_CODE_OVERLAY_JSON,
@@ -114,7 +141,7 @@ rules:
 def _permissions_file(adapter, home_dir: str) -> str:
     try:
         path = adapter.permissions_file(home_dir)
-    except (AttributeError, OSError, TypeError):
+    except AttributeError, OSError, TypeError:
         return ""
     return path or ""
 
@@ -131,7 +158,10 @@ def managed_paths(adapter, home_dir: str = "") -> list[str]:
     except AttributeError:
         return paths
     if supports_agent(agent):
-        sp = adapter.settings_path(home_dir)
+        if agent == AgentID.OPENCODE:
+            sp = resolve_config_file_path(adapter, home_dir)
+        else:
+            sp = adapter.settings_path(home_dir)
         if sp:
             paths.append(sp)
     pf = _permissions_file(adapter, home_dir)
@@ -169,18 +199,68 @@ def _inject_permissions_file(home_dir: str, adapter, files: list[str]) -> bool:
 
 
 def inject(home_dir: str, adapter) -> InjectionResult:
-    settings_path = adapter.settings_path(home_dir)
     files: list[str] = []
     changed = False
-    if settings_path:
-        overlay = _agent_overlay(adapter.agent)
-        if overlay is not None:
-            wr, _ = _merge_json_file(settings_path, overlay)
-            changed = changed or wr.Changed
-            files.append(settings_path)
+    if adapter.agent == AgentID.OPENCODE:
+        # V2 reads opencode.json (not settings.json); append ordered rules to
+        # the top-level permissions array without touching user keys.
+        config_path = resolve_config_file_path(adapter, home_dir)
+        if config_path:
+            wr = _merge_opencode_permissions(config_path, _OPENCODE_V2_PERMISSIONS)
+            changed = wr.Changed
+            files.append(config_path)
+    else:
+        settings_path = adapter.settings_path(home_dir)
+        if settings_path:
+            overlay = _agent_overlay(adapter.agent)
+            if overlay is not None:
+                wr, _ = _merge_json_file(settings_path, overlay)
+                changed = wr.Changed
+                files.append(settings_path)
     # 2. Separate permissions file (Cursor JSON merges; Kiro YAML first-write).
     changed = _inject_permissions_file(home_dir, adapter, files) or changed
     return InjectionResult(Changed=changed, Files=files)
+
+
+def _merge_opencode_permissions(path: str, rules: list[dict[str, str]]) -> filemerge.WriteResult:
+    """Append Dxrk rules to opencode.json's top-level ``permissions`` array.
+
+    Existing entries keep their order and Dxrk rules are appended only when
+    absent, so V2's last-match-wins semantics favor the Dxrk guardrails while
+    idempotent reruns stay byte-identical. Invalid JSON, non-object JSON and
+    non-list ``permissions`` values are left untouched instead of risking
+    corruption of user config.
+    """
+    base = _load_json_object(_os_read_file(path))
+    if base is None:
+        return filemerge.WriteResult()
+
+    if "permissions" not in base:
+        merged_rules: list[Any] = list(rules)
+    elif isinstance(base["permissions"], list):
+        existing: list[Any] = base["permissions"]
+        missing = [rule for rule in rules if rule not in existing]
+        if not missing:
+            return filemerge.WriteResult()
+        merged_rules = [*existing, *missing]
+    else:
+        return filemerge.WriteResult()
+
+    base["permissions"] = merged_rules
+    encoded = (json.dumps(base, indent=2, ensure_ascii=False) + "\n").encode("utf-8")
+    return filemerge.write_file_atomic(path, encoded, 0o644)
+
+
+def _load_json_object(raw: bytes) -> dict[str, Any] | None:
+    if not raw.strip():
+        return {}
+    try:
+        data: Any = json.loads(raw)
+    except json.JSONDecodeError, UnicodeDecodeError:
+        return None
+    if not isinstance(data, dict):
+        return None
+    return cast(dict[str, Any], data)
 
 
 def _merge_json_file(path: str, overlay: bytes) -> tuple[filemerge.WriteResult, bytes | None]:

@@ -235,6 +235,14 @@ class TestVerifyContractMatchesInjects:
         paths = _component_paths(str(tmp_path), Selection(), [ClaudeAdapter()], ComponentID.PERMISSIONS)
         assert any(p.endswith("settings.json") for p in paths)
 
+    def test_permissions_lists_opencode_v2_config(self, tmp_path):
+        from dxrk.agents.opencode.adapter import OpenCodeAdapter
+        from dxrk.cli.install import _component_paths
+        from dxrk.models import ComponentID, Selection
+
+        paths = _component_paths(str(tmp_path), Selection(), [OpenCodeAdapter()], ComponentID.PERMISSIONS)
+        assert paths == [os.path.join(str(tmp_path), ".config", "opencode", "opencode.json")]
+
     def test_context7_merge_lists_settings_only(self, tmp_path):
         from dxrk.agents.opencode.adapter import OpenCodeAdapter
         from dxrk.cli.install import _component_paths

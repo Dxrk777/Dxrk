@@ -44,13 +44,15 @@ class TestInject:
         assert data["permissions"]["defaultMode"] == "bypassPermissions"
 
     def test_injects_opencode_permissions(self, tmp_path):
-        adapter = make_fake_adapter(AgentID.OPENCODE)
-        result = permissions.inject(str(tmp_path), adapter)
+        from dxrk.agents.opencode.adapter import OpenCodeAdapter
+
+        result = permissions.inject(str(tmp_path), OpenCodeAdapter())
         assert result.Changed is True
-        settings = tmp_path / ".config" / "app" / "settings.json"
-        data = json.loads(settings.read_text())
-        assert "permission" in data
-        assert data["permission"]["bash"]["*"] == "allow"
+        config = tmp_path / ".config" / "opencode" / "opencode.json"
+        data = json.loads(config.read_text())
+        assert data["permissions"][0] == {"action": "shell", "resource": "*", "effect": "allow"}
+        assert "permission" not in data
+        assert not (tmp_path / ".config" / "opencode" / "settings.json").exists()
 
     def test_idempotent(self, tmp_path):
         adapter = make_fake_adapter(AgentID.CLAUDE_CODE)
@@ -68,10 +70,19 @@ class TestAgentOverlay:
         data = json.loads(overlay)
         assert data["permissions"]["defaultMode"] == "bypassPermissions"
 
-    def test_opencode_overlay(self):
+    def test_opencode_overlay_is_v2(self):
         from dxrk.components.permissions import _agent_overlay
 
         overlay = _agent_overlay(AgentID.OPENCODE)
+        assert overlay is not None
+        data = json.loads(overlay)
+        assert "permission" not in data
+        assert data["permissions"][0] == {"action": "shell", "resource": "*", "effect": "allow"}
+
+    def test_kilocode_overlay_stays_v1(self):
+        from dxrk.components.permissions import _agent_overlay
+
+        overlay = _agent_overlay(AgentID.KILOCODE)
         assert overlay is not None
         data = json.loads(overlay)
         assert data["permission"]["bash"]["*"] == "allow"
@@ -88,6 +99,160 @@ class TestAgentOverlay:
         from dxrk.components.permissions import _agent_overlay
 
         assert _agent_overlay(AgentID.KIRO_IDE) is None
+
+
+class TestOpenCodeV2Permissions:
+    EXPECTED_RULES = [
+        {"action": "shell", "resource": "*", "effect": "allow"},
+        {"action": "shell", "resource": "git commit *", "effect": "ask"},
+        {"action": "shell", "resource": "git push *", "effect": "ask"},
+        {"action": "shell", "resource": "git push", "effect": "ask"},
+        {"action": "shell", "resource": "git push --force *", "effect": "ask"},
+        {"action": "shell", "resource": "git rebase *", "effect": "ask"},
+        {"action": "shell", "resource": "git reset --hard *", "effect": "ask"},
+        {"action": "read", "resource": "*", "effect": "allow"},
+        {"action": "read", "resource": "*.env", "effect": "deny"},
+        {"action": "read", "resource": "*.env.*", "effect": "deny"},
+        {"action": "read", "resource": "**/.env", "effect": "deny"},
+        {"action": "read", "resource": "**/.env.*", "effect": "deny"},
+        {"action": "read", "resource": "**/secrets/**", "effect": "deny"},
+        {"action": "read", "resource": "**/credentials.json", "effect": "deny"},
+    ]
+
+    @staticmethod
+    def _config_path(tmp_path):
+        return tmp_path / ".config" / "opencode" / "opencode.json"
+
+    def test_writes_exact_v2_rules_in_order(self, tmp_path):
+        from dxrk.agents.opencode.adapter import OpenCodeAdapter
+
+        result = permissions.inject(str(tmp_path), OpenCodeAdapter())
+
+        config_path = self._config_path(tmp_path)
+        assert result.Changed is True
+        assert result.Files == [str(config_path)]
+        data = json.loads(config_path.read_text(encoding="utf-8"))
+        assert data["permissions"] == self.EXPECTED_RULES
+        assert "permission" not in data
+
+    def test_appends_after_existing_permissions_and_skips_duplicates(self, tmp_path):
+        from dxrk.agents.opencode.adapter import OpenCodeAdapter
+
+        config_path = self._config_path(tmp_path)
+        config_path.parent.mkdir(parents=True)
+        existing_rule = {"action": "edit", "resource": "src/**", "effect": "allow"}
+        payload = {
+            "$schema": "https://opencode.ai/config.json",
+            "mcp": {"servers": {"keep": {"type": "remote", "url": "https://example.test/mcp"}}},
+            "permissions": [existing_rule, self.EXPECTED_RULES[0]],
+        }
+        config_path.write_text(json.dumps(payload), encoding="utf-8")
+
+        result = permissions.inject(str(tmp_path), OpenCodeAdapter())
+
+        data = json.loads(config_path.read_text(encoding="utf-8"))
+        assert result.Changed is True
+        assert data["$schema"] == payload["$schema"]
+        assert data["mcp"] == payload["mcp"]
+        assert data["permissions"] == [existing_rule, *self.EXPECTED_RULES]
+
+    def test_second_run_is_idempotent(self, tmp_path):
+        from dxrk.agents.opencode.adapter import OpenCodeAdapter
+
+        adapter = OpenCodeAdapter()
+        assert permissions.inject(str(tmp_path), adapter).Changed is True
+        config_path = self._config_path(tmp_path)
+        after_first = config_path.read_bytes()
+
+        second = permissions.inject(str(tmp_path), adapter)
+
+        assert second.Changed is False
+        assert config_path.read_bytes() == after_first
+
+    def test_does_not_touch_legacy_settings_json(self, tmp_path):
+        from dxrk.agents.opencode.adapter import OpenCodeAdapter
+
+        legacy = tmp_path / ".config" / "opencode" / "settings.json"
+        legacy.parent.mkdir(parents=True)
+        legacy.write_text('{"permission": {"bash": {"*": "allow"}}}', encoding="utf-8")
+
+        permissions.inject(str(tmp_path), OpenCodeAdapter())
+
+        assert legacy.read_text(encoding="utf-8") == '{"permission": {"bash": {"*": "allow"}}}'
+
+    def test_empty_file_is_initialized(self, tmp_path):
+        from dxrk.agents.opencode.adapter import OpenCodeAdapter
+
+        config_path = self._config_path(tmp_path)
+        config_path.parent.mkdir(parents=True)
+        config_path.write_bytes(b"")
+
+        assert permissions.inject(str(tmp_path), OpenCodeAdapter()).Changed is True
+        assert json.loads(config_path.read_text(encoding="utf-8"))["permissions"] == self.EXPECTED_RULES
+
+    def test_invalid_json_is_left_untouched(self, tmp_path):
+        from dxrk.agents.opencode.adapter import OpenCodeAdapter
+
+        config_path = self._config_path(tmp_path)
+        config_path.parent.mkdir(parents=True)
+        config_path.write_bytes(b"{not valid json")
+
+        result = permissions.inject(str(tmp_path), OpenCodeAdapter())
+
+        assert result.Changed is False
+        assert config_path.read_bytes() == b"{not valid json"
+
+    def test_non_object_json_is_left_untouched(self, tmp_path):
+        from dxrk.agents.opencode.adapter import OpenCodeAdapter
+
+        config_path = self._config_path(tmp_path)
+        config_path.parent.mkdir(parents=True)
+        config_path.write_bytes(b'["not", "an", "object"]')
+
+        result = permissions.inject(str(tmp_path), OpenCodeAdapter())
+
+        assert result.Changed is False
+        assert config_path.read_bytes() == b'["not", "an", "object"]'
+
+    def test_non_list_permissions_is_left_untouched(self, tmp_path):
+        from dxrk.agents.opencode.adapter import OpenCodeAdapter
+
+        config_path = self._config_path(tmp_path)
+        config_path.parent.mkdir(parents=True)
+        payload = b'{"permissions": {"bash": {"*": "allow"}}, "keep": 1}'
+        config_path.write_bytes(payload)
+
+        result = permissions.inject(str(tmp_path), OpenCodeAdapter())
+
+        assert result.Changed is False
+        assert config_path.read_bytes() == payload
+
+    def test_managed_paths_use_v2_config(self, tmp_path):
+        from dxrk.agents.opencode.adapter import OpenCodeAdapter
+
+        assert permissions.managed_paths(OpenCodeAdapter(), str(tmp_path)) == [str(self._config_path(tmp_path))]
+
+    def test_skips_write_when_adapter_has_no_config_path(self, tmp_path):
+        class AdapterWithoutPath:
+            agent = AgentID.OPENCODE
+
+        result = permissions.inject(str(tmp_path), AdapterWithoutPath())
+
+        assert result.Changed is False
+        assert result.Files == []
+
+    def test_kilocode_keeps_legacy_settings_overlay(self, tmp_path):
+        from dxrk.agents.kilocode.adapter import KiloCodeAdapter
+
+        result = permissions.inject(str(tmp_path), KiloCodeAdapter())
+
+        settings = tmp_path / ".config" / "kilo" / "opencode.json"
+        data = json.loads(settings.read_text(encoding="utf-8"))
+        assert result.Changed is True
+        assert result.Files == [str(settings)]
+        assert data["permission"]["bash"]["*"] == "allow"
+        assert "permissions" not in data
+        assert not (tmp_path / ".config" / "opencode").exists()
 
 
 class TestPermissionsFile:
