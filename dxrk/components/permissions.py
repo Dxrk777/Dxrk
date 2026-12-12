@@ -60,8 +60,23 @@ _OPENCODE_V2_PERMISSIONS: list[dict[str, str]] = [
     {"action": "read", "resource": "**/credentials.json", "effect": "deny"},
 ]
 
+# Policies are hard denies evaluated after permissions, so a later user
+# `read *: allow` cannot re-open secret paths. Keep these limited to the
+# patterns the user config otherwise shadows; `.env` is already denied.
+_OPENCODE_V2_POLICIES: list[dict[str, str]] = [
+    {"action": "tool.use", "resource": "read:**/secrets/**", "effect": "deny"},
+    {"action": "tool.use", "resource": "read:**/credentials.json", "effect": "deny"},
+    {"action": "tool.use", "resource": "read:secrets/**", "effect": "deny"},
+    {"action": "tool.use", "resource": "read:credentials.json", "effect": "deny"},
+]
+
 _OPENCODE_V2_OVERLAY_JSON = (
-    json.dumps({"permissions": _OPENCODE_V2_PERMISSIONS}, indent=2, ensure_ascii=False) + "\n"
+    json.dumps(
+        {"permissions": _OPENCODE_V2_PERMISSIONS, "policies": _OPENCODE_V2_POLICIES},
+        indent=2,
+        ensure_ascii=False,
+    )
+    + "\n"
 ).encode("utf-8")
 
 _GEMINI_CLI_OVERLAY_JSON = b'{\n  "general": {\n    "defaultApprovalMode": "auto_edit"\n  }\n}\n'
@@ -206,7 +221,7 @@ def inject(home_dir: str, adapter) -> InjectionResult:
         # the top-level permissions array without touching user keys.
         config_path = resolve_config_file_path(adapter, home_dir)
         if config_path:
-            wr = _merge_opencode_permissions(config_path, _OPENCODE_V2_PERMISSIONS)
+            wr = _merge_opencode_config(config_path, _OPENCODE_V2_PERMISSIONS, _OPENCODE_V2_POLICIES)
             changed = wr.Changed
             files.append(config_path)
     else:
@@ -222,33 +237,52 @@ def inject(home_dir: str, adapter) -> InjectionResult:
     return InjectionResult(Changed=changed, Files=files)
 
 
-def _merge_opencode_permissions(path: str, rules: list[dict[str, str]]) -> filemerge.WriteResult:
-    """Append Dxrk rules to opencode.json's top-level ``permissions`` array.
+def _merge_opencode_config(
+    path: str,
+    rules: list[dict[str, str]],
+    policies: list[dict[str, str]],
+) -> filemerge.WriteResult:
+    """Append Dxrk rules and policies to ``opencode.json``.
 
-    Existing entries keep their order and Dxrk rules are appended only when
-    absent, so V2's last-match-wins semantics favor the Dxrk guardrails while
-    idempotent reruns stay byte-identical. Invalid JSON, non-object JSON and
-    non-list ``permissions`` values are left untouched instead of risking
-    corruption of user config.
+    Existing entries keep their order and Dxrk entries are appended only when
+    absent, so idempotent reruns stay byte-identical. Both arrays are validated
+    before writing: invalid JSON, non-object JSON or a non-list value leaves the
+    file untouched so a corrupt array cannot be half-migrated.
     """
     base = _load_json_object(_os_read_file(path))
     if base is None:
         return filemerge.WriteResult()
 
-    if "permissions" not in base:
-        merged_rules: list[Any] = list(rules)
-    elif isinstance(base["permissions"], list):
-        existing: list[Any] = base["permissions"]
-        missing = [rule for rule in rules if rule not in existing]
-        if not missing:
-            return filemerge.WriteResult()
-        merged_rules = [*existing, *missing]
-    else:
+    merged_rules, rules_valid = _append_missing_json_list(base, "permissions", rules)
+    if not rules_valid:
+        return filemerge.WriteResult()
+    merged_policies, policies_valid = _append_missing_json_list(base, "policies", policies)
+    if not policies_valid:
+        return filemerge.WriteResult()
+    if merged_rules is None and merged_policies is None:
         return filemerge.WriteResult()
 
-    base["permissions"] = merged_rules
+    if merged_rules is not None:
+        base["permissions"] = merged_rules
+    if merged_policies is not None:
+        base["policies"] = merged_policies
     encoded = (json.dumps(base, indent=2, ensure_ascii=False) + "\n").encode("utf-8")
     return filemerge.write_file_atomic(path, encoded, 0o644)
+
+
+def _append_missing_json_list(
+    base: dict[str, Any], key: str, entries: list[dict[str, str]]
+) -> tuple[list[Any] | None, bool]:
+    """Return (merged list or None when unchanged, value_is_valid)."""
+    if key not in base:
+        return list(entries), True
+    existing = base[key]
+    if not isinstance(existing, list):
+        return None, False
+    missing = [entry for entry in entries if entry not in existing]
+    if not missing:
+        return None, True
+    return [*existing, *missing], True
 
 
 def _load_json_object(raw: bytes) -> dict[str, Any] | None:

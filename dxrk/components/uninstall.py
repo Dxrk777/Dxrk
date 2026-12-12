@@ -286,7 +286,7 @@ class Service:
                 config_path = resolve_config_file_path(adapter, home)
                 if config_path:
                     targets.append(config_path)
-                    ops.append(_remove_opencode_v2_permissions(config_path))
+                    ops.append(_remove_opencode_v2_entries(config_path))
             else:
                 sp = adapter.settings_path(home)
                 if sp:
@@ -564,15 +564,21 @@ def _rewrite_json_file(path: str, *json_paths: JsonPath) -> Operation:
     return Operation(OpType.REWRITE_FILE, path, apply)
 
 
-def _remove_opencode_v2_permissions(path: str) -> Operation:
-    """Drop Dxrk's ordered V2 rules from ``opencode.json``.
+def _remove_opencode_v2_entries(path: str) -> Operation:
+    """Drop Dxrk's managed V2 rules and policies from ``opencode.json``.
 
-    Only rules byte-for-byte equal to ``_OPENCODE_V2_PERMISSIONS`` entries are
-    removed; user rules and unrelated keys (``$schema``, ``mcp``...) survive.
-    An emptied array drops the ``permissions`` key and an emptied object drops
-    the file. Invalid JSON, non-object JSON and non-list ``permissions`` are
-    left untouched.
+    Only entries byte-for-byte equal to ``_OPENCODE_V2_PERMISSIONS`` or
+    ``_OPENCODE_V2_POLICIES`` are removed; user entries and unrelated keys
+    (``$schema``, ``mcp``...) survive. Emptied arrays drop their keys and an
+    emptied object drops the file. Invalid JSON, non-object JSON or a non-list
+    array leaves the whole file untouched, so a corrupt array is never
+    half-migrated.
     """
+
+    managed_groups = (
+        ("permissions", _permissions._OPENCODE_V2_PERMISSIONS),
+        ("policies", _permissions._OPENCODE_V2_POLICIES),
+    )
 
     def apply(p: str) -> tuple[bool, bool, str | None]:
         try:
@@ -585,17 +591,25 @@ def _remove_opencode_v2_permissions(path: str) -> Operation:
         root = _unmarshal_json_object(raw.encode("utf-8"))
         if not isinstance(root, dict):
             return False, False, None
-        rules = root.get("permissions")
-        if not isinstance(rules, list):
+
+        changed = False
+        for key, managed in managed_groups:
+            if key not in root:
+                continue
+            entries = root[key]
+            if not isinstance(entries, list):
+                return False, False, None
+            kept = [entry for entry in entries if entry not in managed]
+            if len(kept) == len(entries):
+                continue
+            changed = True
+            if kept:
+                root[key] = kept
+            else:
+                del root[key]
+
+        if not changed:
             return False, False, None
-        managed = _permissions._OPENCODE_V2_PERMISSIONS
-        kept = [rule for rule in rules if rule not in managed]
-        if len(kept) == len(rules):
-            return False, False, None
-        if kept:
-            root["permissions"] = kept
-        else:
-            del root["permissions"]
         if not root:
             _remove_file_if_exists(p)
             return True, True, None

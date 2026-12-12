@@ -78,6 +78,12 @@ class TestAgentOverlay:
         data = json.loads(overlay)
         assert "permission" not in data
         assert data["permissions"][0] == {"action": "shell", "resource": "*", "effect": "allow"}
+        assert data["policies"] == [
+            {"action": "tool.use", "resource": "read:**/secrets/**", "effect": "deny"},
+            {"action": "tool.use", "resource": "read:**/credentials.json", "effect": "deny"},
+            {"action": "tool.use", "resource": "read:secrets/**", "effect": "deny"},
+            {"action": "tool.use", "resource": "read:credentials.json", "effect": "deny"},
+        ]
 
     def test_kilocode_overlay_stays_v1(self):
         from dxrk.components.permissions import _agent_overlay
@@ -118,6 +124,12 @@ class TestOpenCodeV2Permissions:
         {"action": "read", "resource": "**/secrets/**", "effect": "deny"},
         {"action": "read", "resource": "**/credentials.json", "effect": "deny"},
     ]
+    EXPECTED_POLICIES = [
+        {"action": "tool.use", "resource": "read:**/secrets/**", "effect": "deny"},
+        {"action": "tool.use", "resource": "read:**/credentials.json", "effect": "deny"},
+        {"action": "tool.use", "resource": "read:secrets/**", "effect": "deny"},
+        {"action": "tool.use", "resource": "read:credentials.json", "effect": "deny"},
+    ]
 
     @staticmethod
     def _config_path(tmp_path):
@@ -133,6 +145,7 @@ class TestOpenCodeV2Permissions:
         assert result.Files == [str(config_path)]
         data = json.loads(config_path.read_text(encoding="utf-8"))
         assert data["permissions"] == self.EXPECTED_RULES
+        assert data["policies"] == self.EXPECTED_POLICIES
         assert "permission" not in data
 
     def test_appends_after_existing_permissions_and_skips_duplicates(self, tmp_path):
@@ -141,10 +154,12 @@ class TestOpenCodeV2Permissions:
         config_path = self._config_path(tmp_path)
         config_path.parent.mkdir(parents=True)
         existing_rule = {"action": "edit", "resource": "src/**", "effect": "allow"}
+        existing_policy = {"action": "provider.use", "resource": "acme-*", "effect": "deny"}
         payload = {
             "$schema": "https://opencode.ai/config.json",
             "mcp": {"servers": {"keep": {"type": "remote", "url": "https://example.test/mcp"}}},
             "permissions": [existing_rule, self.EXPECTED_RULES[0]],
+            "policies": [existing_policy, self.EXPECTED_POLICIES[0]],
         }
         config_path.write_text(json.dumps(payload), encoding="utf-8")
 
@@ -155,6 +170,45 @@ class TestOpenCodeV2Permissions:
         assert data["$schema"] == payload["$schema"]
         assert data["mcp"] == payload["mcp"]
         assert data["permissions"] == [existing_rule, *self.EXPECTED_RULES]
+        assert data["policies"] == [existing_policy, *self.EXPECTED_POLICIES]
+
+    def test_only_missing_policies_triggers_change(self, tmp_path):
+        from dxrk.agents.opencode.adapter import OpenCodeAdapter
+
+        config_path = self._config_path(tmp_path)
+        config_path.parent.mkdir(parents=True)
+        user_policy = {"action": "provider.use", "resource": "acme-*", "effect": "deny"}
+        payload = {
+            "permissions": list(self.EXPECTED_RULES),
+            "policies": [self.EXPECTED_POLICIES[0], user_policy],
+        }
+        config_path.write_text(json.dumps(payload), encoding="utf-8")
+
+        result = permissions.inject(str(tmp_path), OpenCodeAdapter())
+
+        data = json.loads(config_path.read_text(encoding="utf-8"))
+        assert result.Changed is True
+        assert data["permissions"] == self.EXPECTED_RULES
+        assert data["policies"] == [self.EXPECTED_POLICIES[0], user_policy, *self.EXPECTED_POLICIES[1:]]
+
+    def test_only_missing_permissions_triggers_change(self, tmp_path):
+        from dxrk.agents.opencode.adapter import OpenCodeAdapter
+
+        config_path = self._config_path(tmp_path)
+        config_path.parent.mkdir(parents=True)
+        user_rule = {"action": "edit", "resource": "src/**", "effect": "allow"}
+        payload = {
+            "permissions": [self.EXPECTED_RULES[0], user_rule],
+            "policies": list(self.EXPECTED_POLICIES),
+        }
+        config_path.write_text(json.dumps(payload), encoding="utf-8")
+
+        result = permissions.inject(str(tmp_path), OpenCodeAdapter())
+
+        data = json.loads(config_path.read_text(encoding="utf-8"))
+        assert result.Changed is True
+        assert data["permissions"] == [self.EXPECTED_RULES[0], user_rule, *self.EXPECTED_RULES[1:]]
+        assert data["policies"] == self.EXPECTED_POLICIES
 
     def test_second_run_is_idempotent(self, tmp_path):
         from dxrk.agents.opencode.adapter import OpenCodeAdapter
@@ -188,7 +242,9 @@ class TestOpenCodeV2Permissions:
         config_path.write_bytes(b"")
 
         assert permissions.inject(str(tmp_path), OpenCodeAdapter()).Changed is True
-        assert json.loads(config_path.read_text(encoding="utf-8"))["permissions"] == self.EXPECTED_RULES
+        data = json.loads(config_path.read_text(encoding="utf-8"))
+        assert data["permissions"] == self.EXPECTED_RULES
+        assert data["policies"] == self.EXPECTED_POLICIES
 
     def test_invalid_json_is_left_untouched(self, tmp_path):
         from dxrk.agents.opencode.adapter import OpenCodeAdapter
@@ -227,6 +283,19 @@ class TestOpenCodeV2Permissions:
         assert result.Changed is False
         assert config_path.read_bytes() == payload
 
+    def test_non_list_policies_is_left_untouched(self, tmp_path):
+        from dxrk.agents.opencode.adapter import OpenCodeAdapter
+
+        config_path = self._config_path(tmp_path)
+        config_path.parent.mkdir(parents=True)
+        payload = b'{"permissions": [], "policies": {"x": 1}, "keep": 1}'
+        config_path.write_bytes(payload)
+
+        result = permissions.inject(str(tmp_path), OpenCodeAdapter())
+
+        assert result.Changed is False
+        assert config_path.read_bytes() == payload
+
     def test_managed_paths_use_v2_config(self, tmp_path):
         from dxrk.agents.opencode.adapter import OpenCodeAdapter
 
@@ -252,6 +321,7 @@ class TestOpenCodeV2Permissions:
         assert result.Files == [str(settings)]
         assert data["permission"]["bash"]["*"] == "allow"
         assert "permissions" not in data
+        assert "policies" not in data
         assert not (tmp_path / ".config" / "opencode").exists()
 
 
