@@ -43,8 +43,11 @@ jobs:
         if: runner.os == 'Windows'
         run: choco install ripgrep -y
 
+      - name: Verify lockfile
+        run: uv lock --check
+
       - name: Install dependencies
-        run: uv sync --all-extras --dev
+        run: uv sync --all-extras --dev --locked
 
       - name: Audit dependencies
         if: matrix.os == 'ubuntu-latest'
@@ -95,7 +98,7 @@ jobs:
           python-version: "3.14"
 
       - name: Install dependencies
-        run: uv sync --all-extras --dev
+        run: uv sync --all-extras --dev --locked
 
       - name: Bench memory --quick (stdlib-only)
         continue-on-error: true
