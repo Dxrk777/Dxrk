@@ -677,7 +677,7 @@ dev = [
 requires-dist = [
     { name = "beautifulsoup4", specifier = ">=4.15.0,<5" },
     { name = "coverage", marker = "extra == 'dev'", specifier = ">=7.18.0" },
-    { name = "cryptography", specifier = ">=51.0.0,<52.0" },
+    { name = "cryptography", specifier = ">=51.0.1,<52.0" },
     { name = "edge-tts", marker = "extra == 'omni'", specifier = ">=7.4.2,<8" },
     { name = "fire", marker = "extra == 'swe'", specifier = ">=0.7.1" },
     { name = "httpx", specifier = ">=0.29.0,<1.0" },
