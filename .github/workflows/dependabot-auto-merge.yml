@@ -19,7 +19,9 @@ permissions:
 
 jobs:
   automerge:
-    if: github.actor == 'dependabot[bot]'
+    # Check the PR author, not the event actor: rebases and recreates by other
+    # actors (or the lockfile refresh in a Dependabot branch) must still merge.
+    if: github.event.pull_request.user.login == 'dependabot[bot]'
     runs-on: ubuntu-latest
     steps:
       - name: Refuse PRs that modify this workflow
