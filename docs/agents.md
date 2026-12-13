@@ -45,8 +45,9 @@ guardadas, por lo que un `read *: allow` posterior en `opencode.jsonc` no las
 puede anular.
 
 > **Requisito:** OpenCode **2.5.1 o superior**. Las versiones anteriores ignoran
-> las policies `tool.use` en silencio. `dxrk doctor` revisa la versión y avisa
-> si es anterior.
+> las policies `tool.use` en silencio. `dxrk install` y `dxrk sync` abortan si
+> detectan una versión anterior, para no escribir reglas que el runtime ignora.
+> `dxrk doctor` también reporta la versión detectada.
 
 Verificación:
 

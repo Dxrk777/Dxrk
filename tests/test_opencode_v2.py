@@ -55,6 +55,17 @@ def test_resolve_config_file_path_falls_back_to_settings_path():
     assert resolve_config_file_path(LegacyAdapter(), "/home") == "/legacy/settings.json"
 
 
+def test_policy_version_error_only_checks_opencode(monkeypatch):
+    monkeypatch.setattr(permissions, "_opencode_policy_support_error", lambda: "actualizá OpenCode")
+    assert permissions.policy_version_error(AgentID.OPENCODE) == "actualizá OpenCode"
+    assert permissions.policy_version_error(AgentID.CLAUDE_CODE) is None
+
+
+def test_policy_version_error_passes_when_supported(monkeypatch):
+    monkeypatch.setattr(permissions, "_opencode_policy_support_error", lambda: None)
+    assert permissions.policy_version_error(AgentID.OPENCODE) is None
+
+
 def test_memory_injects_v2_mcp_server(tmp_path):
     memory.inject(str(tmp_path), OpenCodeAdapter())
 

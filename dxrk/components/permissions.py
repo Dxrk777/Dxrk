@@ -14,6 +14,7 @@ from typing import Any, cast
 from dxrk.agents.interface import resolve_config_file_path
 from dxrk.components import filemerge
 from dxrk.models import AgentID
+from dxrk.opencode_version import policy_support_error as _opencode_policy_support_error
 
 
 @dataclass
@@ -101,6 +102,18 @@ def _agent_overlay(agent_id: AgentID) -> bytes | None:
 def supports_agent(agent_id: AgentID) -> bool:
     """True when the permissions inject writes settings for this agent."""
     return _agent_overlay(agent_id) is not None
+
+
+def policy_version_error(agent_id: AgentID) -> str | None:
+    """Return an upgrade message when this agent cannot enforce hard policies.
+
+    Only OpenCode's ``tool.use`` policies require a minimum version; other
+    agents are unaffected. The message is meant to abort install/sync before
+    writing rules that the runtime would silently ignore.
+    """
+    if agent_id != AgentID.OPENCODE:
+        return None
+    return _opencode_policy_support_error()
 
 
 _CURSOR_PERMISSIONS_JSON = (

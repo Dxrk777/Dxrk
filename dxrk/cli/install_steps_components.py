@@ -106,8 +106,12 @@ class ComponentApplyStep(Step):
 
         if c == ComponentID.PERMISSIONS:
             from dxrk.components.permissions import inject as perm_inject
+            from dxrk.components.permissions import policy_version_error
 
             for adapter in adapters:
+                err = policy_version_error(adapter.agent)
+                if err:
+                    return f"permisos para {adapter.agent}: {err}"
                 res_perms = perm_inject(self._home_dir, adapter)
                 if res_perms.Changed:
                     log.info("permisos inyectados para %s", adapter.agent)

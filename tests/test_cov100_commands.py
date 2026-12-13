@@ -908,39 +908,11 @@ class TestCostDoctorEnterpriseExport:
         assert code == 0
         assert "No se ejecutó ninguna revisión." in out
 
-    def test_opencode_version_check_branches(self, monkeypatch):
+    def test_opencode_version_check_delegates(self, monkeypatch):
         import dxrk.commands.doctor as doctor_mod
 
-        monkeypatch.setattr(doctor_mod.shutil, "which", lambda name: None)
-        assert doctor_mod._opencode_version_check() is None
-
-        monkeypatch.setattr(doctor_mod.shutil, "which", lambda name: "/usr/bin/opencode")
-
-        def _raise(*args, **kwargs):
-            raise OSError("boom")
-
-        monkeypatch.setattr(doctor_mod.subprocess, "run", _raise)
-        message = doctor_mod._opencode_version_check()
-        assert message is not None
-        assert "no se pudo ejecutar OpenCode" in message
-
-        class _Done:
-            def __init__(self, stdout="", stderr=""):
-                self.stdout = stdout
-                self.stderr = stderr
-
-        monkeypatch.setattr(doctor_mod.subprocess, "run", lambda *a, **kw: _Done(stdout="opencode v2.5.0\n"))
-        message = doctor_mod._opencode_version_check()
-        assert message is not None
-        assert "no soporta policies tool.use" in message
-
-        monkeypatch.setattr(doctor_mod.subprocess, "run", lambda *a, **kw: _Done(stderr="opencode v2.5.1\n"))
-        assert doctor_mod._opencode_version_check() is None
-
-        monkeypatch.setattr(doctor_mod.subprocess, "run", lambda *a, **kw: _Done(stdout="not-a-version\n"))
-        message = doctor_mod._opencode_version_check()
-        assert message is not None
-        assert "no se pudo determinar" in message
+        monkeypatch.setattr(doctor_mod, "policy_support_error", lambda: "OpenCode viejo")
+        assert doctor_mod._opencode_version_check() == "OpenCode viejo"
 
     def test_enterprise_execute_no_args_direct(self):
         from dxrk.commands.registry import CommandContext
