@@ -1,7 +1,11 @@
 name: Dependabot auto-merge
 
+# Since 2026-12-02 GitHub blocks `pull_request_target` on public repositories
+# unless an Actions event policy explicitly allows it. This workflow does not
+# need base-branch secrets, so it uses `pull_request`; the permissions block
+# below raises the token to write so `gh pr merge --auto` still works.
 on:
-  pull_request_target:
+  pull_request:
     branches: [main]
 
 permissions:
@@ -13,7 +17,33 @@ jobs:
     if: github.actor == 'dependabot[bot]'
     runs-on: ubuntu-latest
     steps:
+      - name: Refuse PRs that modify this workflow
+        id: guard
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          PR_URL: ${{ github.event.pull_request.html_url }}
+        run: |
+          set -euo pipefail
+          changed=""
+          skip=false
+          # Under `pull_request` the workflow comes from the PR's merge commit,
+          # so a PR that edits this file would run unreviewed shell with a write
+          # token. Fail closed if the file list cannot be read.
+          if ! changed="$(gh pr diff "$PR_URL" --name-only)"; then
+            skip=true
+          fi
+          if [ "$skip" = false ] && printf '%s\n' "$changed" | grep -qx '.github/workflows/dependabot-auto-merge.yml'; then
+            skip=true
+          fi
+          if [ "$skip" = true ]; then
+            echo "PR modifies the auto-merge workflow or its files cannot be read; leaving for manual review."
+          else
+            echo "Auto-merge workflow untouched; evaluating the update."
+          fi
+          echo "skip=$skip" >> "$GITHUB_OUTPUT"
+
       - name: Enable auto-merge for patch/minor updates with green CI
+        if: steps.guard.outputs.skip != 'true'
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           PR_URL: ${{ github.event.pull_request.html_url }}
