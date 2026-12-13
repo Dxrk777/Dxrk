@@ -1202,8 +1202,9 @@ guardadas, por lo que un <code>read *: allow</code> posterior en <code>opencode.
 puede anular.</p>
 <blockquote>
 <p><strong>Requisito:</strong> OpenCode <strong>2.5.1 o superior</strong>. Las versiones anteriores ignoran
-las policies <code>tool.use</code> en silencio. <code>dxrk doctor</code> revisa la versión y avisa
-si es anterior.</p>
+las policies <code>tool.use</code> en silencio. <code>dxrk install</code> y <code>dxrk sync</code> abortan si
+detectan una versión anterior, para no escribir reglas que el runtime ignora.
+<code>dxrk doctor</code> también reporta la versión detectada.</p>
 </blockquote>
 <p>Verificación:</p>
 <div class="highlight"><pre><span></span><code>opencode<span class="w"> </span>api<span class="w"> </span>get<span class="w"> </span>/api/config
