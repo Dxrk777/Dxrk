@@ -4,6 +4,11 @@ name: Dependabot auto-merge
 # unless an Actions event policy explicitly allows it. This workflow does not
 # need base-branch secrets, so it uses `pull_request`; the permissions block
 # below raises the token to write so `gh pr merge --auto` still works.
+#
+# Repository prerequisites (once, via Settings/API): "Allow auto-merge" must be
+# enabled, and the `main` ruleset "Require CI on main" must require the three
+# `test (...)` checks. Without required checks `--auto` would merge immediately
+# instead of waiting for green CI.
 on:
   pull_request:
     branches: [main]
