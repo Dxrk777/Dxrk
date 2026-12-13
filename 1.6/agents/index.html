@@ -506,6 +506,17 @@
   
 </li>
       
+        <li class="md-nav__item">
+  <a href="#opencode-v2-permisos-y-policies" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        OpenCode V2: permisos y policies
+      
+    </span>
+  </a>
+  
+</li>
+      
     </ul>
   
 </nav>
@@ -1173,6 +1184,33 @@
 <p>Al instalar (<code>dxrk-py install --agent &lt;id&gt; --preset &lt;preset&gt;</code>) se aplican
 configuraciones por agente, por ejemplo <code>full-dxrk</code> para una integración
 completa con el ecosistema (skills, hooks, MCP, memoria).</p>
+<h2 id="opencode-v2-permisos-y-policies">OpenCode V2: permisos y policies</h2>
+<p>Dxrk escribe las reglas de OpenCode V2 en <code>~/.config/opencode/opencode.json</code>.
+El archivo <code>~/.config/opencode/opencode.jsonc</code> es del usuario y se carga
+después, así que sus reglas de permisos pueden tener prioridad: la última regla
+que coincide gana.</p>
+<p>Para cerrar esa prioridad, Dxrk agrega cuatro <strong>policies</strong> duras que deniegan
+la lectura de secretos y credenciales:</p>
+<ul>
+<li><code>read:**/secrets/**</code></li>
+<li><code>read:**/credentials.json</code></li>
+<li><code>read:secrets/**</code></li>
+<li><code>read:credentials.json</code></li>
+</ul>
+<p>Las policies se evalúan después de los permisos y de las aprobaciones
+guardadas, por lo que un <code>read *: allow</code> posterior en <code>opencode.jsonc</code> no las
+puede anular.</p>
+<blockquote>
+<p><strong>Requisito:</strong> OpenCode <strong>2.5.1 o superior</strong>. Las versiones anteriores ignoran
+las policies <code>tool.use</code> en silencio. <code>dxrk doctor</code> revisa la versión y avisa
+si es anterior.</p>
+</blockquote>
+<p>Verificación:</p>
+<div class="highlight"><pre><span></span><code>opencode<span class="w"> </span>api<span class="w"> </span>get<span class="w"> </span>/api/config
+</code></pre></div>
+<p>El documento de <code>opencode.json</code> debe mostrar 14 permisos y 4 policies. El
+desinstalador elimina solo las entradas administradas por Dxrk y conserva las
+reglas del usuario.</p>
 
 
 
