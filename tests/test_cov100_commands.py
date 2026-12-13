@@ -836,8 +836,6 @@ class TestCostDoctorEnterpriseExport:
         assert "Total estimado" in out
 
     def test_doctor_unhealthy_paths(self, tmp_path, monkeypatch):
-        from types import SimpleNamespace
-
         import dxrk.commands.doctor as doctor_mod
         from dxrk.commands.doctor import DoctorReport, run_doctor
         from dxrk.commands.registry import CommandContext
@@ -857,20 +855,21 @@ class TestCostDoctorEnterpriseExport:
 
         monkeypatch.setattr(doctor_mod, "run_checks", _spy)
         monkeypatch.setattr(doctor_mod, "detect_gh", lambda: False)
+        monkeypatch.setattr(doctor_mod.os.path, "expanduser", lambda p: str(tmp_path))
         report = run_doctor(ctx, DoctorReport())
-        assert report.checks == []
+        assert any(line.startswith("[!!] git") for line in report.checks)
+        assert any("CLI gh no encontrada" in line for line in report.checks)
+        assert any("no hay configuraci" in line for line in report.checks)
+        assert any("opencode" in line for line in report.checks)
         assert any("git=" in s for s in seen)
         assert any("gh='CLI gh no encontrada'" in s for s in seen)
         assert any("config=" in s and "no hay configuraci" in s for s in seen)
         report2 = run_doctor(ctx)
-        assert report2.checks == []
-        # stub runner with .output covers report aggregation + register write loop
-        monkeypatch.setattr(doctor_mod, "run_checks", lambda checks: SimpleNamespace(output=["git: OK", "gh: FAIL"]))
-        report3 = run_doctor(ctx)
-        assert report3.checks == ["git: OK", "gh: FAIL"]
+        assert report2.checks
         code, out, _ = _run(_reg(), ["doctor"], str(tmp_path))
         assert code == 0
-        assert "git: OK" in out
+        assert "Verification checks:" in out
+        assert "[!!] git" in out
 
     def test_doctor_config_present(self, tmp_path, monkeypatch):
         from types import SimpleNamespace
@@ -886,31 +885,62 @@ class TestCostDoctorEnterpriseExport:
         monkeypatch.setattr(doctor_mod.os.path, "expanduser", lambda p: str(home))
         monkeypatch.setattr(doctor_mod, "detect_gh", lambda: True)
         monkeypatch.setattr(doctor_mod, "git_dir", lambda wd: SimpleNamespace(ok=True))
+        monkeypatch.setattr(doctor_mod, "_opencode_version_check", lambda: None)
 
-        def _run_checks(checks):
-            for check in checks:
-                check.run()
-            return SimpleNamespace(output=[])
-
-        monkeypatch.setattr(doctor_mod, "run_checks", _run_checks)
         report = run_doctor(ctx, DoctorReport())
-        assert report.checks == []
+        assert report.checks[0].startswith("Verification checks: 5 passed")
+        assert any(line.startswith("[ok] config") for line in report.checks)
+        assert not any("no hay configuraci" in line for line in report.checks)
 
     def test_doctor_config_missing_and_empty_report(self, tmp_path, monkeypatch):
         from dxrk.commands import doctor as doctor_mod
+        from dxrk.commands.doctor import DoctorReport
 
+        monkeypatch.setattr(doctor_mod.os.path, "expanduser", lambda p: str(tmp_path))
         assert not os.path.exists(os.path.join(str(tmp_path), ".dxrk", "config.yaml"))
         code, out, _ = _run(_reg(), ["doctor"], str(tmp_path))
         assert code == 0
-        assert isinstance(out, str)
+        assert "Verification checks:" in out
+        assert "[??] config" in out
 
-        class _Res:
-            pass
-
-        monkeypatch.setattr(doctor_mod, "run_checks", lambda checks: _Res())
+        monkeypatch.setattr(doctor_mod, "run_doctor", lambda ctx: DoctorReport())
         code, out, _ = _run(_reg(), ["doctor"], str(tmp_path))
         assert code == 0
         assert "No se ejecutó ninguna revisión." in out
+
+    def test_opencode_version_check_branches(self, monkeypatch):
+        import dxrk.commands.doctor as doctor_mod
+
+        monkeypatch.setattr(doctor_mod.shutil, "which", lambda name: None)
+        assert doctor_mod._opencode_version_check() is None
+
+        monkeypatch.setattr(doctor_mod.shutil, "which", lambda name: "/usr/bin/opencode")
+
+        def _raise(*args, **kwargs):
+            raise OSError("boom")
+
+        monkeypatch.setattr(doctor_mod.subprocess, "run", _raise)
+        message = doctor_mod._opencode_version_check()
+        assert message is not None
+        assert "no se pudo ejecutar OpenCode" in message
+
+        class _Done:
+            def __init__(self, stdout="", stderr=""):
+                self.stdout = stdout
+                self.stderr = stderr
+
+        monkeypatch.setattr(doctor_mod.subprocess, "run", lambda *a, **kw: _Done(stdout="opencode v2.5.0\n"))
+        message = doctor_mod._opencode_version_check()
+        assert message is not None
+        assert "no soporta policies tool.use" in message
+
+        monkeypatch.setattr(doctor_mod.subprocess, "run", lambda *a, **kw: _Done(stderr="opencode v2.5.1\n"))
+        assert doctor_mod._opencode_version_check() is None
+
+        monkeypatch.setattr(doctor_mod.subprocess, "run", lambda *a, **kw: _Done(stdout="not-a-version\n"))
+        message = doctor_mod._opencode_version_check()
+        assert message is not None
+        assert "no se pudo determinar" in message
 
     def test_enterprise_execute_no_args_direct(self):
         from dxrk.commands.registry import CommandContext

@@ -94,6 +94,9 @@ def main() -> None:
     # dxrk version
     sub.add_parser("version", help="Show version")
 
+    # dxrk doctor
+    sub.add_parser("doctor", help="Run health checks")
+
     # dxrk tenant
     tenant_parser = sub.add_parser("tenant", help="Manage tenants")
     tenant_sub = tenant_parser.add_subparsers(dest="tenant_command")
@@ -154,6 +157,10 @@ def main() -> None:
             print("health check failed: detection did not populate dependencies", file=sys.stderr)
             sys.exit(1)
         print(render_dependency_report(result.dependencies))
+        return
+
+    if args.command == "doctor":
+        _run_doctor_cli()
         return
 
     if args.command == "install":
@@ -232,6 +239,14 @@ def _run_enterprise_cli(args: argparse.Namespace) -> None:
         if dept:
             argv.append(str(dept))
     code = reg.execute(argv)
+    if code != 0:
+        sys.exit(code)
+
+
+def _run_doctor_cli() -> None:
+    from dxrk.commands import register_all
+
+    code = register_all().execute(["doctor"])
     if code != 0:
         sys.exit(code)
 
@@ -360,7 +375,7 @@ def _is_installed(home: str) -> bool:
         return False
     try:
         st = state_read(home)
-    except (FileNotFoundError, ValueError, OSError):
+    except FileNotFoundError, ValueError, OSError:
         return False
     return bool(getattr(st, "installed_agents", []))
 

@@ -234,6 +234,29 @@ class TestMainCli:
         main()
         assert any("No hay actualizaciones disponibles" in l for l in printed)
 
+    def test_main_doctor(self, monkeypatch, capsys):
+        monkeypatch.setattr("sys.argv", ["dxrk", "doctor"])
+        from dxrk.__main__ import main
+
+        main()
+        out = capsys.readouterr().out
+        assert "Verification checks:" in out
+
+    def test_main_doctor_exit_code(self, monkeypatch):
+        monkeypatch.setattr("sys.argv", ["dxrk", "doctor"])
+        import dxrk.commands as commands_mod
+
+        class _Registry:
+            def execute(self, argv):
+                return 7
+
+        monkeypatch.setattr(commands_mod, "register_all", lambda: _Registry())
+        from dxrk.__main__ import main
+
+        with pytest.raises(SystemExit) as exc:
+            main()
+        assert exc.value.code == 7
+
 
 class TestCliRun:
     def test_install_result_defaults(self):
