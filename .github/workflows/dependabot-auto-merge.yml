@@ -2,8 +2,8 @@ name: Dependabot auto-merge
 
 # Since 2026-12-02 GitHub blocks `pull_request_target` on public repositories
 # unless an Actions event policy explicitly allows it. This workflow does not
-# need base-branch secrets, so it uses `pull_request`; the permissions block
-# below raises the token to write so `gh pr merge --auto` still works.
+# need base-branch secrets, so it uses `pull_request`; the automerge job below
+# raises the token to write so `gh pr merge --auto` still works.
 #
 # Repository prerequisites (once, via Settings/API): "Allow auto-merge" must be
 # enabled, and the `main` ruleset "Require CI on main" must require the three
@@ -12,6 +12,10 @@ name: Dependabot auto-merge
 on:
   pull_request:
     branches: [main]
+
+# Read-only by default; the automerge job requests the write scopes it needs.
+permissions:
+  contents: read
 
 jobs:
   automerge:
