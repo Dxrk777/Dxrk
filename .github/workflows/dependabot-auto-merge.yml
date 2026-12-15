@@ -13,16 +13,16 @@ on:
   pull_request:
     branches: [main]
 
-permissions:
-  contents: write
-  pull-requests: write
-
 jobs:
   automerge:
     # Check the PR author, not the event actor: rebases and recreates by other
     # actors (or the lockfile refresh in a Dependabot branch) must still merge.
     if: github.event.pull_request.user.login == 'dependabot[bot]'
     runs-on: ubuntu-latest
+    # Scope write access to this job; the workflow default stays read-only.
+    permissions:
+      contents: write
+      pull-requests: write
     steps:
       - name: Refuse PRs that modify this workflow
         id: guard
