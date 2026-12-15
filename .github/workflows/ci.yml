@@ -54,7 +54,7 @@ jobs:
         run: uv audit
 
       - name: Lint (ruff)
-        run: uvx ruff check dxrk tests scripts
+        run: uvx ruff==0.16.4 check dxrk tests scripts
 
       - name: Type check (mypy)
         run: uv run mypy dxrk
