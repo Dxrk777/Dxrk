@@ -22,7 +22,7 @@
     },
     "filesystem": {
       "command": "npx",
-      "args": ["-y", "@modelcontextprotocol/server-filesystem", "/home/dxrk"]
+      "args": ["-y", "@modelcontextprotocol/server-filesystem", "${CLAUDE_PROJECT_DIR:-.}"]
     },
     "slack": {
       "command": "npx",
@@ -90,7 +90,7 @@
     },
     "dxrk": {
       "command": "dxrk-mcp",
-      "args": ["--palace", "/home/dxrk/Proyectos/Dxrk/.dxrk"]
+      "args": ["--palace", "${CLAUDE_PROJECT_DIR:-.}/.dxrk"]
     },
     "context7": {
       "command": "npx",
@@ -133,11 +133,11 @@
       "args": ["-y", "@anthropic/mcp-server-confluence"]
     },
     "rag-code-mcp": {
-      "command": "/home/dxrk/.local/bin/rag-code-mcp",
-      "args": ["-ollama-base-url", "http://localhost:11434", "-qdrant-url", "http://localhost:6333", "-allowed-paths", "/home/dxrk/Proyectos"]
+      "command": "${HOME}/.local/bin/rag-code-mcp",
+      "args": ["-ollama-base-url", "http://localhost:11434", "-qdrant-url", "http://localhost:6333", "-allowed-paths", "${CLAUDE_PROJECT_DIR:-.}"]
     },
     "chunkhound": {
-      "command": "/home/dxrk/.local/bin/chunkhound-mcp",
+      "command": "${HOME}/.local/bin/chunkhound-mcp",
       "args": ["--transport", "stdio"]
     },
     "paper-search": {

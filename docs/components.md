@@ -7,7 +7,7 @@ usadas por los agentes para tareas especializadas (SDD, memoria, batch, etc.).
 
 ## Servidores MCP
 
-Dxrk configura hasta 35 servidores MCP vía `.mcp.json`. Cada servidor se
+Dxrk configura hasta 36 servidores MCP vía `.mcp.json`. Cada servidor se
 declara con nombre, comando y argumentos, y queda disponible para el agente.
 
 ## Memoria
