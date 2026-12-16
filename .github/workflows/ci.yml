@@ -56,6 +56,9 @@ jobs:
       - name: Lint (ruff)
         run: uvx ruff==0.16.4 check dxrk tests scripts
 
+      - name: Lint format (ruff)
+        run: uvx ruff==0.16.4 format --check dxrk tests scripts
+
       - name: Lint workflows (actionlint)
         if: matrix.os == 'ubuntu-latest'
         run: |
