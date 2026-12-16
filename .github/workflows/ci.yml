@@ -71,6 +71,10 @@ jobs:
       - name: Type check (mypy)
         run: uv run mypy dxrk
 
+      - name: Build docs (strict)
+        if: matrix.os == 'ubuntu-latest'
+        run: uv run mkdocs build --strict
+
       - name: Test (pytest + coverage)
         shell: bash
         run: |
