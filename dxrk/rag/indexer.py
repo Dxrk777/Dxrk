@@ -33,9 +33,7 @@ class IndexStats:
 class Indexer:
     """Walks a root directory and indexes supported code files."""
 
-    def __init__(
-        self, store: VectorStore, embedder: Embedder, root_dir: str, cfg: ChunkConfig
-    ) -> None:
+    def __init__(self, store: VectorStore, embedder: Embedder, root_dir: str, cfg: ChunkConfig) -> None:
         self._store = store
         self._embedder = embedder
         self._cfg = cfg
@@ -79,9 +77,7 @@ class Indexer:
                 continue
             records = [
                 VectorRecord(
-                    id=hashlib.sha256(
-                        f"{file}:{c.start_line}".encode()
-                    ).hexdigest(),
+                    id=hashlib.sha256(f"{file}:{c.start_line}".encode()).hexdigest(),
                     chunk=c,
                     embedding=embeddings[i],
                 )

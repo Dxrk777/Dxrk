@@ -57,9 +57,7 @@ def test_parse_status_clean():
 
 def test_parse_status_modified():
     result = parse_status(
-        "# branch.head feature\n"
-        "# branch.ab +3 -1\n"
-        "1 .M N... 100644 100644 00000000000 00000000000 file.go\n"
+        "# branch.head feature\n# branch.ab +3 -1\n1 .M N... 100644 100644 00000000000 00000000000 file.go\n"
     )
     assert result.branch == "feature"
     assert result.ahead == 3
@@ -118,9 +116,7 @@ def test_parse_branches():
 
 
 def test_parse_stashes():
-    stashes = parse_stashes(
-        "abc123def456\nstash@{0}\nJohn Doe\n1700000000\nWIP on feature\n---\n"
-    )
+    stashes = parse_stashes("abc123def456\nstash@{0}\nJohn Doe\n1700000000\nWIP on feature\n---\n")
     assert len(stashes) == 1
     assert stashes[0].hash == "abc123def456"
     assert stashes[0].index == 0
@@ -255,7 +251,6 @@ def test_runner_log(repo):
 def test_runner_add_commit(repo):
     _git(repo.work_dir, "commit", "--allow-empty", "-m", "init")
 
-
     pathlib.Path(repo.work_dir, "test.txt").write_text("content\n")
     repo.add("test.txt")
 
@@ -288,7 +283,6 @@ def test_runner_branch(repo):
 def test_runner_diff(repo):
     _git(repo.work_dir, "commit", "--allow-empty", "-m", "init")
 
-
     pathlib.Path(repo.work_dir, "diff.txt").write_text("line1\n")
     _git(repo.work_dir, "add", "diff.txt")
     _git(repo.work_dir, "commit", "-m", "add diff.txt")
@@ -305,7 +299,6 @@ def test_runner_diff(repo):
 def test_runner_stash(repo):
     _git(repo.work_dir, "commit", "--allow-empty", "-m", "init")
 
-
     pathlib.Path(repo.work_dir, "stash.txt").write_text("stash-content\n")
     _git(repo.work_dir, "add", "stash.txt")
 
@@ -320,6 +313,7 @@ def test_runner_stash(repo):
     repo.stash_pop(0)
     stashes = repo.stash_list()
     assert len(stashes) == 0
+
 
 import sys
 

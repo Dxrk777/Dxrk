@@ -42,7 +42,9 @@ class TestSpineChecksum:
             col.upsert(
                 documents=[body],
                 ids=["recall_w_r_1000000000000000000001"],
-                metadatas=[{"partition": "w", "subgroup": "r", "source_file": "/l.md", "filed_at": "2020-01-01T00:00:00+00:00"}],
+                metadatas=[
+                    {"partition": "w", "subgroup": "r", "source_file": "/l.md", "filed_at": "2020-01-01T00:00:00+00:00"}
+                ],
             )
             got = dm.get_recall("recall_w_r_1000000000000000000001")
             assert got is not None and "document" in got

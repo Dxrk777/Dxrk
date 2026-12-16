@@ -18,6 +18,7 @@ def default_config() -> HookConfigFile:
     """Return a default hook configuration. Mirrors hooks.DefaultConfig."""
     return HookConfigFile(version="1.0", hooks=[])
 
+
 # Backwards-compatible alias (Go-style name).
 DefaultConfig = default_config
 
@@ -39,7 +40,7 @@ def load_config(path: str) -> tuple[HookConfigFile | None, Any]:
     try:
         raw = json.loads(data)
         cfg = _file_load(raw)
-    except (ValueError, TypeError):
+    except ValueError, TypeError:
         return None, ErrConfigParse
 
     if cfg.version == "":
@@ -53,6 +54,7 @@ def load_config(path: str) -> tuple[HookConfigFile | None, Any]:
             hook.retry_delay = timedelta(seconds=1)
     return cfg, None
 
+
 # Backwards-compatible alias (Go-style name).
 LoadConfig = load_config
 
@@ -61,7 +63,7 @@ def save_config(path: str, cfg: HookConfigFile) -> Any:
     """Save hook configuration to a file. Mirrors hooks.SaveConfig."""
     try:
         data = json.dumps(_file_dump(cfg), indent=2)
-    except (ValueError, TypeError):
+    except ValueError, TypeError:
         return ErrConfigParse
 
     dirname = os.path.dirname(os.path.abspath(path))
@@ -84,6 +86,7 @@ def save_config(path: str, cfg: HookConfigFile) -> Any:
     except OSError as e:
         return HookError(str(e))
     return None
+
 
 # Backwards-compatible alias (Go-style name).
 SaveConfig = save_config
@@ -116,6 +119,7 @@ def validate_config(cfg: HookConfigFile | None) -> Any:
             return ErrConfigParse
     return None
 
+
 # Backwards-compatible alias (Go-style name).
 ValidateConfig = validate_config
 
@@ -136,6 +140,7 @@ def merge_configs(*configs: HookConfigFile | None) -> HookConfigFile:
                 ids.add(hook.id)
     return merged
 
+
 # Backwards-compatible alias (Go-style name).
 MergeConfigs = merge_configs
 
@@ -144,6 +149,7 @@ def filter_by_type(cfg: HookConfigFile, ht: HookType) -> list[HookConfig]:
     """Return hooks of a specific type. Mirrors hooks.FilterByType."""
     return [hook for hook in cfg.hooks if hook.type == ht]
 
+
 # Backwards-compatible alias (Go-style name).
 FilterByType = filter_by_type
 
@@ -151,6 +157,7 @@ FilterByType = filter_by_type
 def filter_enabled(cfg: HookConfigFile) -> list[HookConfig]:
     """Return only enabled hooks. Mirrors hooks.FilterEnabled."""
     return [hook for hook in cfg.hooks if hook.enabled]
+
 
 # Backwards-compatible alias (Go-style name).
 FilterEnabled = filter_enabled

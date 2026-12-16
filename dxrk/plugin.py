@@ -99,9 +99,7 @@ class HookManager:
         with self._lock:
             self._next_id += 1
             hook_id = f"hook-{self._next_id}"
-            registration = HookRegistration(
-                id=hook_id, point=point, priority=priority, fn=fn
-            )
+            registration = HookRegistration(id=hook_id, point=point, priority=priority, fn=fn)
             hooks = list(self._hooks.get(point, []))
             insert_at = len(hooks)
             for index, existing in enumerate(hooks):
@@ -392,7 +390,7 @@ class Marketplace:
                     continue
                 try:
                     meta = PluginMetadata.from_json(text)
-                except (ValueError, TypeError):
+                except ValueError, TypeError:
                     continue
                 meta.status = PluginStatus.StatusInstalled
                 self._registry[meta.id] = meta
@@ -517,22 +515,12 @@ class EnterprisePolicy:
     level: PolicyLevel = PolicyLevel.PolicyAdvisory
     allowed_plugins: list[str] = field(default_factory=list)  # Allowlist of plugin IDs
     blocked_plugins: list[str] = field(default_factory=list)  # Blocklist of plugin IDs
-    allowed_authors: list[str] = field(
-        default_factory=list
-    )  # Only plugins from these authors
+    allowed_authors: list[str] = field(default_factory=list)  # Only plugins from these authors
     max_plugin_version: str = ""  # Max semver allowed
-    required_tags: list[str] = field(
-        default_factory=list
-    )  # Plugins must have these tags
-    blocked_tags: list[str] = field(
-        default_factory=list
-    )  # Plugins with these tags are blocked
-    restricted_hooks: list[HookPoint] = field(
-        default_factory=list
-    )  # Hooks that require approval
-    approval_required: PluginApprovalConfig = field(
-        default_factory=PluginApprovalConfig
-    )
+    required_tags: list[str] = field(default_factory=list)  # Plugins must have these tags
+    blocked_tags: list[str] = field(default_factory=list)  # Plugins with these tags are blocked
+    restricted_hooks: list[HookPoint] = field(default_factory=list)  # Hooks that require approval
+    approval_required: PluginApprovalConfig = field(default_factory=PluginApprovalConfig)
     audit_log: bool = False  # Log all plugin operations
     max_plugins: int = 0  # Max concurrent plugins (0 = unlimited)
     timeout_policy: PluginTimeoutPolicy = field(default_factory=PluginTimeoutPolicy)
@@ -754,9 +742,7 @@ class _JsonReader:
         value = self._raw.get(key, [])
         if value is None:
             return []
-        if not isinstance(value, list) or not all(
-            isinstance(item, str) for item in value
-        ):
+        if not isinstance(value, list) or not all(isinstance(item, str) for item in value):
             raise TypeError(f"field {key!r} must be a list of strings")
         return list(value)
 
@@ -764,9 +750,7 @@ class _JsonReader:
         value = self._raw.get(key, {})
         if value is None:
             return {}
-        if not isinstance(value, dict) or not all(
-            isinstance(k, str) and isinstance(v, str) for k, v in value.items()
-        ):
+        if not isinstance(value, dict) or not all(isinstance(k, str) and isinstance(v, str) for k, v in value.items()):
             raise TypeError(f"field {key!r} must be a map of strings")
         return dict(value)
 
@@ -782,9 +766,7 @@ class _JsonReader:
         value = self._raw.get(key, [])
         if value is None:
             return []
-        if not isinstance(value, list) or not all(
-            isinstance(item, dict) for item in value
-        ):
+        if not isinstance(value, list) or not all(isinstance(item, dict) for item in value):
             raise TypeError(f"field {key!r} must be a list of objects")
         return [_JsonReader(item) for item in value]
 
@@ -803,14 +785,8 @@ def _serialize_metadata(meta: PluginMetadata) -> dict[str, object]:
         "homepage": meta.homepage,
         "repository": meta.repository,
         "components": {
-            "skills": [
-                {"name": s.name, "path": s.path, "description": s.description}
-                for s in components.skills
-            ],
-            "hooks": [
-                {"name": h.name, "point": h.point, "priority": h.priority}
-                for h in components.hooks
-            ],
+            "skills": [{"name": s.name, "path": s.path, "description": s.description} for s in components.skills],
+            "hooks": [{"name": h.name, "point": h.point, "priority": h.priority} for h in components.hooks],
             "mcps": [
                 {
                     "name": m.name,
@@ -820,9 +796,7 @@ def _serialize_metadata(meta: PluginMetadata) -> dict[str, object]:
                 }
                 for m in components.mcps
             ],
-            "tools": [
-                {"name": t.name, "description": t.description} for t in components.tools
-            ],
+            "tools": [{"name": t.name, "description": t.description} for t in components.tools],
         },
         "settings": {
             "requires_approval": settings.requires_approval,

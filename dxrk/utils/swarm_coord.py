@@ -434,5 +434,6 @@ def new_swarm_coordinator(
     """Create a new swarm coordinator. Mirrors swarm.NewSwarmCoordinator()."""
     return SwarmCoordinator(registry, config, result_store=result_store)
 
+
 # Backwards-compatible alias (Go-style name).
 NewSwarmCoordinator = new_swarm_coordinator

@@ -14,9 +14,7 @@ class Config:
 
 
 def default_config(home_dir: str) -> Config:
-    return Config(
-        enabled=False, dir=str(Path(home_dir) / ".config" / "dxrk" / "telemetry")
-    )
+    return Config(enabled=False, dir=str(Path(home_dir) / ".config" / "dxrk" / "telemetry"))
 
 
 @dataclass
@@ -57,9 +55,7 @@ class Store:
         self._config = cfg
         self._events: list[Event] = []
 
-    def record(
-        self, action: str, tool: str, success: bool, duration: timedelta
-    ) -> None:
+    def record(self, action: str, tool: str, success: bool, duration: timedelta) -> None:
         if not self._config.enabled:
             return
         with self._mu:

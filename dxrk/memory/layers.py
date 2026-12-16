@@ -299,7 +299,9 @@ class Layer3:
         for i, hit in enumerate(hits, 1):
             if not isinstance(hit, dict):
                 continue
-            lines.append(f"  [{i}] {hit.get('partition', '?')}/{hit.get('subgroup', '?')} (sim={hit.get('similarity', 0)})")
+            lines.append(
+                f"  [{i}] {hit.get('partition', '?')}/{hit.get('subgroup', '?')} (sim={hit.get('similarity', 0)})"
+            )
             txt = str(hit.get("text", ""))[:300]
             lines.append(f"      {txt}")
             src = hit.get("source_file")

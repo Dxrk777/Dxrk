@@ -17,9 +17,7 @@ def registry() -> Registry:
     return reg
 
 
-def run_tool(
-    reg: Registry, name: str, input_: dict | None = None
-) -> tuple[object, str | None]:
+def run_tool(reg: Registry, name: str, input_: dict | None = None) -> tuple[object, str | None]:
     tool = reg.get(name)
     assert tool is not None, f"tool {name} not registered"
     return tool.execute({}, input_)
@@ -32,9 +30,7 @@ def test_register_all_registers_five(registry: Registry) -> None:
 
 def test_file_write_create(registry: Registry, temp_dir) -> None:
     target = temp_dir / "nested" / "out.txt"
-    result, err = run_tool(
-        registry, "file_write", {"file_path": str(target), "content": "a\nb\n"}
-    )
+    result, err = run_tool(registry, "file_write", {"file_path": str(target), "content": "a\nb\n"})
     assert err is None
     assert result["type"] == "create"
     assert result["path"] == str(target)
@@ -46,9 +42,7 @@ def test_file_write_create(registry: Registry, temp_dir) -> None:
 def test_file_write_update(registry: Registry, temp_dir) -> None:
     target = temp_dir / "out.txt"
     target.write_text("old\n")
-    result, err = run_tool(
-        registry, "file_write", {"file_path": str(target), "content": "new\n"}
-    )
+    result, err = run_tool(registry, "file_write", {"file_path": str(target), "content": "new\n"})
     assert err is None
     assert result["type"] == "update"
     assert result["lines_before"] == 2
@@ -58,17 +52,12 @@ def test_file_write_update(registry: Registry, temp_dir) -> None:
 def test_file_write_validate_missing(registry: Registry) -> None:
     tool = registry.get("file_write")
     assert tool is not None
-    assert (
-        tool.validate({"file_path": "/tmp/x"})
-        == "file_path and content are required"
-    )
+    assert tool.validate({"file_path": "/tmp/x"}) == "file_path and content are required"
     assert tool.validate({"content": "x"}) == "file_path and content are required"
 
 
 def test_file_write_relative_path(registry: Registry) -> None:
-    result, err = run_tool(
-        registry, "file_write", {"file_path": "relative.txt", "content": "x"}
-    )
+    result, err = run_tool(registry, "file_write", {"file_path": "relative.txt", "content": "x"})
     assert result is None
     assert err is not None
     assert "absolute" in err
@@ -89,9 +78,7 @@ def test_file_read_text(registry: Registry, temp_dir) -> None:
 def test_file_read_offset_limit(registry: Registry, temp_dir) -> None:
     target = temp_dir / "read.txt"
     target.write_text("\n".join(f"line{i}" for i in range(10)))
-    result, err = run_tool(
-        registry, "file_read", {"file_path": str(target), "offset": 3, "limit": 2}
-    )
+    result, err = run_tool(registry, "file_read", {"file_path": str(target), "offset": 3, "limit": 2})
     assert err is None
     assert result["start_line"] == 4
     assert result["num_lines"] == 2
@@ -101,9 +88,7 @@ def test_file_read_offset_limit(registry: Registry, temp_dir) -> None:
 def test_file_read_offset_exceeds(registry: Registry, temp_dir) -> None:
     target = temp_dir / "read.txt"
     target.write_text("a\n")
-    result, err = run_tool(
-        registry, "file_read", {"file_path": str(target), "offset": 50}
-    )
+    result, err = run_tool(registry, "file_read", {"file_path": str(target), "offset": 50})
     assert err is None
     assert result["content"] == ""
     assert result["start_line"] == 3
@@ -121,9 +106,7 @@ def test_file_read_image_base64(registry: Registry, temp_dir) -> None:
 
 
 def test_file_read_missing(registry: Registry, temp_dir) -> None:
-    result, err = run_tool(
-        registry, "file_read", {"file_path": str(temp_dir / "nope.txt")}
-    )
+    result, err = run_tool(registry, "file_read", {"file_path": str(temp_dir / "nope.txt")})
     assert result is None
     assert err is not None
     assert "file does not exist" in err
@@ -171,9 +154,7 @@ def test_file_edit_replace_all(registry: Registry, temp_dir) -> None:
     assert target.read_text() == "a hi b hi\n"
 
 
-def test_file_edit_multiple_matches_requires_replace_all(
-    registry: Registry, temp_dir
-) -> None:
+def test_file_edit_multiple_matches_requires_replace_all(registry: Registry, temp_dir) -> None:
     target = temp_dir / "edit.txt"
     target.write_text("hello hello\n")
     result, err = run_tool(
@@ -217,9 +198,7 @@ def test_glob_basic(registry: Registry, temp_dir) -> None:
     (temp_dir / "b.py").write_text("")
     (temp_dir / "sub").mkdir()
     (temp_dir / "sub" / "c.txt").write_text("")
-    result, err = run_tool(
-        registry, "glob", {"pattern": "*.txt", "path": str(temp_dir)}
-    )
+    result, err = run_tool(registry, "glob", {"pattern": "*.txt", "path": str(temp_dir)})
     assert err is None
     assert result["count"] == 1
     assert result["files"] == [str(temp_dir / "a.txt")]
@@ -237,9 +216,7 @@ def test_glob_double_star(registry: Registry, temp_dir, monkeypatch) -> None:
     assert result["files"] == ["./a.txt"]
 
 
-def test_glob_skips_hidden_and_vendor(
-    registry: Registry, temp_dir, monkeypatch
-) -> None:
+def test_glob_skips_hidden_and_vendor(registry: Registry, temp_dir, monkeypatch) -> None:
     (temp_dir / ".hidden").mkdir()
     (temp_dir / ".hidden" / "x.txt").write_text("")
     (temp_dir / "vendor").mkdir()
@@ -272,9 +249,7 @@ def test_grep_basic(registry: Registry, temp_dir) -> None:
 
 def test_grep_case_insensitive(registry: Registry, temp_dir) -> None:
     (temp_dir / "a.txt").write_text("FOO\n")
-    result, err = run_tool(
-        registry, "grep", {"pattern": "foo", "-i": True, "path": str(temp_dir)}
-    )
+    result, err = run_tool(registry, "grep", {"pattern": "foo", "-i": True, "path": str(temp_dir)})
     assert err is None
     assert result["num_matches"] == 1
 
@@ -282,9 +257,7 @@ def test_grep_case_insensitive(registry: Registry, temp_dir) -> None:
 def test_grep_include_filter(registry: Registry, temp_dir) -> None:
     (temp_dir / "a.go").write_text("match\n")
     (temp_dir / "a.py").write_text("match\n")
-    result, err = run_tool(
-        registry, "grep", {"pattern": "match", "path": str(temp_dir), "include": ".*go"}
-    )
+    result, err = run_tool(registry, "grep", {"pattern": "match", "path": str(temp_dir), "include": ".*go"})
     assert err is None
     assert result["num_matches"] == 1
     assert result["matches"][0]["file"] == "a.go"
@@ -292,9 +265,7 @@ def test_grep_include_filter(registry: Registry, temp_dir) -> None:
 
 def test_grep_include_invalid_regex(registry: Registry, temp_dir) -> None:
     (temp_dir / "a.go").write_text("match\n")
-    result, err = run_tool(
-        registry, "grep", {"pattern": "match", "path": str(temp_dir), "include": ".go"}
-    )
+    result, err = run_tool(registry, "grep", {"pattern": "match", "path": str(temp_dir), "include": ".go"})
     assert result is None
     assert err is not None
     assert "compile include pattern" in err

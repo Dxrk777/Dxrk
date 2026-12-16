@@ -59,7 +59,7 @@ def restore_session(id: str, storage: Storage) -> Session:
         try:
             migrated = migrate_to_current(json.dumps(_session_to_dict(s)))
             s = _session_from_dict(json.loads(migrated))
-        except (SessionError, ValueError, TypeError):
+        except SessionError, ValueError, TypeError:
             pass
     return s
 

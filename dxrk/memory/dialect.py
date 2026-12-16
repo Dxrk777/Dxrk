@@ -303,7 +303,9 @@ class Dialect:
         date_s = str(metadata.get("date", "")) if metadata.get("date") else ""
         lines: list[str] = []
         if source or partition:
-            lines.append("|".join([partition or "?", subgroup or "?", date_s or "?", Path(source).stem if source else "?"]))
+            lines.append(
+                "|".join([partition or "?", subgroup or "?", date_s or "?", Path(source).stem if source else "?"])
+            )
         parts: list[str] = [f"0:{entity_str}", topic_str]
         if quote_part:
             parts.append(quote_part)

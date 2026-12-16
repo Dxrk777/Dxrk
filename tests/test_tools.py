@@ -24,11 +24,7 @@ def make_tool(name: str = "t", enabled: bool = True) -> Tool:
     def execute(ctx, input_):  # pragma: no cover
         return (None, None)
 
-    return build(
-        ToolDef(
-            name=name, description=f"desc {name}", execute=execute, is_enabled=enabled
-        )
-    )
+    return build(ToolDef(name=name, description=f"desc {name}", execute=execute, is_enabled=enabled))
 
 
 def test_path_condition_match_full_path() -> None:
@@ -58,9 +54,7 @@ def test_path_condition_include_false() -> None:
 def test_path_condition_description() -> None:
     cond = PathCondition(["*.go", "*.py"])
     assert cond.description() == "activates when paths match [*.go, *.py]"
-    assert (
-        PathCondition(["*.go"], include=False).description().startswith("deactivates")
-    )
+    assert PathCondition(["*.go"], include=False).description().startswith("deactivates")
 
 
 def test_path_condition_empty_input() -> None:
@@ -99,20 +93,14 @@ def test_and_condition() -> None:
     cond = AndCondition([KeyValueCondition("a", "1"), KeyValueCondition("b", "2")])
     assert cond.match({"a": "1", "b": "2"})
     assert not cond.match({"a": "1", "b": "3"})
-    assert (
-        cond.description()
-        == 'all of: activates when "a" = "1" + activates when "b" = "2"'
-    )
+    assert cond.description() == 'all of: activates when "a" = "1" + activates when "b" = "2"'
 
 
 def test_or_condition() -> None:
     cond = OrCondition([KeyValueCondition("a", "1"), KeyValueCondition("b", "2")])
     assert cond.match({"a": "1", "c": "3"})
     assert not cond.match({"c": "3"})
-    assert (
-        cond.description()
-        == 'any of: activates when "a" = "1" | activates when "b" = "2"'
-    )
+    assert cond.description() == 'any of: activates when "a" = "1" | activates when "b" = "2"'
 
 
 def test_with_condition_is_noop() -> None:
@@ -165,9 +153,7 @@ def test_conditional_tool_delegates_tool_methods() -> None:
         calls.append(input_ or {})
         return ("ok", None)
 
-    tool = build(
-        ToolDef(name="conditional", description="d", execute=execute, is_read_only=True)
-    )
+    tool = build(ToolDef(name="conditional", description="d", execute=execute, is_read_only=True))
     cond = ConditionalTool(tool, KeyValueCondition("mode", "on"))
     assert cond.name() == "conditional"
     assert cond.is_read_only() is True

@@ -172,7 +172,7 @@ def _manifest_from_dict(d: dict) -> Manifest:
     if raw:
         try:
             created_at = datetime.fromisoformat(raw)
-        except (ValueError, TypeError):
+        except ValueError, TypeError:
             pass
     source = None
     raw_src = d.get("source")
@@ -425,7 +425,7 @@ def _list_manifests(backup_dir: str) -> list[Manifest]:
         try:
             m = read_manifest(manifest_path)
             manifests.append(m)
-        except (OSError, json.JSONDecodeError):
+        except OSError, json.JSONDecodeError:
             continue
     return manifests
 

@@ -95,7 +95,7 @@ class Verifier:
                 text=True,
                 timeout=300,
             )
-        except (OSError, ValueError):
+        except OSError, ValueError:
             return "", True
         except Exception:  # defensive: a judge never crashes the caller
             return "", True

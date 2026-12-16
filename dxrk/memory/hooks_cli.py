@@ -150,7 +150,7 @@ def _count_human_messages(transcript_path: str) -> int:
                             msg_text = payload.get("message", "")
                             if isinstance(msg_text, str) and "<command-message>" not in msg_text:
                                 count += 1
-                except (json.JSONDecodeError, AttributeError):
+                except json.JSONDecodeError, AttributeError:
                     pass
     except OSError:
         return 0
@@ -169,7 +169,7 @@ def _log(message: str) -> None:
             STATE_DIR.mkdir(parents=True, exist_ok=True)
             try:
                 STATE_DIR.chmod(0o700)
-            except (OSError, NotImplementedError):
+            except OSError, NotImplementedError:
                 pass
             _state_dir_initialized = True
         log_path = STATE_DIR / "hook.log"
@@ -180,7 +180,7 @@ def _log(message: str) -> None:
         if is_new:
             try:
                 log_path.chmod(0o600)
-            except (OSError, NotImplementedError):
+            except OSError, NotImplementedError:
                 pass
     except OSError:
         pass
@@ -256,7 +256,7 @@ def _pid_alive(pid: int) -> bool:
     try:
         os.kill(pid, 0)
         return True
-    except (OSError, ValueError):
+    except OSError, ValueError:
         return False
 
 
@@ -386,7 +386,7 @@ def _mine_sync() -> None:
                     stderr=log_f,
                     timeout=60,
                 )
-        except (OSError, subprocess.TimeoutExpired):
+        except OSError, subprocess.TimeoutExpired:
             pass
 
 
@@ -417,7 +417,7 @@ def _extract_recent_messages(transcript_path: str, count: int = _RECENT_MSG_COUN
                             if isinstance(text, str) and text.strip():
                                 if "<command-message>" not in text:
                                     messages.append(text.strip()[:200])
-                except (json.JSONDecodeError, AttributeError):
+                except json.JSONDecodeError, AttributeError:
                     pass
     except OSError:
         return []
@@ -547,7 +547,7 @@ def _partition_from_transcript_path(transcript_path: str) -> str:
                         continue
                     try:
                         data = json.loads(line)
-                    except (json.JSONDecodeError, ValueError):
+                    except json.JSONDecodeError, ValueError:
                         continue
                     cwd = data.get("cwd")
                     if not cwd or not isinstance(cwd, str):
@@ -599,7 +599,7 @@ def hook_stop(data: dict, harness: str) -> None:
     if last_save_file.is_file():
         try:
             last_save = int(last_save_file.read_text(encoding="utf-8").strip())
-        except (ValueError, OSError):
+        except ValueError, OSError:
             last_save = 0
     since_last = exchange_count - last_save
     _log(f"Session {session_id}: {exchange_count} exchanges, {since_last} since last save")
@@ -687,7 +687,7 @@ def hook_precompact(data: dict, harness: str) -> None:
 def run_hook(hook_name: str, harness: str) -> None:
     try:
         data = json.load(sys.stdin)
-    except (json.JSONDecodeError, EOFError):
+    except json.JSONDecodeError, EOFError:
         _log("WARNING: Failed to parse stdin JSON, proceeding with empty data")
         data = {}
     hooks = {

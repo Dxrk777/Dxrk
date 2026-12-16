@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-""" Crossref API provider."""
+"""Crossref API provider."""
 
 from __future__ import annotations
 
@@ -74,9 +74,7 @@ class CrossrefProvider:
             data = resp.json()
         except ValueError as err:
             return [], f"crossref: decode: {err}"
-        papers = [
-            self._map_message(i) for i in data.get("message", {}).get("items", [])
-        ]
+        papers = [self._map_message(i) for i in data.get("message", {}).get("items", [])]
         return papers, None
 
     def fetch_by_doi(self, doi: str) -> tuple[Paper | None, str | None]:

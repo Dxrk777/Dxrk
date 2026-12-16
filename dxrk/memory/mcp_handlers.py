@@ -106,7 +106,7 @@ def handle_add_recall(args: dict[str, Any], malla_path: str) -> dict[str, Any]:
     if args.get("importance") is not None:
         try:
             add_kwargs["importance"] = float(args.get("importance"))  # type: ignore[arg-type]
-        except (TypeError, ValueError):
+        except TypeError, ValueError:
             pass
     did = dm.add_recall(
         partition=str(args.get("partition", "default")),
@@ -214,7 +214,7 @@ def handle_check_duplicate(args: dict[str, Any], malla_path: str) -> dict[str, A
     content = str(args.get("content", ""))
     try:
         threshold = float(args.get("threshold", 0.15))
-    except (TypeError, ValueError):
+    except TypeError, ValueError:
         threshold = 0.15
     dm = _get_memory(malla_path)
     # use search to approximate duplicate: exact containment either way
@@ -394,7 +394,7 @@ def handle_timeline(args: dict[str, Any], malla_path: str) -> dict[str, Any]:
     dm = _get_memory(malla_path)
     try:
         lim = int(args.get("limit", 50))
-    except (TypeError, ValueError):
+    except TypeError, ValueError:
         lim = 50
     entries = dm.timeline(
         since=str(args["since"]) if args.get("since") else None,
@@ -488,7 +488,9 @@ def handle_calibrate_fit(args: dict[str, Any], malla_path: str) -> dict[str, Any
 
     dm = _get_memory(malla_path)
     meta_v2_cal: MetacognitionV2 = MetacognitionV2(dm)
-    result = meta_v2_cal.fit_calibration(partition=str(args["partition"]), method=str(args.get("method", "temperature")))
+    result = meta_v2_cal.fit_calibration(
+        partition=str(args["partition"]), method=str(args.get("method", "temperature"))
+    )
     return {"malla_path": malla_path, "method": args.get("method", "temperature"), "params": result}
 
 
@@ -630,14 +632,14 @@ def _string_arg(args: dict[str, Any], key: str) -> str:
 def _positive_int(value: Any, default: int) -> int:
     try:
         return max(1, int(value))
-    except (TypeError, ValueError):
+    except TypeError, ValueError:
         return default
 
 
 def _int_or(value: Any, default: int) -> int:
     try:
         return int(value)
-    except (TypeError, ValueError):
+    except TypeError, ValueError:
         return default
 
 

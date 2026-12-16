@@ -37,6 +37,7 @@ class TestDefinitionFor:
     def test_returns_none_for_unknown(self):
         class Unknown:
             value = "unknown"
+
         assert opencodeplugin.definition_for(Unknown()) is None
 
 
@@ -69,6 +70,7 @@ class TestInstall:
     def test_raises_on_unknown_plugin(self):
         class Unknown:
             value = "unknown"
+
         with pytest.raises(ValueError, match="unknown"):
             opencodeplugin.install("/tmp", Unknown())
 
@@ -76,13 +78,16 @@ class TestInstall:
 class TestStringSlice:
     def test_extracts_strings(self):
         from dxrk.components.opencodeplugin import _string_slice
+
         assert _string_slice(["a", "b"]) == ["a", "b"]
 
     def test_skips_non_strings(self):
         from dxrk.components.opencodeplugin import _string_slice
+
         assert _string_slice(["a", 1, None, "b"]) == ["a", "b"]
 
     def test_returns_empty_for_non_list(self):
         from dxrk.components.opencodeplugin import _string_slice
+
         assert _string_slice("not a list") == []
         assert _string_slice(None) == []

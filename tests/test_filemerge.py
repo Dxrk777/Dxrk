@@ -86,29 +86,15 @@ class TestInjectMarkdownSection:
         assert "<!-- /dxrk:my-section -->" in result
 
     def test_replaces_existing_section(self):
-        existing = (
-            "before\n"
-            "<!-- dxrk:my-section -->\n"
-            "old content\n"
-            "<!-- /dxrk:my-section -->\n"
-            "after"
-        )
-        result = filemerge.inject_markdown_section(
-            existing, "my-section", "new content"
-        )
+        existing = "before\n<!-- dxrk:my-section -->\nold content\n<!-- /dxrk:my-section -->\nafter"
+        result = filemerge.inject_markdown_section(existing, "my-section", "new content")
         assert "old content" not in result
         assert "new content" in result
         assert "before" in result
         assert "after" in result
 
     def test_removes_section_when_content_empty(self):
-        existing = (
-            "before\n"
-            "<!-- dxrk:my-section -->\n"
-            "content\n"
-            "<!-- /dxrk:my-section -->\n"
-            "after"
-        )
+        existing = "before\n<!-- dxrk:my-section -->\ncontent\n<!-- /dxrk:my-section -->\nafter"
         result = filemerge.inject_markdown_section(existing, "my-section", "")
         assert "<!-- dxrk:my-section" not in result
         assert "before" in result
@@ -124,14 +110,7 @@ class TestInjectMarkdownSection:
 
 class TestStripLegacyPersonaBlock:
     def test_strips_when_all_fingerprints_present(self):
-        content = (
-            "## Personality\n"
-            "Senior Architect\n"
-            "## Rules\n"
-            "some rule\n"
-            "<!-- dxrk:content -->\n"
-            "preserved"
-        )
+        content = "## Personality\nSenior Architect\n## Rules\nsome rule\n<!-- dxrk:content -->\npreserved"
         result = filemerge.strip_legacy_persona_block(content)
         assert "## Personality" not in result
         assert "Senior Architect" not in result
@@ -151,13 +130,7 @@ class TestStripLegacyPersonaBlock:
 
 class TestStripLegacyATLBlock:
     def test_strips_atl_block(self):
-        content = (
-            "before\n"
-            "<!-- BEGIN:agent-teams-lite -->\n"
-            "atl content\n"
-            "<!-- END:agent-teams-lite -->\n"
-            "after"
-        )
+        content = "before\n<!-- BEGIN:agent-teams-lite -->\natl content\n<!-- END:agent-teams-lite -->\nafter"
         result = filemerge.strip_legacy_atl_block(content)
         assert "BEGIN:agent-teams-lite" not in result
         assert "END:agent-teams-lite" not in result
@@ -172,14 +145,7 @@ class TestCodexUpserts:
         assert "[mcp_servers.DXRK_MEMORY]" in result
 
     def test_replaces_existing_block(self):
-        content = (
-            "[mcp_servers.DXRK_MEMORY]\n"
-            'command = "old"\n'
-            'args = ["old"]\n'
-            "\n"
-            "[other]\n"
-            'key = "val"\n'
-        )
+        content = '[mcp_servers.DXRK_MEMORY]\ncommand = "old"\nargs = ["old"]\n\n[other]\nkey = "val"\n'
         result = filemerge.upsert_codex_DXRK_MEMORY_block(content, "new-cmd")
         assert "old" not in result
         assert "new-cmd" in result

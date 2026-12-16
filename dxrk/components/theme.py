@@ -29,9 +29,7 @@ def inject(home_dir: str, adapter) -> InjectionResult:
     return InjectionResult(Changed=wr.Changed, Files=[settings_path])
 
 
-def _merge_json_file(
-    path: str, overlay: bytes
-) -> tuple[filemerge.WriteResult, bytes | None]:
+def _merge_json_file(path: str, overlay: bytes) -> tuple[filemerge.WriteResult, bytes | None]:
     base_json = _os_read_file(path)
     merged = filemerge.merge_json_objects(base_json, overlay)
     wr = filemerge.write_file_atomic(path, merged, 0o644)

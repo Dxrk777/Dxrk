@@ -208,6 +208,7 @@ def with_executor_timeout(d: timedelta) -> HookExecutorOption:
 
     return opt
 
+
 # Backwards-compatible alias (Go-style name).
 WithExecutorTimeout = with_executor_timeout
 
@@ -219,6 +220,7 @@ def with_executor_retries(n: int) -> HookExecutorOption:
         e._max_retries = n
 
     return opt
+
 
 # Backwards-compatible alias (Go-style name).
 WithExecutorRetries = with_executor_retries
@@ -232,6 +234,7 @@ def with_executor_retry_delay(d: timedelta) -> HookExecutorOption:
 
     return opt
 
+
 # Backwards-compatible alias (Go-style name).
 WithExecutorRetryDelay = with_executor_retry_delay
 
@@ -243,6 +246,7 @@ def with_circuit_breaker(cb: CircuitBreaker) -> HookExecutorOption:
         e._circuit_breaker = cb
 
     return opt
+
 
 # Backwards-compatible alias (Go-style name).
 WithCircuitBreaker = with_circuit_breaker
@@ -259,6 +263,7 @@ def new_hook_executor(*opts: HookExecutorOption) -> HookExecutor:
     for opt in opts:
         opt(e)
     return e
+
 
 # Backwards-compatible alias (Go-style name).
 NewHookExecutor = new_hook_executor

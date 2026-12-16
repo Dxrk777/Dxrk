@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-""" multi-provider academic paper search and citation."""
+"""multi-provider academic paper search and citation."""
 
 from .arxiv import ArxivProvider, NewArxivProvider
 from .crossref import CrossrefProvider, NewCrossrefProvider

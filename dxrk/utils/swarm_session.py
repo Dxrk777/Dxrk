@@ -247,5 +247,6 @@ def new_swarm_task_store(db_path: str = "") -> SwarmTaskStore:
     """Create a swarm task store backed by ``db_path``. Mirrors swarm constructors."""
     return SwarmTaskStore(db_path)
 
+
 # Backwards-compatible alias (Go-style name).
 NewSwarmTaskStore = new_swarm_task_store

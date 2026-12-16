@@ -78,5 +78,6 @@ def parse_hook_type(s: str) -> tuple[HookType, bool]:
         return SubagentStop, True
     return HookType.PRE_TOOL_USE, False
 
+
 # Backwards-compatible alias (Go-style name).
 ParseHookType = parse_hook_type

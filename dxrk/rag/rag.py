@@ -38,9 +38,7 @@ class Config:
 class RAG:
     """Retrieval-augmented generation over the local codebase."""
 
-    def __init__(
-        self, indexer: Indexer, store: VectorStore, embedder: Embedder, enabled: bool
-    ) -> None:
+    def __init__(self, indexer: Indexer, store: VectorStore, embedder: Embedder, enabled: bool) -> None:
         self._indexer = indexer
         self._store = store
         self._embedder = embedder
@@ -62,9 +60,7 @@ class RAG:
 def New(cfg: Config) -> RAG:
     """Constructs a RAG engine from configuration."""
     chunk_size = cfg.chunk_size if cfg.chunk_size > 0 else DEFAULT_CHUNK_SIZE
-    chunk_overlap = (
-        cfg.chunk_overlap if cfg.chunk_overlap > 0 else DEFAULT_CHUNK_OVERLAP
-    )
+    chunk_overlap = cfg.chunk_overlap if cfg.chunk_overlap > 0 else DEFAULT_CHUNK_OVERLAP
     chunk_cfg = ChunkConfig(chunk_size=chunk_size, chunk_overlap=chunk_overlap)
     model = cfg.embedding_model or DEFAULT_EMBEDDING_MODEL
     embedder = NewOpenAIEmbedder(cfg.api_key, model, cfg.base_url)

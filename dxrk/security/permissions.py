@@ -158,9 +158,7 @@ class PermissionContext:
     def add_flag_rules(self, tools: list[str], behavior: PermissionBehavior) -> None:
         """Add rules from CLI flags."""
         for tool in tools:
-            self._rules.append(
-                PermissionRule(tool=tool, behavior=behavior, source=SettingSource.FLAG)
-            )
+            self._rules.append(PermissionRule(tool=tool, behavior=behavior, source=SettingSource.FLAG))
 
     def add_policy_rules(self, rules: list[PermissionRule]) -> None:
         """Add rules from enterprise policy."""
@@ -181,9 +179,7 @@ class PermissionContext:
             )
 
         # Stable sort by priority (descending)
-        sorted_rules = sorted(
-            self._rules, key=lambda r: r.source.priority(), reverse=True
-        )
+        sorted_rules = sorted(self._rules, key=lambda r: r.source.priority(), reverse=True)
 
         # Evaluate rules: first matching rule at highest priority wins
         highest_priority = -1

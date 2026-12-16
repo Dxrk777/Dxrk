@@ -43,14 +43,10 @@ def register_all(reg: Registry, agent_reg: AgentRegistry | None) -> None:
 def register_detect_agents(reg: Registry, agent_reg: AgentRegistry | None) -> None:
     def execute(_ctx: Any, input_: dict[str, Any] | None) -> tuple[Any, str | None]:
         home_dir = get_home_dir(input_)
-        installed = (
-            discover_installed(agent_reg, home_dir) if agent_reg is not None else []
-        )
+        installed = discover_installed(agent_reg, home_dir) if agent_reg is not None else []
         if not installed:
             return {"agents": [], "count": 0}, None
-        result = [
-            {"id": agent_id_value(a.id), "config_dir": a.config_dir} for a in installed
-        ]
+        result = [{"id": agent_id_value(a.id), "config_dir": a.config_dir} for a in installed]
         return {"agents": result, "count": len(result)}, None
 
     reg.register(
@@ -229,9 +225,7 @@ def register_run_diagnostic(reg: Registry, agent_reg: AgentRegistry | None) -> N
         except Exception as exc:  # noqa: BLE001 - tool errors surface as strings
             return None, str(exc)
 
-        installed = (
-            discover_installed(agent_reg, home_dir) if agent_reg is not None else []
-        )
+        installed = discover_installed(agent_reg, home_dir) if agent_reg is not None else []
         agent_list = [agent_id_value(a.id) for a in installed]
 
         tool_list = [
@@ -252,9 +246,7 @@ def register_run_diagnostic(reg: Registry, agent_reg: AgentRegistry | None) -> N
             "tools": tool_list,
         }
         if include_configs:
-            diag["configs"] = [
-                {"agent": c.agent, "exists": c.exists} for c in sys_result.configs
-            ]
+            diag["configs"] = [{"agent": c.agent, "exists": c.exists} for c in sys_result.configs]
         return diag, None
 
     reg.register(

@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-""" BibTeX, APA and MLA formatting."""
+"""BibTeX, APA and MLA formatting."""
 
 from __future__ import annotations
 

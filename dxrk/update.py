@@ -217,7 +217,7 @@ def detect_installed_version(tool: ToolInfo, current_build_version: str, timeout
         )
         if result.returncode != 0:
             return ""
-    except (FileNotFoundError, subprocess.TimeoutExpired):
+    except FileNotFoundError, subprocess.TimeoutExpired:
         return ""
 
     return parse_version_from_output(result.stdout.strip())
@@ -231,7 +231,7 @@ def _detect_npm_package_version(pkg: str) -> str:
     try:
         with open(pkg_json) as f:
             data = json.load(f)
-    except (OSError, json.JSONDecodeError):
+    except OSError, json.JSONDecodeError:
         return ""
     version = data.get("version", "")
     return parse_version_from_output(version)
@@ -269,7 +269,7 @@ def _resolve_github_token() -> str:
                 token = result.stdout.strip()
                 if token:
                     return token
-        except (FileNotFoundError, subprocess.TimeoutExpired):
+        except FileNotFoundError, subprocess.TimeoutExpired:
             pass
     return ""
 
@@ -1151,7 +1151,7 @@ def _opencode_plugin_registered_or_materialized(opencode_dir: str, pkg: str) -> 
     try:
         with open(tui_path) as f:
             data = json.load(f)
-    except (OSError, json.JSONDecodeError):
+    except OSError, json.JSONDecodeError:
         return False
 
     plugins = data.get("plugin", []) if isinstance(data, dict) else []
@@ -1178,7 +1178,7 @@ def _opencode_pm_from_metadata(opencode_dir: str) -> str | None:
     try:
         with open(pkg_json) as f:
             data = json.load(f)
-    except (OSError, json.JSONDecodeError):
+    except OSError, json.JSONDecodeError:
         pass
     else:
         pm_raw = data.get("packageManager", "")

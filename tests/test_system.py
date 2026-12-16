@@ -93,11 +93,7 @@ class TestEnsureFunctions:
         )
 
     def test_supported_platform_ubuntu(self):
-        ensure_supported_platform(
-            PlatformProfile(
-                os="linux", linux_distro=LINUX_DISTRO_UBUNTU, supported=True
-            )
-        )
+        ensure_supported_platform(PlatformProfile(os="linux", linux_distro=LINUX_DISTRO_UBUNTU, supported=True))
 
     def test_supported_platform_fedora(self):
         ensure_supported_platform(
@@ -115,19 +111,11 @@ class TestEnsureFunctions:
 
     def test_unsupported_platform_raises(self):
         with pytest.raises(OSError, match="unsupported linux distro"):
-            ensure_supported_platform(
-                PlatformProfile(
-                    os="linux", linux_distro=LINUX_DISTRO_UNKNOWN, supported=False
-                )
-            )
+            ensure_supported_platform(PlatformProfile(os="linux", linux_distro=LINUX_DISTRO_UNKNOWN, supported=False))
 
     def test_unsupported_platform_message(self):
         with pytest.raises(OSError) as excinfo:
-            ensure_supported_platform(
-                PlatformProfile(
-                    os="linux", linux_distro=LINUX_DISTRO_UNKNOWN, supported=False
-                )
-            )
+            ensure_supported_platform(PlatformProfile(os="linux", linux_distro=LINUX_DISTRO_UNKNOWN, supported=False))
         assert str(excinfo.value) == (
             "unsupported linux distro: Linux support is limited to Ubuntu/Debian, Arch, and Fedora/RHEL family (detected unknown)"
         )
@@ -261,9 +249,7 @@ class TestVersionParts:
 
 class TestDefineDependencies:
     def test_darwin_includes_brew(self):
-        deps = _define_dependencies(
-            PlatformProfile(os="darwin", package_manager="brew")
-        )
+        deps = _define_dependencies(PlatformProfile(os="darwin", package_manager="brew"))
         names = {d.name for d in deps}
         assert {"git", "curl", "node", "npm", "brew"} <= names
         brew = next(d for d in deps if d.name == "brew")
@@ -409,17 +395,12 @@ class TestFormatMissingDepsMessage:
             missing_required=[],
             missing_optional=[],
         )
-        assert (
-            format_missing_deps_message(report)
-            == "All required dependencies are present."
-        )
+        assert format_missing_deps_message(report) == "All required dependencies are present."
 
     def test_missing_required_with_hints(self):
         report = DependencyReport(
             dependencies=[
-                make_dep(
-                    name="node", installed=False, install_hint="brew install node"
-                ),
+                make_dep(name="node", installed=False, install_hint="brew install node"),
                 make_dep(name="git", installed=True),
             ],
             all_present=False,
@@ -496,9 +477,7 @@ class TestDetectFromInputs:
     def test_result_holds_tools_and_configs(self):
         tools = {"git": ToolStatus(name="git", installed=True, path="/usr/bin/git")}
         configs = [ConfigState(agent="claude-code", path="/tmp/.claude")]
-        result = _detect_from_inputs(
-            "linux", "amd64", "/bin/bash", "ID=ubuntu\n", tools, configs
-        )
+        result = _detect_from_inputs("linux", "amd64", "/bin/bash", "ID=ubuntu\n", tools, configs)
         assert result.tools == tools
         assert result.configs == configs
 
@@ -542,11 +521,7 @@ class TestResolvePlatformProfile:
         assert profile.supported is True
 
     def test_linux_with_brew_installed(self):
-        tools = {
-            "brew": ToolStatus(
-                name="brew", installed=True, path="/opt/homebrew/bin/brew"
-            )
-        }
+        tools = {"brew": ToolStatus(name="brew", installed=True, path="/opt/homebrew/bin/brew")}
         profile = _resolve_platform_profile("linux", "ID=debian\n", tools)
         assert profile.package_manager == "brew"
         assert profile.supported is True
@@ -586,53 +561,34 @@ class TestResolvePlatformProfile:
 
 class TestInstallHints:
     def test_git_darwin(self):
-        assert (
-            _install_hint_git(PlatformProfile(os="darwin", package_manager="brew"))
-            == "brew install git"
-        )
+        assert _install_hint_git(PlatformProfile(os="darwin", package_manager="brew")) == "brew install git"
 
     def test_git_ubuntu(self):
-        profile = PlatformProfile(
-            os="linux", linux_distro=LINUX_DISTRO_UBUNTU, package_manager="apt"
-        )
+        profile = PlatformProfile(os="linux", linux_distro=LINUX_DISTRO_UBUNTU, package_manager="apt")
         assert "apt-get install" in _install_hint_git(profile)
 
     def test_git_arch(self):
-        profile = PlatformProfile(
-            os="linux", linux_distro=LINUX_DISTRO_ARCH, package_manager="pacman"
-        )
+        profile = PlatformProfile(os="linux", linux_distro=LINUX_DISTRO_ARCH, package_manager="pacman")
         assert "pacman -S" in _install_hint_git(profile)
 
     def test_git_windows(self):
-        assert (
-            _install_hint_git(PlatformProfile(os="windows", package_manager="winget"))
-            == "winget install Git.Git"
-        )
+        assert _install_hint_git(PlatformProfile(os="windows", package_manager="winget")) == "winget install Git.Git"
 
     def test_node_darwin(self):
-        assert (
-            _install_hint_node(PlatformProfile(os="darwin", package_manager="brew"))
-            == "brew install node"
-        )
+        assert _install_hint_node(PlatformProfile(os="darwin", package_manager="brew")) == "brew install node"
 
     def test_node_ubuntu(self):
-        profile = PlatformProfile(
-            os="linux", linux_distro=LINUX_DISTRO_UBUNTU, package_manager="apt"
-        )
+        profile = PlatformProfile(os="linux", linux_distro=LINUX_DISTRO_UBUNTU, package_manager="apt")
         assert "nodesource" in _install_hint_node(profile)
 
     def test_node_arch(self):
-        profile = PlatformProfile(
-            os="linux", linux_distro=LINUX_DISTRO_ARCH, package_manager="pacman"
-        )
+        profile = PlatformProfile(os="linux", linux_distro=LINUX_DISTRO_ARCH, package_manager="pacman")
         hint = _install_hint_node(profile)
         assert "pacman" in hint
         assert "nodejs" in hint
 
     def test_node_fedora(self):
-        profile = PlatformProfile(
-            os="linux", linux_distro=LINUX_DISTRO_FEDORA, package_manager="dnf"
-        )
+        profile = PlatformProfile(os="linux", linux_distro=LINUX_DISTRO_FEDORA, package_manager="dnf")
         hint = _install_hint_node(profile)
         assert "rpm.nodesource.com" in hint
         assert "dnf install -y nodejs" in hint
@@ -644,32 +600,20 @@ class TestInstallHints:
         )
 
     def test_brew_hint(self):
-        assert "Homebrew" in _install_hint_brew(
-            PlatformProfile(os="darwin", package_manager="brew")
-        )
+        assert "Homebrew" in _install_hint_brew(PlatformProfile(os="darwin", package_manager="brew"))
 
     def test_go_darwin(self):
-        assert (
-            _install_hint_go(PlatformProfile(os="darwin", package_manager="brew"))
-            == "brew install go"
-        )
+        assert _install_hint_go(PlatformProfile(os="darwin", package_manager="brew")) == "brew install go"
 
     def test_go_ubuntu(self):
-        profile = PlatformProfile(
-            os="linux", linux_distro=LINUX_DISTRO_UBUNTU, package_manager="apt"
-        )
+        profile = PlatformProfile(os="linux", linux_distro=LINUX_DISTRO_UBUNTU, package_manager="apt")
         assert "apt-get install" in _install_hint_go(profile)
 
     def test_go_windows(self):
-        assert (
-            _install_hint_go(PlatformProfile(os="windows", package_manager="winget"))
-            == "winget install GoLang.Go"
-        )
+        assert _install_hint_go(PlatformProfile(os="windows", package_manager="winget")) == "winget install GoLang.Go"
 
     def test_curl_windows(self):
-        hint = _install_hint_curl(
-            PlatformProfile(os="windows", package_manager="winget")
-        )
+        hint = _install_hint_curl(PlatformProfile(os="windows", package_manager="winget"))
         assert "pre-installed" in hint
 
     def test_npm_hint(self):
@@ -679,60 +623,46 @@ class TestInstallHints:
 
 class TestInstallCommandsForDep:
     def test_git_darwin(self):
-        cmds = install_commands_for_dep(
-            "git", PlatformProfile(os="darwin", package_manager="brew")
-        )
+        cmds = install_commands_for_dep("git", PlatformProfile(os="darwin", package_manager="brew"))
         assert cmds == [["brew", "install", "git"]]
         assert cmds is not None
         assert len(cmds) == 1
 
     def test_git_ubuntu(self):
-        profile = PlatformProfile(
-            os="linux", linux_distro=LINUX_DISTRO_UBUNTU, package_manager="apt"
-        )
+        profile = PlatformProfile(os="linux", linux_distro=LINUX_DISTRO_UBUNTU, package_manager="apt")
         cmds = install_commands_for_dep("git", profile)
         assert cmds is not None
         assert len(cmds) == 1
         assert cmds[0][0] == "sudo"
 
     def test_git_arch(self):
-        profile = PlatformProfile(
-            os="linux", linux_distro=LINUX_DISTRO_ARCH, package_manager="pacman"
-        )
+        profile = PlatformProfile(os="linux", linux_distro=LINUX_DISTRO_ARCH, package_manager="pacman")
         cmds = install_commands_for_dep("git", profile)
         assert cmds is not None
         assert cmds[0][0] == "sudo"
         assert cmds[0][1] == "pacman"
 
     def test_git_fedora(self):
-        profile = PlatformProfile(
-            os="linux", linux_distro=LINUX_DISTRO_FEDORA, package_manager="dnf"
-        )
+        profile = PlatformProfile(os="linux", linux_distro=LINUX_DISTRO_FEDORA, package_manager="dnf")
         cmds = install_commands_for_dep("git", profile)
         assert cmds is not None
         assert cmds[0][0] == "sudo"
         assert cmds[0][1] == "dnf"
 
     def test_git_windows(self):
-        cmds = install_commands_for_dep(
-            "git", PlatformProfile(os="windows", package_manager="winget")
-        )
+        cmds = install_commands_for_dep("git", PlatformProfile(os="windows", package_manager="winget"))
         assert cmds is not None
         assert len(cmds) == 1
         assert cmds[0][0] == "winget"
 
     def test_node_ubuntu_two_steps(self):
-        profile = PlatformProfile(
-            os="linux", linux_distro=LINUX_DISTRO_UBUNTU, package_manager="apt"
-        )
+        profile = PlatformProfile(os="linux", linux_distro=LINUX_DISTRO_UBUNTU, package_manager="apt")
         cmds = install_commands_for_dep("node", profile)
         assert cmds is not None
         assert len(cmds) == 2
 
     def test_node_fedora_two_steps(self):
-        profile = PlatformProfile(
-            os="linux", linux_distro=LINUX_DISTRO_FEDORA, package_manager="dnf"
-        )
+        profile = PlatformProfile(os="linux", linux_distro=LINUX_DISTRO_FEDORA, package_manager="dnf")
         cmds = install_commands_for_dep("node", profile)
         assert cmds is not None
         assert len(cmds) == 2
@@ -741,9 +671,7 @@ class TestInstallCommandsForDep:
         assert cmds[1] == ["sudo", "dnf", "install", "-y", "nodejs"]
 
     def test_node_windows(self):
-        cmds = install_commands_for_dep(
-            "node", PlatformProfile(os="windows", package_manager="winget")
-        )
+        cmds = install_commands_for_dep("node", PlatformProfile(os="windows", package_manager="winget"))
         assert cmds is not None
         assert len(cmds) == 1
         assert cmds[0][0] == "winget"
@@ -752,53 +680,30 @@ class TestInstallCommandsForDep:
         assert install_commands_for_dep("npm", PlatformProfile(os="linux")) is None
 
     def test_brew_linux_returns_none(self):
-        profile = PlatformProfile(
-            os="linux", linux_distro=LINUX_DISTRO_UBUNTU, package_manager="apt"
-        )
+        profile = PlatformProfile(os="linux", linux_distro=LINUX_DISTRO_UBUNTU, package_manager="apt")
         assert install_commands_for_dep("brew", profile) is None
 
     def test_brew_darwin(self):
-        cmds = install_commands_for_dep(
-            "brew", PlatformProfile(os="darwin", package_manager="brew")
-        )
+        cmds = install_commands_for_dep("brew", PlatformProfile(os="darwin", package_manager="brew"))
         assert cmds is not None
         assert len(cmds) == 1
 
     def test_curl_windows_returns_none(self):
-        assert (
-            install_commands_for_dep(
-                "curl", PlatformProfile(os="windows", package_manager="winget")
-            )
-            is None
-        )
+        assert install_commands_for_dep("curl", PlatformProfile(os="windows", package_manager="winget")) is None
 
     def test_brew_windows_returns_none(self):
-        assert (
-            install_commands_for_dep(
-                "brew", PlatformProfile(os="windows", package_manager="winget")
-            )
-            is None
-        )
+        assert install_commands_for_dep("brew", PlatformProfile(os="windows", package_manager="winget")) is None
 
     def test_unknown_tool_returns_none(self):
-        assert (
-            install_commands_for_dep("zzz_nonexistent", PlatformProfile(os="linux"))
-            is None
-        )
+        assert install_commands_for_dep("zzz_nonexistent", PlatformProfile(os="linux")) is None
 
     @pytest.mark.parametrize(
         "profile",
         [
             PlatformProfile(os="darwin", package_manager="brew"),
-            PlatformProfile(
-                os="linux", linux_distro=LINUX_DISTRO_UBUNTU, package_manager="apt"
-            ),
-            PlatformProfile(
-                os="linux", linux_distro=LINUX_DISTRO_ARCH, package_manager="pacman"
-            ),
-            PlatformProfile(
-                os="linux", linux_distro=LINUX_DISTRO_FEDORA, package_manager="dnf"
-            ),
+            PlatformProfile(os="linux", linux_distro=LINUX_DISTRO_UBUNTU, package_manager="apt"),
+            PlatformProfile(os="linux", linux_distro=LINUX_DISTRO_ARCH, package_manager="pacman"),
+            PlatformProfile(os="linux", linux_distro=LINUX_DISTRO_FEDORA, package_manager="dnf"),
         ],
     )
     @pytest.mark.parametrize("name", ["git", "curl", "node", "go"])
@@ -843,11 +748,10 @@ class TestAddToUserPath:
 
 class TestDetectResultType:
     def test_detection_result_is_typed(self):
-        result = _detect_from_inputs(
-            "linux", "amd64", "/bin/bash", "ID=ubuntu\n", {}, []
-        )
+        result = _detect_from_inputs("linux", "amd64", "/bin/bash", "ID=ubuntu\n", {}, [])
         assert isinstance(result, DetectionResult)
         assert result.dependencies is None
+
 
 import sys
 

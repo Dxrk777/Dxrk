@@ -122,9 +122,7 @@ class TestConfig:
         assert hooks.ValidateConfig(None) == hooks.ErrConfigParse
         assert hooks.ValidateConfig(hooks.HookConfigFile()) is None
         assert (
-            hooks.ValidateConfig(
-                hooks.HookConfigFile(hooks=[hooks.HookConfig(id="", command="x")])
-            )
+            hooks.ValidateConfig(hooks.HookConfigFile(hooks=[hooks.HookConfig(id="", command="x")]))
             == hooks.ErrConfigParse
         )
         assert (
@@ -139,36 +137,20 @@ class TestConfig:
             == hooks.ErrInvalidConfig
         )
         assert (
-            hooks.ValidateConfig(
-                hooks.HookConfigFile(hooks=[hooks.HookConfig(id="a", command="")])
-            )
+            hooks.ValidateConfig(hooks.HookConfigFile(hooks=[hooks.HookConfig(id="a", command="")]))
+            == hooks.ErrConfigParse
+        )
+        assert (
+            hooks.ValidateConfig(hooks.HookConfigFile(hooks=[hooks.HookConfig(id="a", type=99, command="x")]))
+            == hooks.ErrConfigParse
+        )
+        assert (
+            hooks.ValidateConfig(hooks.HookConfigFile(hooks=[hooks.HookConfig(id="a", command="x", max_retries=-1)]))
             == hooks.ErrConfigParse
         )
         assert (
             hooks.ValidateConfig(
-                hooks.HookConfigFile(
-                    hooks=[hooks.HookConfig(id="a", type=99, command="x")]
-                )
-            )
-            == hooks.ErrConfigParse
-        )
-        assert (
-            hooks.ValidateConfig(
-                hooks.HookConfigFile(
-                    hooks=[hooks.HookConfig(id="a", command="x", max_retries=-1)]
-                )
-            )
-            == hooks.ErrConfigParse
-        )
-        assert (
-            hooks.ValidateConfig(
-                hooks.HookConfigFile(
-                    hooks=[
-                        hooks.HookConfig(
-                            id="a", command="x", timeout=timedelta(seconds=-1)
-                        )
-                    ]
-                )
+                hooks.HookConfigFile(hooks=[hooks.HookConfig(id="a", command="x", timeout=timedelta(seconds=-1))])
             )
             == hooks.ErrConfigParse
         )
@@ -261,24 +243,9 @@ class TestMatcher:
             )
             is False
         )
-        assert (
-            m.MatchEvent(
-                hooks.HookMatch(glob="bash*"), hooks.HookEvent(tool_name="bash123")
-            )
-            is True
-        )
-        assert (
-            m.MatchEvent(
-                hooks.HookMatch(command="bash123"), hooks.HookEvent(tool_name="bash123")
-            )
-            is True
-        )
-        assert (
-            m.MatchEvent(
-                hooks.HookMatch(glob="*.go"), hooks.HookEvent(tool_name="bash")
-            )
-            is False
-        )
+        assert m.MatchEvent(hooks.HookMatch(glob="bash*"), hooks.HookEvent(tool_name="bash123")) is True
+        assert m.MatchEvent(hooks.HookMatch(command="bash123"), hooks.HookEvent(tool_name="bash123")) is True
+        assert m.MatchEvent(hooks.HookMatch(glob="*.go"), hooks.HookEvent(tool_name="bash")) is False
 
 
 class TestRegistry:
@@ -304,12 +271,8 @@ class TestRegistry:
         cfg = hooks.HookConfig(id="dup", command="x")
         assert r.Register(cfg) is None
         assert r.Register(cfg) == hooks.ErrDuplicateHookID
-        assert (
-            r.Register(hooks.HookConfig(id="", command="x")) == hooks.ErrInvalidConfig
-        )
-        assert (
-            r.Register(hooks.HookConfig(id="x", command="")) == hooks.ErrInvalidConfig
-        )
+        assert r.Register(hooks.HookConfig(id="", command="x")) == hooks.ErrInvalidConfig
+        assert r.Register(hooks.HookConfig(id="x", command="")) == hooks.ErrInvalidConfig
 
     def test_get_by_type_and_match(self):
         r = hooks.HookRegistry()
@@ -329,19 +292,10 @@ class TestRegistry:
                 enabled=False,
             )
         )
-        r.Register(
-            hooks.HookConfig(
-                id="post-hook", type=hooks.PostToolUse, command="printf", enabled=True
-            )
-        )
+        r.Register(hooks.HookConfig(id="post-hook", type=hooks.PostToolUse, command="printf", enabled=True))
         assert r.GetByType(hooks.PreToolUse) == ["glob-hook", "off-hook"]
-        assert [c.id for c in r.Match(hooks.HookEvent(tool_name="bash"))] == [
-            "glob-hook"
-        ]
-        assert [
-            c.id
-            for c in r.Match(hooks.HookEvent(type=hooks.PostToolUse, tool_name="bash"))
-        ] == ["post-hook"]
+        assert [c.id for c in r.Match(hooks.HookEvent(tool_name="bash"))] == ["glob-hook"]
+        assert [c.id for c in r.Match(hooks.HookEvent(type=hooks.PostToolUse, tool_name="bash"))] == ["post-hook"]
 
     def test_unregister(self):
         r = hooks.HookRegistry()
@@ -361,9 +315,7 @@ class TestRegistry:
         r.Register(hooks.HookConfig(id="a", command="x"))
         w = r.Watch(_BG)
         r.Close()
-        assert (
-            r.Register(hooks.HookConfig(id="b", command="x")) == hooks.ErrRegistryClosed
-        )
+        assert r.Register(hooks.HookConfig(id="b", command="x")) == hooks.ErrRegistryClosed
         assert r.Match(hooks.HookEvent()) == []
         assert r.Unregister("a") is False
         assert w.recv(timeout=0.2) is False
@@ -446,9 +398,7 @@ class TestExecutor:
             hooks.WithExecutorRetries(0),
             hooks.WithExecutorTimeout(timedelta(milliseconds=300)),
         )
-        res = ex.Execute(
-            _BG, hooks.HookConfig(command="sleep", args=["2"]), hooks.HookEvent()
-        )
+        res = ex.Execute(_BG, hooks.HookConfig(command="sleep", args=["2"]), hooks.HookEvent())
         assert res.success is False
         assert res.error == "hooks: execution timeout"
         assert res.exit_code == -1
@@ -462,16 +412,12 @@ class TestExecutor:
             hooks.HookEvent(),
         )
         assert res.success is False
-        assert res.error == (
-            'exec: "definitely-not-a-command-xyz": executable file not found in $PATH'
-        )
+        assert res.error == ('exec: "definitely-not-a-command-xyz": executable file not found in $PATH')
 
     def test_circuit_breaker_integration(self):
         ex = hooks.NewHookExecutor(
             hooks.WithExecutorRetries(0),
-            hooks.WithCircuitBreaker(
-                hooks.NewCircuitBreaker(1, 1, timedelta(seconds=10))
-            ),
+            hooks.WithCircuitBreaker(hooks.NewCircuitBreaker(1, 1, timedelta(seconds=10))),
         )
         res = ex.Execute(
             _BG,
@@ -479,9 +425,7 @@ class TestExecutor:
             hooks.HookEvent(),
         )
         assert res.error == "exit status 2"
-        res = ex.Execute(
-            _BG, hooks.HookConfig(command="printf", args=["ok"]), hooks.HookEvent()
-        )
+        res = ex.Execute(_BG, hooks.HookConfig(command="printf", args=["ok"]), hooks.HookEvent())
         assert res.error == "hooks: circuit breaker open"
         assert res.success is False
 
@@ -491,9 +435,7 @@ class TestQueue:
         q = hooks.NewHookQueue(hooks.WithQueueWorkers(2))
         assert q.IsRunning() is True
         q.Start()
-        res, err = q.Submit(
-            _BG, hooks.HookEvent(), hooks.HookConfig(command="printf", args=["q-out"])
-        )
+        res, err = q.Submit(_BG, hooks.HookEvent(), hooks.HookConfig(command="printf", args=["q-out"]))
         assert err is None
         assert res.success is True
         assert res.stdout == "q-out"
@@ -520,19 +462,13 @@ class TestQueue:
         q = hooks.NewHookQueue(hooks.WithQueueWorkers(1), hooks.WithQueueBuffer(1))
         q.Start()
 
-        err_a = q.SubmitAsync(
-            hooks.HookEvent(), hooks.HookConfig(command="sleep", args=["0.6"])
-        )
+        err_a = q.SubmitAsync(hooks.HookEvent(), hooks.HookConfig(command="sleep", args=["0.6"]))
         assert err_a is None
         time.sleep(0.1)
-        err_b = q.SubmitAsync(
-            hooks.HookEvent(), hooks.HookConfig(command="printf", args=["b"])
-        )
+        err_b = q.SubmitAsync(hooks.HookEvent(), hooks.HookConfig(command="printf", args=["b"]))
         assert err_b is None
 
-        res_c, err_c = q.Submit(
-            _BG, hooks.HookEvent(), hooks.HookConfig(command="printf", args=["c"])
-        )
+        res_c, err_c = q.Submit(_BG, hooks.HookEvent(), hooks.HookConfig(command="printf", args=["c"]))
         assert err_c == hooks.ErrQueueFull
         assert res_c.success is False
 
@@ -546,12 +482,7 @@ class TestQueue:
     def test_submit_async(self):
         q = hooks.NewHookQueue(hooks.WithQueueWorkers(1))
         q.Start()
-        assert (
-            q.SubmitAsync(
-                hooks.HookEvent(), hooks.HookConfig(command="printf", args=["x"])
-            )
-            is None
-        )
+        assert q.SubmitAsync(hooks.HookEvent(), hooks.HookConfig(command="printf", args=["x"])) is None
         import time
 
         time.sleep(0.2)
@@ -570,9 +501,7 @@ class TestLogger:
                 hook_id="first",
                 hook_type=hooks.PostToolUse,
                 event=hooks.HookEvent(tool_name="bash"),
-                result=hooks.HookResult(
-                    success=True, duration=timedelta(milliseconds=100)
-                ),
+                result=hooks.HookResult(success=True, duration=timedelta(milliseconds=100)),
                 duration=timedelta(milliseconds=100),
                 attempt=1,
             )
@@ -590,11 +519,7 @@ class TestLogger:
     def test_level_filtering(self):
         out = io.StringIO()
         logger = hooks.NewHookLogger(out, hooks.LogLevelInfo)
-        logger.Log(
-            hooks.HookLogEntry(
-                level=hooks.LogLevelDebug, hook_id="debug", result=hooks.HookResult()
-            )
-        )
+        logger.Log(hooks.HookLogEntry(level=hooks.LogLevelDebug, hook_id="debug", result=hooks.HookResult()))
         assert logger.RecentEntries(10) == []
         logger.Log(
             hooks.HookLogEntry(
@@ -605,26 +530,14 @@ class TestLogger:
         )
         assert [e.hook_id for e in logger.RecentEntries(10)] == ["failed"]
         logger.SetLevel(hooks.LogLevelError)
-        logger.Log(
-            hooks.HookLogEntry(
-                level=hooks.LogLevelWarn, hook_id="w", result=hooks.HookResult()
-            )
-        )
+        logger.Log(hooks.HookLogEntry(level=hooks.LogLevelWarn, hook_id="w", result=hooks.HookResult()))
         assert [e.hook_id for e in logger.RecentEntries(10)] == ["failed"]
 
     def test_recent_entries_trim(self):
         out = io.StringIO()
         logger = hooks.NewHookLogger(out, hooks.LogLevelInfo)
-        logger.Log(
-            hooks.HookLogEntry(
-                hook_id="a", level=hooks.LogLevelInfo, result=hooks.HookResult()
-            )
-        )
-        logger.Log(
-            hooks.HookLogEntry(
-                hook_id="b", level=hooks.LogLevelInfo, result=hooks.HookResult()
-            )
-        )
+        logger.Log(hooks.HookLogEntry(hook_id="a", level=hooks.LogLevelInfo, result=hooks.HookResult()))
+        logger.Log(hooks.HookLogEntry(hook_id="b", level=hooks.LogLevelInfo, result=hooks.HookResult()))
         assert [e.hook_id for e in logger.RecentEntries(1)] == ["b"]
 
     def test_metrics(self):
@@ -635,9 +548,7 @@ class TestLogger:
                 hook_id="first",
                 level=hooks.LogLevelInfo,
                 hook_type=hooks.PostToolUse,
-                result=hooks.HookResult(
-                    success=True, duration=timedelta(milliseconds=100)
-                ),
+                result=hooks.HookResult(success=True, duration=timedelta(milliseconds=100)),
                 duration=timedelta(milliseconds=100),
             )
         )
@@ -699,11 +610,7 @@ class TestLogger:
         out = io.StringIO()
         logger = hooks.NewHookLogger(out, hooks.LogLevelError)
         logger.Close()
-        logger.Log(
-            hooks.HookLogEntry(
-                level=hooks.LogLevelError, hook_id="x", result=hooks.HookResult()
-            )
-        )
+        logger.Log(hooks.HookLogEntry(level=hooks.LogLevelError, hook_id="x", result=hooks.HookResult()))
         assert logger.RecentEntries(10) == []
 
 

@@ -84,7 +84,7 @@ def _path_within_root(path: Path, root: Path) -> bool:
     try:
         path.expanduser().resolve().relative_to(root.expanduser().resolve())
         return True
-    except (OSError, ValueError):
+    except OSError, ValueError:
         return False
 
 

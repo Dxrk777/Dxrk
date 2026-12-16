@@ -666,14 +666,14 @@ class TenantSwitcherScreen(ModalScreen[None]):
     def _focus_list(self) -> None:
         try:
             self.query_one("#tenant-list", VerticalScroll).focus()
-        except (NoMatches, Exception):
+        except NoMatches, Exception:
             pass
         self._focus_current_card()
 
     def _focus_search(self) -> None:
         try:
             self.query_one("#search-input", Input).focus()
-        except (NoMatches, Exception):
+        except NoMatches, Exception:
             pass
 
     def on_unmount(self) -> None:
@@ -782,7 +782,7 @@ class TenantSwitcherScreen(ModalScreen[None]):
         try:
             list_container = self.query_one("#tenant-list", VerticalScroll)
             empty_state = self.query_one("#empty-state", Static)
-        except (NoMatches, Exception):
+        except NoMatches, Exception:
             return 0
 
         try:
@@ -825,7 +825,7 @@ class TenantSwitcherScreen(ModalScreen[None]):
             card.id = f"card-{details.get('id', tid)}"
             try:
                 self.query_one("#tenant-list", VerticalScroll).mount(card)
-            except (NoMatches, Exception):
+            except NoMatches, Exception:
                 pass
 
         # Clamp cursor
@@ -851,7 +851,7 @@ class TenantSwitcherScreen(ModalScreen[None]):
             tenant_id = tenant["id"] if isinstance(tenant, dict) else tenant
             card = self.query_one(f"#card-{tenant_id}", TenantCard)
             card.focus(scroll_visible=True)
-        except (NoMatches, IndexError, KeyError, TypeError):
+        except NoMatches, IndexError, KeyError, TypeError:
             pass
 
     def watch_cursor(self, old: int, new: int) -> None:
@@ -911,7 +911,7 @@ class TenantSwitcherScreen(ModalScreen[None]):
         try:
             badge = self.query_one("#tenant-badge", Static)
             badge.update(_tenant_badge_text())
-        except (NoMatches, Exception):
+        except NoMatches, Exception:
             pass
 
     def _auto_refresh_tenants(self) -> None:
@@ -925,7 +925,7 @@ class TenantSwitcherScreen(ModalScreen[None]):
         try:
             inp = self.query_one("#search-input", Input)
             inp.focus()
-        except (NoMatches, Exception):
+        except NoMatches, Exception:
             pass
 
     def action_cursor_up(self) -> None:
@@ -1096,7 +1096,7 @@ class TenantSwitcherScreen(ModalScreen[None]):
             self.show_help = False
             try:
                 self.query_one("#shortcut-help", ShortcutHelp).add_class("hidden")
-            except (NoMatches, Exception):
+            except NoMatches, Exception:
                 pass
 
     def action_back(self) -> None:

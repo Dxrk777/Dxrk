@@ -37,9 +37,7 @@ class Tracer:
         self._provider = provider
         self._name = name
 
-    def start(
-        self, ctx: Any, name: str, attrs: dict[str, Any] | None = None
-    ) -> tuple[Any, Span]:
+    def start(self, ctx: Any, name: str, attrs: dict[str, Any] | None = None) -> tuple[Any, Span]:
         span = Span(name=name, attributes=dict(attrs or {}))
         span._tracer = self
         ctx.span = span
@@ -50,9 +48,7 @@ class Tracer:
 
 
 class TracerProvider:
-    def __init__(
-        self, exporter: Exporter | None = None, service_name: str = "dxrk"
-    ) -> None:
+    def __init__(self, exporter: Exporter | None = None, service_name: str = "dxrk") -> None:
         self._exporter = exporter
         self._service_name = service_name
         self._shutdown = False
@@ -126,9 +122,7 @@ def _nop_provider() -> TracerProvider:
     return TracerProvider(service_name="dxrk")
 
 
-def start_span(
-    ctx: Any, name: str, attrs: dict[str, Any] | None = None
-) -> tuple[Any, Span]:
+def start_span(ctx: Any, name: str, attrs: dict[str, Any] | None = None) -> tuple[Any, Span]:
     tp = _TRACER_PROVIDER
     if tp is None:
         span = Span(name=name, attributes=dict(attrs or {}))

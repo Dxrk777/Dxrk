@@ -410,7 +410,13 @@ class TestContradiction:
         )
         second = _handle_tool(
             "dxrk_memory_add_recall",
-            {"partition": "w", "subgroup": "r", "content": DEPLOY, "source_file": "/n.md", "supersedes": first["recall_id"]},
+            {
+                "partition": "w",
+                "subgroup": "r",
+                "content": DEPLOY,
+                "source_file": "/n.md",
+                "supersedes": first["recall_id"],
+            },
         )
         assert second["recall_id"] != first["recall_id"]
         got = _handle_tool("dxrk_memory_get_recall", {"recall_id": first["recall_id"]})

@@ -196,6 +196,7 @@ def walk(node: ASTNode | None, fn: Callable[[ASTNode], bool]) -> None:
     for child in node.children():
         Walk(child, fn)
 
+
 # Backwards-compatible alias (Go-style name).
 Walk = walk
 
@@ -211,6 +212,7 @@ def collect_commands(node: ASTNode) -> list[CommandNode]:
 
     Walk(node, _visit)
     return cmds
+
 
 # Backwards-compatible alias (Go-style name).
 CollectCommands = collect_commands

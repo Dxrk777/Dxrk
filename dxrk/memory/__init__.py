@@ -124,7 +124,7 @@ _RELEVANCE_FLOOR = 0.15
 def _fused_similarity(dist: object) -> float:
     try:
         return max(0.0, 1.0 - float(dist)) if dist is not None else 0.0  # type: ignore[arg-type]
-    except (TypeError, ValueError):
+    except TypeError, ValueError:
         return 0.0
 
 
@@ -136,7 +136,7 @@ def _below_relevance_floor(dist: object) -> bool:
     """
     try:
         sim = 1.0 - float(dist)  # type: ignore[arg-type]
-    except (TypeError, ValueError):
+    except TypeError, ValueError:
         return False
     return sim < _RELEVANCE_FLOOR
 
@@ -284,11 +284,11 @@ class AgentMemory:
                             type_val = meta.get("mem_type")
                         try:
                             mem_type = MemoryType(int(type_val)) if type_val is not None else MemoryType.SEMANTIC
-                        except (ValueError, TypeError):
+                        except ValueError, TypeError:
                             mem_type = MemoryType.SEMANTIC
                         try:
                             importance = float(meta.get("importance") or 0)
-                        except (TypeError, ValueError):
+                        except TypeError, ValueError:
                             importance = 0.0
                         core_keys = {
                             "partition",
@@ -385,7 +385,7 @@ class AgentMemory:
                     docs = qres.documents[0] if qres.documents else []  # type: ignore[attr-defined]
                     metas = qres.metadatas[0] if qres.metadatas else []  # type: ignore[attr-defined]
                     dists = qres.distances[0] if qres.distances else []  # type: ignore[attr-defined]
-                except (IndexError, AttributeError):
+                except IndexError, AttributeError:
                     ids, docs, metas, dists = [], [], [], []
 
                 out: list[MemoryEntry] = []
@@ -409,7 +409,7 @@ class AgentMemory:
                                 type_val = meta.get("mem_type")
                             try:
                                 mt = int(type_val) if type_val is not None else 0
-                            except (TypeError, ValueError):
+                            except TypeError, ValueError:
                                 mt = 0
                             if mt != int(mem_type):
                                 continue
@@ -420,17 +420,17 @@ class AgentMemory:
                             type_val2 = meta.get("mem_type")
                         try:
                             mtype = MemoryType(int(type_val2)) if type_val2 is not None else MemoryType.SEMANTIC
-                        except (ValueError, TypeError):
+                        except ValueError, TypeError:
                             mtype = MemoryType.SEMANTIC
                         try:
                             imp = float(meta.get("importance") or 0)
-                        except (TypeError, ValueError):
+                        except TypeError, ValueError:
                             imp = 0.0
                         similarity = 0.0
                         try:
                             if dist is not None:
                                 similarity = max(0.0, 1.0 - float(dist))
-                        except (TypeError, ValueError):
+                        except TypeError, ValueError:
                             similarity = 0.0
                         final_importance = imp if imp != 0 else similarity
                         core_keys = {
@@ -515,7 +515,7 @@ class AgentMemory:
                                 type_val = meta.get("mem_type")
                             try:
                                 mt = int(type_val) if type_val is not None else 0
-                            except (TypeError, ValueError):
+                            except TypeError, ValueError:
                                 mt = 0
                             if mt != int(mem_type):
                                 continue
@@ -526,11 +526,11 @@ class AgentMemory:
                             type_val2 = meta.get("mem_type")
                         try:
                             mtype = MemoryType(int(type_val2)) if type_val2 is not None else MemoryType.SEMANTIC
-                        except (ValueError, TypeError):
+                        except ValueError, TypeError:
                             mtype = MemoryType.SEMANTIC
                         try:
                             imp = float(meta.get("importance") or 0)
-                        except (TypeError, ValueError):
+                        except TypeError, ValueError:
                             imp = 0.0
                         core_keys = {
                             "partition",
@@ -699,7 +699,7 @@ class AgentMemory:
                                 tv = m.get("mem_type")
                             try:
                                 mt = MemoryType(int(tv)) if tv is not None else MemoryType.SEMANTIC
-                            except (ValueError, TypeError):
+                            except ValueError, TypeError:
                                 mt = MemoryType.SEMANTIC
                             pal_by_type[mt] = pal_by_type.get(mt, 0) + 1
                             partition = m.get("partition") or m.get("project_id")
@@ -757,7 +757,7 @@ class AgentMemory:
             return
         try:
             data = json.loads(p.read_text(encoding="utf-8"))
-        except (json.JSONDecodeError, OSError):
+        except json.JSONDecodeError, OSError:
             return
         for raw in data:
             try:

@@ -18,7 +18,7 @@ def load_mcp_state() -> dict[str, dict]:
         with open(mcp_state_path(), encoding="utf-8") as f:
             data = json.load(f)
         return data.get("servers", {}) if isinstance(data, dict) else {}
-    except (OSError, json.JSONDecodeError):
+    except OSError, json.JSONDecodeError:
         return {}
 
 

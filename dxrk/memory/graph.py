@@ -345,7 +345,7 @@ class KnowledgeGraph:
         """
         try:
             lim = max(1, int(limit))
-        except (TypeError, ValueError):
+        except TypeError, ValueError:
             lim = 5000
         q = (
             "SELECT t.*, s.name as sub_name, o.name as obj_name FROM triples t "

@@ -87,9 +87,7 @@ class MessageBuilder:
     # Backwards-compatible alias (Go-style name).
     ImageURL = image_url
 
-    def tool_use(
-        self, id: str, name: str, input: dict[str, object] | None = None
-    ) -> MessageBuilder:
+    def tool_use(self, id: str, name: str, input: dict[str, object] | None = None) -> MessageBuilder:
         data = input if input is not None else {}
         self.msg.contents.append(
             Content(
@@ -102,15 +100,11 @@ class MessageBuilder:
     # Backwards-compatible alias (Go-style name).
     ToolUse = tool_use
 
-    def tool_result(
-        self, tool_use_id: str, content: str, is_error: bool
-    ) -> MessageBuilder:
+    def tool_result(self, tool_use_id: str, content: str, is_error: bool) -> MessageBuilder:
         self.msg.contents.append(
             Content(
                 type=ContentType.ContentToolResult,
-                tool_result=ToolResultData(
-                    tool_use_id=tool_use_id, content=content, is_error=is_error
-                ),
+                tool_result=ToolResultData(tool_use_id=tool_use_id, content=content, is_error=is_error),
             )
         )
         return self
@@ -135,6 +129,7 @@ def new_message(role: Role) -> MessageBuilder:
             metadata={},
         )
     )
+
 
 # Backwards-compatible alias (Go-style name).
 NewMessage = new_message

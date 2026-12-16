@@ -73,19 +73,19 @@ class PolicyEngine:
         self._malla = malla
         try:
             self._sweep_window = max(1, int(sweep_window))
-        except (TypeError, ValueError):
+        except TypeError, ValueError:
             self._sweep_window = CHECKSUM_SWEEP_WINDOW
         try:
             self._stale_days = max(0.0, float(stale_days))
-        except (TypeError, ValueError):
+        except TypeError, ValueError:
             self._stale_days = RESCORE_STALE_DAYS
         try:
             self._min_interval = max(0.0, float(min_interval_seconds))
-        except (TypeError, ValueError):
+        except TypeError, ValueError:
             self._min_interval = POLICY_MIN_INTERVAL_SECONDS
         try:
             self._scan_limit = max(1, int(scan_limit))
-        except (TypeError, ValueError):
+        except TypeError, ValueError:
             self._scan_limit = POLICY_SCAN_LIMIT
 
     # -- entry point ----------------------------------------------------
@@ -215,7 +215,7 @@ class PolicyEngine:
         state = self._read_state()
         try:
             cursor = int(cast(Any, state.get("cursor", 0))) % total
-        except (TypeError, ValueError):
+        except TypeError, ValueError:
             cursor = 0
         window_ids = [ids[(cursor + i) % total] for i in range(min(self._sweep_window, total))]
         try:
@@ -303,7 +303,7 @@ class PolicyEngine:
             return {}
         try:
             data = json.loads(path.read_text(encoding="utf-8"))
-        except (OSError, ValueError):
+        except OSError, ValueError:
             return {}
         return data if isinstance(data, dict) else {}
 

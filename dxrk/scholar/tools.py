@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-""" MCP/registry tools for scholarly search."""
+"""MCP/registry tools for scholarly search."""
 
 from __future__ import annotations
 
@@ -32,7 +32,7 @@ def RegisterTools(reg: Any, scholar: Any | None = None) -> None:
         if not isinstance(limit, int):
             try:
                 limit = int(limit)
-            except (TypeError, ValueError):
+            except TypeError, ValueError:
                 limit = 0
         if limit <= 0:
             limit = 10

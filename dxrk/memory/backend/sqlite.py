@@ -555,7 +555,7 @@ class SqliteCollection(BaseCollection):
                 if isinstance(cand, list) and len(cand) == _VEC_DIM:
                     try:
                         qemb = [float(v) for v in cand]
-                    except (TypeError, ValueError):
+                    except TypeError, ValueError:
                         qemb = None
 
             with self._lock:

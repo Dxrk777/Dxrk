@@ -32,7 +32,9 @@ class BackupsScreen(Screen):
             with VerticalScroll(id="backup-list"):
                 yield Static("")
             yield Static("")
-            yield Static("[dim]j/k: navegar • enter: restaurar • r: renombrar • d: eliminar • p: fijar/quitar • esc: atrás[/]")
+            yield Static(
+                "[dim]j/k: navegar • enter: restaurar • r: renombrar • d: eliminar • p: fijar/quitar • esc: atrás[/]"
+            )
         yield Footer()
 
     def on_mount(self) -> None:

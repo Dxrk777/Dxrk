@@ -1751,9 +1751,14 @@ class TestVenaFromTranscript:
         assert hc._partition_from_transcript_path(str(tr)) == "partition_sessions"
 
     def test_encoded_paths(self):
-        assert hc._partition_from_transcript_path("/x/.claude/projects/-Users-bob-git-CoolProj/y.jsonl") == "partition_coolproj"
+        assert (
+            hc._partition_from_transcript_path("/x/.claude/projects/-Users-bob-git-CoolProj/y.jsonl")
+            == "partition_coolproj"
+        )
         assert hc._partition_from_transcript_path("/x/.claude/projects/-plainproj/y.jsonl") == "partition_plainproj"
-        assert hc._partition_from_transcript_path("/x/.claude/projects/-Users-bob-dev-Thing/y.jsonl") == "partition_thing"
+        assert (
+            hc._partition_from_transcript_path("/x/.claude/projects/-Users-bob-dev-Thing/y.jsonl") == "partition_thing"
+        )
         assert hc._partition_from_transcript_path("/some-Projects-AwesomeX/file.jsonl") == "partition_awesomex"
         assert hc._partition_from_transcript_path("/nonexistent_xyz/f.jsonl") == "partition_sessions"
         assert hc._partition_from_transcript_path("") == "partition_sessions"
@@ -2565,7 +2570,12 @@ class TestAgentMemoryStatsSqlite:
     def test_meta_branches(self, tmp_path, _iso_tenant):
         m = _sqlite_mem(tmp_path, "stats5")
         m.store(MemoryEntry(content="hello", project_id="p1"))
-        metas = ["notadict", {"type": "bad", "partition": "w1", "subgroup": "r1"}, {"mem_type": 1}, {"partition": 123, "subgroup": 456}]
+        metas = [
+            "notadict",
+            {"type": "bad", "partition": "w1", "subgroup": "r1"},
+            {"mem_type": 1},
+            {"partition": 123, "subgroup": 456},
+        ]
         m._malla_collection = _StubCol(count_val=9, getres=SimpleNamespace(ids=["a", "b", "c", "d"], metadatas=metas))
         st = m.stats()
         assert st.total_entries == 9

@@ -1,6 +1,5 @@
 """Developer Skills - 12 skills de desarrollo."""
 
-
 from .skill_base import BaseSkill
 
 

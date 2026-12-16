@@ -283,5 +283,6 @@ def new_file_cache(max_entries: int, ttl: timedelta | None) -> FileCache:
     cache._thread.start()
     return cache
 
+
 # Backwards-compatible alias (Go-style name).
 NewFileCache = new_file_cache

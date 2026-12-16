@@ -448,6 +448,7 @@ name: go-testing
     assert "### sdd-apply" not in registry
     assert "### skill-registry" not in registry
 
+
 import sys
 
 import pytest

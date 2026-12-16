@@ -64,6 +64,7 @@ def parse_role(s: str) -> Role:
         return Role.RoleToolResult
     return Role.RoleUser
 
+
 # Backwards-compatible alias (Go-style name).
 ParseRole = parse_role
 
@@ -207,6 +208,7 @@ def estimate_tokens(s: str) -> int:
     if tokens == 0:
         return 1
     return tokens
+
 
 # Backwards-compatible alias (Go-style name).
 EstimateTokens = estimate_tokens

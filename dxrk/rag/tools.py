@@ -45,9 +45,7 @@ codebase_index_schema = {
 def RegisterTools(reg: Registry, rag: RAG) -> None:
     """Registers RAG tools with the given registry."""
 
-    def codebase_query_execute(
-        _ctx: Any, input_: dict[str, Any] | None
-    ) -> tuple[Any, str | None]:
+    def codebase_query_execute(_ctx: Any, input_: dict[str, Any] | None) -> tuple[Any, str | None]:
         query = ""
         max_results = 0
         if input_:
@@ -85,9 +83,7 @@ def RegisterTools(reg: Registry, rag: RAG) -> None:
             )
         return {"results": items, "total": len(items), KEY_ENABLED: True}, None
 
-    def codebase_index_execute(
-        _ctx: Any, input_: dict[str, Any] | None
-    ) -> tuple[Any, str | None]:
+    def codebase_index_execute(_ctx: Any, input_: dict[str, Any] | None) -> tuple[Any, str | None]:
         if not rag.IsEnabled():
             return {
                 KEY_ENABLED: False,

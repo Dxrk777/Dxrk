@@ -84,16 +84,18 @@ donde:
 ```python
 # dxrk/memory/synapse.py
 
+
 @dataclass
 class SynapseState:
-    weight: float = 0.5        # [0,1], inicial neutro
-    last_stdp: str = ""        # ISO del último STDP event
-    neuromod: float = 0.0      # [0,1], dopamina acumulada
+    weight: float = 0.5  # [0,1], inicial neutro
+    last_stdp: str = ""  # ISO del último STDP event
+    neuromod: float = 0.0  # [0,1], dopamina acumulada
+
 
 def stdp_update(state: SynapseState, pre: float, post: float, dt: float, eta: float = 0.01) -> SynapseState:
     """
     STDP con ventana temporal.
-    
+
     dt < 0 (pre antes de post): potenciación (LTP)
     dt > 0 (post antes de pre): depresión (LTD)
     """
@@ -101,18 +103,19 @@ def stdp_update(state: SynapseState, pre: float, post: float, dt: float, eta: fl
         delta = eta * pre * post * math.exp(dt / TAU_PLUS)  # LTP
     else:
         delta = -eta * pre * post * math.exp(dt / TAU_MINUS)  # LTD
-    
+
     # Two-factor: modulación por neuromodulador
-    delta *= (1.0 + state.neuromod)
-    
+    delta *= 1.0 + state.neuromod
+
     new_weight = clamp(state.weight + delta, 0.0, 1.0)
     return SynapseState(
         weight=new_weight,
         last_stdp=now_iso(),
-        neuromod=state.neuromod * NEUROMOD_DECAY  # decaimiento
+        neuromod=state.neuromod * NEUROMOD_DECAY,  # decaimiento
     )
 
-TAU_PLUS = 20.0    # ms equivalente (días en nuestro dominio)
+
+TAU_PLUS = 20.0  # ms equivalente (días en nuestro dominio)
 TAU_MINUS = 40.0
 NEUROMOD_DECAY = 0.95  # por access
 ```
@@ -148,27 +151,33 @@ Cuatro neuromoduladores, cada uno con efecto diferente:
 ```python
 # dxrk/memory/neuromod.py
 
+
 @dataclass
 class NeuromodState:
-    da: float = 0.0   # dopamina [0,1]
-    ne: float = 0.0   # noradrenalina
+    da: float = 0.0  # dopamina [0,1]
+    ne: float = 0.0  # noradrenalina
     sht: float = 0.0  # serotonina (5HT)
     ach: float = 0.0  # acetilcolina
     last_update: str = ""
 
+
 NEUROMOD_DECAY = 0.90  # por ciclo
+
 
 def reward(state: NeuromodState, magnitude: float) -> NeuromodState:
     """DA spike positivo (judge aceptó, recall exitoso)."""
     return replace(state, da=clamp(state.da + magnitude, 0.0, 1.0))
 
+
 def alert(state: NeuromodState, severity: float) -> NeuromodState:
     """NE spike (checksum mismatch, quarantine)."""
     return replace(state, ne=clamp(state.ne + severity, 0.0, 1.0))
 
+
 def consolidate(state: NeuromodState) -> NeuromodState:
     """5HT up, ACh down (modo sleep)."""
     return replace(state, sht=clamp(state.sht + 0.2, 0.0, 1.0), ach=max(0.0, state.ach - 0.3))
+
 
 def encode_mode(state: NeuromodState) -> NeuromodState:
     """ACh up (modo lectura, encoding activo)."""
@@ -213,17 +222,18 @@ donde λ = 0.1 (Fase 1, sin entrenar).
 ```python
 # En scoring.py, extender apply_success:
 
+
 def apply_success_with_pe(meta: dict, now: datetime, predicted_r: float) -> dict:
     outcome = 1.0  # recall exitoso
     pe = outcome - predicted_r  # prediction error
-    
+
     # FSRS update estándar
     s_new = fsrs_success(meta["S"], meta["D"], predicted_r)
-    
+
     # vmPFC coupling: prediction error modula
     pe_factor = 1.0 + PE_LAMBDA * pe
     meta["S"] = s_new * pe_factor
-    
+
     # Registrar PE en ledger para calibración
     append_ledger(meta, reason="success_pe", pe=pe)
 ```
@@ -252,16 +262,18 @@ con menos detalle pero más esquema.
 ```python
 # dxrk/memory/triplecopy.py
 
+
 @dataclass
 class TripleCopy:
-    fast: dict      # copia rápida (S_fast = S/4)
-    medium: dict    # copia media (S_medium = S)
-    deep: dict      # copia profunda (S_deep = S*4)
+    fast: dict  # copia rápida (S_fast = S/4)
+    medium: dict  # copia media (S_medium = S)
+    deep: dict  # copia profunda (S_deep = S*4)
+
 
 def triple_copy_retrievability(tc: TripleCopy, t_days: float) -> float:
     """
     R total = max de las tres copias.
-    
+
     La copia rápida decae rápido (detalle reciente).
     La copia profunda decae lento (esquema semántico).
     El max captura: "recordé el detalle" OR "recordé el esquema".
@@ -269,7 +281,7 @@ def triple_copy_retrievability(tc: TripleCopy, t_days: float) -> float:
     r_fast = (1 + FACTOR * t_days / tc.fast["S"]) ** DECAY
     r_medium = (1 + FACTOR * t_days / tc.medium["S"]) ** DECAY
     r_deep = (1 + FACTOR * t_days / tc.deep["S"]) ** DECAY
-    
+
     return max(r_fast, r_medium, r_deep)
 ```
 
@@ -280,9 +292,9 @@ En Fase 0, cada recall tiene un S. En Fase 1, el recall almacena:
 ```python
 # metadata del recall
 {
-    "S": 10.0,           # estabilidad principal (media copia)
-    "S_fast": 2.5,       # S/4
-    "S_deep": 40.0,      # S*4
+    "S": 10.0,  # estabilidad principal (media copia)
+    "S_fast": 2.5,  # S/4
+    "S_deep": 40.0,  # S*4
     # ... resto igual
 }
 ```
@@ -315,11 +327,13 @@ prediction error, no en recencia.
 ```python
 # dxrk/memory/sleep.py
 
+
 @dataclass
 class SleepCandidate:
     recall_id: str
-    priority: float      # score de selección
-    reason: str          # "pe_high" | "stale" | "contradiction" | "near_dup"
+    priority: float  # score de selección
+    reason: str  # "pe_high" | "stale" | "contradiction" | "near_dup"
+
 
 def select_sleep_candidates(malla, limit: int = 50) -> list[SleepCandidate]:
     """
@@ -330,22 +344,23 @@ def select_sleep_candidates(malla, limit: int = 50) -> list[SleepCandidate]:
     for recall in malla.iter_recalls():
         if is_protected(recall):  # pinned, quarantined, fresh valid_to
             continue
-        
+
         # Score de selección (Simulation-Selection)
         pe_avg = avg_prediction_error(recall)  # del ledger
         staleness = age_days(recall["filed_at"])
         contradiction = count_supersedes(recall)
-        
+
         priority = (
-            2.0 * pe_avg +           # prediction error dominante
-            0.5 * math.log1p(staleness) +
-            1.5 * contradiction
+            2.0 * pe_avg  # prediction error dominante
+            + 0.5 * math.log1p(staleness)
+            + 1.5 * contradiction
         )
-        
+
         if priority > THRESHOLD:
             candidates.append(SleepCandidate(recall["id"], priority, classify_reason(pe_avg, staleness, contradiction)))
-    
+
     return sorted(candidates, key=lambda c: -c.priority)[:limit]
+
 
 def consolidate_candidate(malla, candidate: SleepCandidate) -> dict:
     """
@@ -355,15 +370,15 @@ def consolidate_candidate(malla, candidate: SleepCandidate) -> dict:
     3. Prune: si near-duplicate, merge
     """
     recall = malla.get_recall(candidate.recall_id)
-    
+
     # NREM phase: replay (re-evaluar)
     pe = replay_evaluation(recall)
-    
+
     # REM phase: reorganizar representación
     if candidate.reason == "near_dup":
         merged = merge_near_duplicates(recall)
         return merged
-    
+
     # Aplicar consolidación
     updated = apply_consolidation(recall, pe)
     append_ledger(updated, reason="sleep_consolidation", pe=pe)
@@ -457,17 +472,19 @@ su confianza comete errores distintos a uno que sub-estima.
 ```python
 # dxrk/memory/metacog.py
 
+
 @dataclass
 class MetacogState:
-    calibration_error: float = 0.0    # ECE actual
-    bias_direction: float = 0.0        # >0 sobre-confía, <0 sub-confía
+    calibration_error: float = 0.0  # ECE actual
+    bias_direction: float = 0.0  # >0 sobre-confía, <0 sub-confía
     confidence_history: list = field(default_factory=list)  # cap 100
     n_judgments: int = 0
+
 
 def record_judgment(state: MetacogState, predicted: float, actual: float) -> MetacogState:
     """
     Registrar un juicio (predicción vs resultado real).
-    
+
     predicted: confianza del sistema (0..1)
     actual:    resultado real (0 o 1)
     """
@@ -480,13 +497,14 @@ def record_judgment(state: MetacogState, predicted: float, actual: float) -> Met
     state.calibration_error = compute_ece(state.confidence_history)
     return state
 
+
 def compute_ece(history: list, n_bins: int = 10) -> float:
     """Expected Calibration Error (ECE)."""
     bins = defaultdict(list)
     for p, a in history:
         bin_idx = min(int(p * n_bins), n_bins - 1)
         bins[bin_idx].append((p, a))
-    
+
     ece = 0.0
     total = len(history)
     for bin_idx, items in bins.items():
@@ -496,6 +514,7 @@ def compute_ece(history: list, n_bins: int = 10) -> float:
         avg_acc = mean(a for _, a in items)
         ece += (len(items) / total) * abs(avg_conf - avg_acc)
     return ece
+
 
 def adjusted_confidence(state: MetacogState, raw_confidence: float) -> float:
     """Corrige confianza cruda con el sesgo aprendido."""
@@ -537,17 +556,19 @@ QIEO maneja esto mejor que grid search porque:
 
 import random, math
 
+
 @dataclass
 class Qubit:
     """Representa un parámetro como qubit (superposición α|0⟩ + β|1⟩)."""
+
     alpha: float = 1.0 / math.sqrt(2)
     beta: float = 1.0 / math.sqrt(2)
-    
+
     def measure(self) -> float:
         """Colapsa a [0,1] según probabilidad."""
-        p = self.beta ** 2  # P(|1⟩)
+        p = self.beta**2  # P(|1⟩)
         return random.random() < p and 1.0 or 0.0
-    
+
     def rotate(self, target: float, delta: float = 0.05):
         """Rota hacia el valor objetivo (élite)."""
         if target > self.measure():
@@ -555,49 +576,50 @@ class Qubit:
         else:
             self.alpha, self.beta = self.alpha * math.cos(delta) + delta, self.beta * math.sin(delta)
         self._normalize()
-    
+
     def _normalize(self):
         norm = math.sqrt(self.alpha**2 + self.beta**2)
         self.alpha /= norm
         self.beta /= norm
 
+
 def qieo_optimize(objective_fn, bounds: list, n_iter: int = 100, pop_size: int = 20):
     """
     Quantum-Inspired Evolutionary Optimization.
-    
+
     objective_fn(params: list[float]) -> float  (maximizar)
     bounds: [(low, high), ...] por parámetro
     """
     n_params = len(bounds)
-    
+
     # Inicializar población de qubits (cada individuo = n_params qubits)
     population = [[Qubit() for _ in range(n_params)] for _ in range(pop_size)]
     best = None
     best_fitness = -math.inf
-    
+
     for iteration in range(n_iter):
         # Medir población → soluciones concretas
         solutions = []
         for individual in population:
             sol = [q.measure() * (bounds[i][1] - bounds[i][0]) + bounds[i][0] for i, q in enumerate(individual)]
             solutions.append(sol)
-        
+
         # Evaluar
         fitnesses = [objective_fn(sol) for sol in solutions]
-        
+
         # Elite
         elite_idx = fitnesses.index(max(fitnesses))
         if fitnesses[elite_idx] > best_fitness:
             best_fitness = fitnesses[elite_idx]
             best = solutions[elite_idx][:]
-        
+
         # Rotar qubits hacia élite
         for i, individual in enumerate(population):
             for j, qubit in enumerate(individual):
                 # Rotación proporcional a distancia de élite
                 target = (best[j] - bounds[j][0]) / (bounds[j][1] - bounds[j][0])
                 qubit.rotate(target, delta=0.1 * (1 - iteration / n_iter))
-    
+
     return best, best_fitness
 ```
 
@@ -607,21 +629,26 @@ def qieo_optimize(objective_fn, bounds: list, n_iter: int = 100, pop_size: int =
 # Calibrar parámetros FSRS por partition
 def calibrate_partition(malla, partition: str):
     history = load_query_history(partition)  # queries con outcomes
-    
+
     def objective(params):
         a, b, c, lam = params
         return evaluate_recall_at_k(history, a, b, c, lam)  # recall@10
-    
+
     bounds = [(0.5, 3.0), (0.05, 0.5), (0.5, 2.0), (0.0, 0.5)]  # a,b,c,λ
     best_params, best_score = qieo_optimize(objective, bounds, n_iter=50)
-    
-    save_calibration(partition, {
-        "a": best_params[0], "b": best_params[1],
-        "c": best_params[2], "pe_lambda": best_params[3],
-        "score": best_score,
-        "method": "qieo",
-        "calibrated_at": now_iso()
-    })
+
+    save_calibration(
+        partition,
+        {
+            "a": best_params[0],
+            "b": best_params[1],
+            "c": best_params[2],
+            "pe_lambda": best_params[3],
+            "score": best_score,
+            "method": "qieo",
+            "calibrated_at": now_iso(),
+        },
+    )
 ```
 
 **Nota**: QIEO es el motor de búsqueda. La función objetivo (recall@k)
@@ -643,14 +670,15 @@ para mejorar la calibración con mínimo costo.
 ```python
 # dxrk/memory/active_learning.py
 
+
 def select_evaluation_candidates(malla, n: int = 10) -> list[str]:
     """
     Thompson Sampling sobre incertidumbre de recalls.
-    
+
     Para cada recall, muestreamos θ ~ Beta(α, β) donde:
       α = hits + 1
       β = misses + 1
-    
+
     Elegimos los n con mayor θ muestreado (exploración + explotación).
     """
     candidates = []
@@ -660,10 +688,10 @@ def select_evaluation_candidates(malla, n: int = 10) -> list[str]:
         # Thompson sample
         theta = random.betavariate(hits + 1, misses + 1)
         # Bonus por incertidumbre (varianza de Beta)
-        uncertainty = (hits + 1) * (misses + 1) / ((hits + misses + 2)**2 * (hits + misses + 3))
+        uncertainty = (hits + 1) * (misses + 1) / ((hits + misses + 2) ** 2 * (hits + misses + 3))
         score = theta + 0.5 * uncertainty
         candidates.append((recall["id"], score))
-    
+
     return [cid for cid, _ in sorted(candidates, key=lambda x: -x[1])[:n]]
 ```
 
@@ -696,24 +724,25 @@ Si A es confiable y A→B, entonces B gana confianza. Esto es
 ```python
 # dxrk/memory/confidence.py
 
+
 def propagate_confidence(malla, recall_id: str, depth: int = 2) -> float:
     """
     Propaga confianza desde un recall a sus relacionados.
-    
+
     confidence(d) = base_conf(d) * Π(1 + related_conf) para depth niveles
     """
     recall = malla.get_recall(recall_id)
     base = recall.get("confidence", 0.5)
-    
+
     if depth == 0:
         return base
-    
+
     related = find_related(malla, recall_id)  # por partition, tags, embeddings
     propagated = base
     for rel_id, sim in related:
         rel_conf = propagate_confidence(malla, rel_id, depth - 1)
-        propagated *= (1 + sim * rel_conf * 0.1)
-    
+        propagated *= 1 + sim * rel_conf * 0.1
+
     return min(propagated, 1.0)
 ```
 
@@ -748,6 +777,7 @@ bajo carga moderada pero se vuelven **críticos bajo estrés** (decay
 ```python
 # dxrk/memory/stress.py
 
+
 def compute_system_stress(malla) -> float:
     """
     Estrés = función de:
@@ -757,13 +787,14 @@ def compute_system_stress(malla) -> float:
     """
     stats = malla.partition_usage()
     density = sum(w.count for w in stats) / sum(w.cap for w in stats)
-    
+
     avg_inv_s = mean(1.0 / d["S"] for d in malla.iter_recalls() if d.get("S", 1) > 0)
-    
+
     recent_quarantines = count_quarantines_last(malla, days=7)
-    
+
     stress = 0.4 * density + 0.4 * avg_inv_s + 0.2 * min(recent_quarantines / 10, 1.0)
     return clamp(stress, 0.0, 1.0)
+
 
 def should_activate_defenses(stress: float) -> bool:
     """Cooperative masking: activar mecanismos extras solo bajo estrés."""

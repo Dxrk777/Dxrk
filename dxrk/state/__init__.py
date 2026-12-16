@@ -31,8 +31,7 @@ class InstallState:
             out["kiro_model_assignments"] = self.kiro_model_assignments
         if self.model_assignments:
             out["model_assignments"] = {
-                k: {"provider_id": v.provider_id, "model_id": v.model_id}
-                | ({"effort": v.effort} if v.effort else {})
+                k: {"provider_id": v.provider_id, "model_id": v.model_id} | ({"effort": v.effort} if v.effort else {})
                 for k, v in self.model_assignments.items()
             }
         if self.persona:

@@ -107,7 +107,9 @@ class ProfileResolver:
                     _FLAG_PKG_AGREEMENTS,
                 ]
             ]
-        raise InstallError(f'gestor de paquetes no compatible "{pm}" para os="{profile.os}" distro="{profile.linux_distro}"')
+        raise InstallError(
+            f'gestor de paquetes no compatible "{pm}" para os="{profile.os}" distro="{profile.linux_distro}"'
+        )
 
 
 def new_resolver() -> Resolver:
@@ -269,7 +271,7 @@ def _get_go_version_output() -> str:
             timeout=15,
         )
         return result.stdout.strip() if result.returncode == 0 else ""
-    except (FileNotFoundError, subprocess.TimeoutExpired):
+    except FileNotFoundError, subprocess.TimeoutExpired:
         return ""
 
 

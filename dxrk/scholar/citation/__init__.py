@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-""" DOI handling and citation formatting."""
+"""DOI handling and citation formatting."""
 
 from .doi import extract_doi, normalize_doi, valid_doi
 from .format import Paper, format_apa, format_bibtex, format_mla

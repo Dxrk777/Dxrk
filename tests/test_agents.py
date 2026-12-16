@@ -23,6 +23,7 @@ def test_registry_empty():
 def test_registry_register_and_get():
     r = Registry()
     from dxrk.agents.claude.adapter import ClaudeAdapter
+
     adapter = ClaudeAdapter()
     r.register(adapter)
     assert r.get(AgentID.CLAUDE_CODE) is adapter
@@ -31,8 +32,10 @@ def test_registry_register_and_get():
 def test_registry_duplicate_raises():
     r = Registry()
     from dxrk.agents.claude.adapter import ClaudeAdapter
+
     r.register(ClaudeAdapter())
     from dxrk.agents.claude.adapter import ClaudeAdapter as CA2
+
     with pytest.raises(DuplicateAdapterError):
         r.register(CA2())
 
@@ -92,6 +95,7 @@ class TestAllAdapters:
 class TestClaudeAdapter:
     def setup_method(self):
         from dxrk.agents.claude.adapter import ClaudeAdapter
+
         self.adapter = ClaudeAdapter()
 
     def test_properties(self):
@@ -126,6 +130,7 @@ class TestClaudeAdapter:
 class TestOpenCodeAdapter:
     def setup_method(self):
         from dxrk.agents.opencode.adapter import OpenCodeAdapter
+
         self.adapter = OpenCodeAdapter()
 
     def test_properties(self):
@@ -150,6 +155,7 @@ class TestOpenCodeAdapter:
 class TestPiAdapter:
     def setup_method(self):
         from dxrk.agents.pi.adapter import PiAdapter
+
         self.adapter = PiAdapter()
 
     def test_properties(self):
@@ -163,6 +169,7 @@ class TestPiAdapter:
 class TestKimiAdapter:
     def setup_method(self):
         from dxrk.agents.kimi.adapter import KimiAdapter
+
         self.adapter = KimiAdapter()
 
     def test_properties(self):
@@ -177,6 +184,7 @@ class TestKimiAdapter:
 class TestKiroAdapter:
     def setup_method(self):
         from dxrk.agents.kiro.adapter import KiroAdapter
+
         self.adapter = KiroAdapter()
 
     def test_properties(self):
@@ -190,6 +198,7 @@ class TestKiroAdapter:
 class TestCodexAdapter:
     def setup_method(self):
         from dxrk.agents.codex.adapter import CodexAdapter
+
         self.adapter = CodexAdapter()
 
     def test_properties(self):
@@ -203,6 +212,7 @@ class TestCodexAdapter:
 class TestVSCodeAdapter:
     def setup_method(self):
         from dxrk.agents.vscode.adapter import VSCodeAdapter
+
         self.adapter = VSCodeAdapter()
 
     def test_strategies(self):
@@ -212,6 +222,7 @@ class TestVSCodeAdapter:
 class TestWindsurfAdapter:
     def setup_method(self):
         from dxrk.agents.windsurf.adapter import WindsurfAdapter
+
         self.adapter = WindsurfAdapter()
 
     def test_strategies(self):
@@ -225,8 +236,10 @@ class TestWindsurfAdapter:
 class TestDetectResult:
     def test_namedtuple(self):
         from dxrk.agents.interface import DetectResult
-        dr = DetectResult(installed=True, binary_path="/usr/bin/claude",
-                          config_path="/home/user/.claude", config_found=True)
+
+        dr = DetectResult(
+            installed=True, binary_path="/usr/bin/claude", config_path="/home/user/.claude", config_found=True
+        )
         assert dr.installed is True
         assert dr.binary_path == "/usr/bin/claude"
         assert dr.config_path == "/home/user/.claude"

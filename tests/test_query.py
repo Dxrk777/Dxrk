@@ -51,9 +51,7 @@ class MockProvider:
         self.responses = list(responses)
         self.calls: list[tuple[int, list[ToolSchema]]] = []
 
-    def generate(
-        self, messages: list[Message], tools: list[ToolSchema]
-    ) -> tuple[Response | None, str | None]:
+    def generate(self, messages: list[Message], tools: list[ToolSchema]) -> tuple[Response | None, str | None]:
         self.calls.append((len(messages), tools))
         if not self.responses:
             return None, "no responses"
@@ -65,9 +63,7 @@ class AlwaysToolProvider:
         self.name = name
         self.calls = 0
 
-    def generate(
-        self, messages: list[Message], tools: list[ToolSchema]
-    ) -> tuple[Response | None, str | None]:
+    def generate(self, messages: list[Message], tools: list[ToolSchema]) -> tuple[Response | None, str | None]:
         self.calls += 1
         return Response(
             text="again",
@@ -79,18 +75,14 @@ class SpyPersistence:
     def __init__(self) -> None:
         self.saved: list[tuple[str, str, str]] = []
 
-    def save_turn(
-        self, session_id: str, user_msg: str, assistant_msg: str
-    ) -> str | None:
+    def save_turn(self, session_id: str, user_msg: str, assistant_msg: str) -> str | None:
         self.saved.append((session_id, user_msg, assistant_msg))
         return None
 
     def get_project_context(self, project: str) -> tuple[str, str | None]:
         return "", None
 
-    def search(
-        self, query: str, project: str
-    ) -> tuple[list[SearchResult] | None, str | None]:
+    def search(self, query: str, project: str) -> tuple[list[SearchResult] | None, str | None]:
         return None, None
 
     def close(self) -> None:
@@ -101,9 +93,7 @@ class _RequestHandler(BaseHTTPRequestHandler):
     def do_POST(self) -> None:
         length = int(self.headers.get("Content-Length", 0))
         body = self.rfile.read(length)
-        self.server.requests.append(
-            {"path": self.path, "headers": dict(self.headers), "body": body}
-        )
+        self.server.requests.append({"path": self.path, "headers": dict(self.headers), "body": body})
         payload = self.server.response
         if isinstance(payload, tuple):
             status, data = payload
@@ -235,9 +225,7 @@ def test_loop_single_tool() -> None:
             (
                 Response(
                     text="Let me use a tool.",
-                    tool_uses=[
-                        ToolUseBlock(id="call_1", name="greet", input={"name": "Dxrk"})
-                    ],
+                    tool_uses=[ToolUseBlock(id="call_1", name="greet", input={"name": "Dxrk"})],
                 ),
                 None,
             ),
@@ -322,9 +310,7 @@ def test_loop_multiple_messages() -> None:
 
 def test_loop_compression_reduces_messages() -> None:
     compressor = Compressor(max_tokens=1, compression_pct=99, strategy=Strategy.SNIP)
-    loop = Loop(
-        provider=MockProvider([]), tool_registry=Registry(), compressor=compressor
-    )
+    loop = Loop(provider=MockProvider([]), tool_registry=Registry(), compressor=compressor)
     msgs = [
         Message(role=ROLE_USER, content="x" * 1000),
         Message(role=ROLE_ASSISTANT, content="y" * 1000),
@@ -376,9 +362,7 @@ def test_loop_budget_adds_usage() -> None:
     provider = MockProvider(
         [
             (
-                Response(
-                    text="Final text", usage=Usage(input_tokens=10, output_tokens=5)
-                ),
+                Response(text="Final text", usage=Usage(input_tokens=10, output_tokens=5)),
                 None,
             )
         ]
@@ -398,9 +382,7 @@ def test_loop_persists_turn_through_run() -> None:
             (
                 Response(
                     text="Let me use a tool.",
-                    tool_uses=[
-                        ToolUseBlock(id="call_1", name="greet", input={"name": "Dxrk"})
-                    ],
+                    tool_uses=[ToolUseBlock(id="call_1", name="greet", input={"name": "Dxrk"})],
                 ),
                 None,
             ),
@@ -417,9 +399,7 @@ def test_loop_persists_turn_through_run() -> None:
 
 def test_persist_turn_saves_user_and_assistant() -> None:
     persistence = SpyPersistence()
-    loop = Loop(
-        provider=MockProvider([]), tool_registry=Registry(), persistence=persistence
-    )
+    loop = Loop(provider=MockProvider([]), tool_registry=Registry(), persistence=persistence)
 
     loop._persist_turn(
         [
@@ -433,9 +413,7 @@ def test_persist_turn_saves_user_and_assistant() -> None:
 
 def test_persist_turn_uses_last_messages() -> None:
     persistence = SpyPersistence()
-    loop = Loop(
-        provider=MockProvider([]), tool_registry=Registry(), persistence=persistence
-    )
+    loop = Loop(provider=MockProvider([]), tool_registry=Registry(), persistence=persistence)
 
     loop._persist_turn(
         [
@@ -472,9 +450,7 @@ def test_persist_turn_uses_last_messages() -> None:
 )
 def test_persist_turn_skips_incomplete(messages: list[Message]) -> None:
     persistence = SpyPersistence()
-    loop = Loop(
-        provider=MockProvider([]), tool_registry=Registry(), persistence=persistence
-    )
+    loop = Loop(provider=MockProvider([]), tool_registry=Registry(), persistence=persistence)
 
     loop._persist_turn(messages)
 
@@ -562,9 +538,7 @@ def test_orchestrator_unknown_tool() -> None:
     results = Orchestrator(Registry()).execute(blocks)
 
     assert len(results) == 1
-    assert results[0] == ToolResultBlock(
-        tool_use_id="c1", name="nope", content="unknown tool: 'nope'", is_error=True
-    )
+    assert results[0] == ToolResultBlock(tool_use_id="c1", name="nope", content="unknown tool: 'nope'", is_error=True)
 
 
 def test_orchestrator_tool_error() -> None:
@@ -728,9 +702,7 @@ def test_anthropic_generate_success(http_server) -> None:
         ],
         "usage": {"input_tokens": 10, "output_tokens": 5},
     }
-    provider = AnthropicProvider(
-        api_key="k123", model="claude-x", base_url=base_url(http_server), timeout=5.0
-    )
+    provider = AnthropicProvider(api_key="k123", model="claude-x", base_url=base_url(http_server), timeout=5.0)
     tools = [
         ToolSchema(
             name="greet",
@@ -766,9 +738,7 @@ def test_anthropic_generate_success(http_server) -> None:
         {"role": "user", "content": "hi"},
         {
             "role": "tool",
-            "content": [
-                {"type": "tool_result", "tool_use_id": "tc1", "content": "done"}
-            ],
+            "content": [{"type": "tool_result", "tool_use_id": "tc1", "content": "done"}],
         },
     ]
     assert body["tools"] == [
@@ -788,9 +758,7 @@ def test_anthropic_system_extracted(http_server) -> None:
         "content": [{"type": "text", "text": "ok"}],
         "usage": {"input_tokens": 1, "output_tokens": 1},
     }
-    provider = AnthropicProvider(
-        api_key="k", model="m", base_url=base_url(http_server), timeout=5.0
-    )
+    provider = AnthropicProvider(api_key="k", model="m", base_url=base_url(http_server), timeout=5.0)
 
     provider.generate(
         [
@@ -807,9 +775,7 @@ def test_anthropic_system_extracted(http_server) -> None:
 
 def test_anthropic_api_error(http_server) -> None:
     http_server.response = (429, {"error": "rate limited"})
-    provider = AnthropicProvider(
-        api_key="k", model="m", base_url=base_url(http_server), timeout=5.0
-    )
+    provider = AnthropicProvider(api_key="k", model="m", base_url=base_url(http_server), timeout=5.0)
 
     resp, err = provider.generate([Message(role=ROLE_USER, content="hi")], [])
 
@@ -822,9 +788,7 @@ def test_anthropic_http_error(monkeypatch) -> None:
         raise OSError("conn refused")
 
     monkeypatch.setattr("urllib.request.urlopen", raise_oserror)
-    provider = AnthropicProvider(
-        api_key="k", model="m", base_url="http://127.0.0.1:1", timeout=0.1
-    )
+    provider = AnthropicProvider(api_key="k", model="m", base_url="http://127.0.0.1:1", timeout=0.1)
 
     resp, err = provider.generate([Message(role=ROLE_USER, content="hi")], [])
 
@@ -834,14 +798,10 @@ def test_anthropic_http_error(monkeypatch) -> None:
 
 def test_anthropic_parse_tool_use_input_invalid(http_server) -> None:
     http_server.response = {
-        "content": [
-            {"type": "tool_use", "id": "tu_1", "name": "greet", "input": "not-json"}
-        ],
+        "content": [{"type": "tool_use", "id": "tu_1", "name": "greet", "input": "not-json"}],
         "usage": {"input_tokens": 1, "output_tokens": 1},
     }
-    provider = AnthropicProvider(
-        api_key="k", model="m", base_url=base_url(http_server), timeout=5.0
-    )
+    provider = AnthropicProvider(api_key="k", model="m", base_url=base_url(http_server), timeout=5.0)
 
     resp, err = provider.generate([Message(role=ROLE_USER, content="hi")], [])
 
@@ -851,9 +811,7 @@ def test_anthropic_parse_tool_use_input_invalid(http_server) -> None:
 
 def test_anthropic_parse_response_invalid(http_server) -> None:
     http_server.response = "not-json{{"
-    provider = AnthropicProvider(
-        api_key="k", model="m", base_url=base_url(http_server), timeout=5.0
-    )
+    provider = AnthropicProvider(api_key="k", model="m", base_url=base_url(http_server), timeout=5.0)
 
     resp, err = provider.generate([Message(role=ROLE_USER, content="hi")], [])
 
@@ -882,9 +840,7 @@ def test_openai_generate_success(http_server) -> None:
         ],
         "usage": {"prompt_tokens": 11, "completion_tokens": 6},
     }
-    provider = OpenAIProvider(
-        api_key="k456", model="gpt-x", base_url=base_url(http_server), timeout=5.0
-    )
+    provider = OpenAIProvider(api_key="k456", model="gpt-x", base_url=base_url(http_server), timeout=5.0)
     tools = [
         ToolSchema(
             name="greet",
@@ -936,17 +892,13 @@ def test_openai_parse_tool_arguments_invalid(http_server) -> None:
             {
                 "message": {
                     "content": None,
-                    "tool_calls": [
-                        {"id": "c1", "function": {"name": "greet", "arguments": "nope"}}
-                    ],
+                    "tool_calls": [{"id": "c1", "function": {"name": "greet", "arguments": "nope"}}],
                 }
             }
         ],
         "usage": {"prompt_tokens": 1, "completion_tokens": 1},
     }
-    provider = OpenAIProvider(
-        api_key="k", model="m", base_url=base_url(http_server), timeout=5.0
-    )
+    provider = OpenAIProvider(api_key="k", model="m", base_url=base_url(http_server), timeout=5.0)
 
     resp, err = provider.generate([Message(role=ROLE_USER, content="hi")], [])
 
@@ -956,9 +908,7 @@ def test_openai_parse_tool_arguments_invalid(http_server) -> None:
 
 def test_openai_api_error(http_server) -> None:
     http_server.response = (401, {"error": "unauthorized"})
-    provider = OpenAIProvider(
-        api_key="k", model="m", base_url=base_url(http_server), timeout=5.0
-    )
+    provider = OpenAIProvider(api_key="k", model="m", base_url=base_url(http_server), timeout=5.0)
 
     resp, err = provider.generate([Message(role=ROLE_USER, content="hi")], [])
 
@@ -980,9 +930,7 @@ def test_gemini_generate_success(http_server) -> None:
         ],
         "usageMetadata": {"promptTokenCount": 12, "candidatesTokenCount": 7},
     }
-    provider = GeminiProvider(
-        api_key="k789", model="gemini-x", base_url=base_url(http_server), timeout=5.0
-    )
+    provider = GeminiProvider(api_key="k789", model="gemini-x", base_url=base_url(http_server), timeout=5.0)
     tools = [
         ToolSchema(
             name="greet",
@@ -1031,18 +979,10 @@ def test_gemini_generate_success(http_server) -> None:
 
 def test_gemini_parse_function_call_invalid(http_server) -> None:
     http_server.response = {
-        "candidates": [
-            {
-                "content": {
-                    "parts": [{"functionCall": {"name": "greet", "args": "nope"}}]
-                }
-            }
-        ],
+        "candidates": [{"content": {"parts": [{"functionCall": {"name": "greet", "args": "nope"}}]}}],
         "usageMetadata": {"promptTokenCount": 1, "candidatesTokenCount": 1},
     }
-    provider = GeminiProvider(
-        api_key="k", model="m", base_url=base_url(http_server), timeout=5.0
-    )
+    provider = GeminiProvider(api_key="k", model="m", base_url=base_url(http_server), timeout=5.0)
 
     resp, err = provider.generate([Message(role=ROLE_USER, content="hi")], [])
 
@@ -1055,16 +995,12 @@ def test_ollama_generate_success(http_server) -> None:
         "message": {
             "role": "assistant",
             "content": "Hi",
-            "tool_calls": [
-                {"function": {"name": "greet", "arguments": '{"name": "Dxrk"}'}}
-            ],
+            "tool_calls": [{"function": {"name": "greet", "arguments": '{"name": "Dxrk"}'}}],
         },
         "prompt_eval_count": 13,
         "eval_count": 8,
     }
-    provider = OllamaProvider(
-        model="llama-x", base_url=base_url(http_server), timeout=5.0
-    )
+    provider = OllamaProvider(model="llama-x", base_url=base_url(http_server), timeout=5.0)
     tools = [
         ToolSchema(
             name="greet",
@@ -1139,9 +1075,7 @@ class FailingProvider:
         self.error = error
         self.calls = 0
 
-    def generate(
-        self, messages: list[Message], tools: list[ToolSchema]
-    ) -> tuple[Response | None, str | None]:
+    def generate(self, messages: list[Message], tools: list[ToolSchema]) -> tuple[Response | None, str | None]:
         self.calls += 1
         return None, self.error
 
@@ -1178,9 +1112,7 @@ def test_retry_fallback_success(monkeypatch) -> None:
     monkeypatch.setattr("time.sleep", lambda s: None)
     primary = MockProvider([(None, "boom")])
     fallback = MockProvider([(Response(text="fallback ok"), None)])
-    retry = RetryProvider(
-        primary=primary, fallback=fallback, max_retries=1, base_delay=0.5
-    )
+    retry = RetryProvider(primary=primary, fallback=fallback, max_retries=1, base_delay=0.5)
 
     resp, err = retry.generate([Message(role=ROLE_USER, content="hi")], [])
 
@@ -1195,9 +1127,7 @@ def test_retry_fallback_error(monkeypatch) -> None:
     monkeypatch.setattr("time.sleep", lambda s: None)
     primary = FailingProvider("primary boom")
     fallback = FailingProvider("fallback boom")
-    retry = RetryProvider(
-        primary=primary, fallback=fallback, max_retries=1, base_delay=0.5
-    )
+    retry = RetryProvider(primary=primary, fallback=fallback, max_retries=1, base_delay=0.5)
 
     resp, err = retry.generate([Message(role=ROLE_USER, content="hi")], [])
 
@@ -1249,10 +1179,7 @@ def test_local_memory_get_project_context() -> None:
     ctx, err = backend.get_project_context("proj")
 
     assert err is None
-    assert (
-        ctx
-        == "**User**: Hello\n\n**Assistant**: Hi\n**User**: Second\n\n**Assistant**: Reply"
-    )
+    assert ctx == "**User**: Hello\n\n**Assistant**: Hi\n**User**: Second\n\n**Assistant**: Reply"
 
 
 def test_local_memory_get_project_context_none_mem() -> None:
@@ -1372,9 +1299,7 @@ def test_dxrk_search() -> None:
     results, err = backend.search("q", "proj")
 
     assert err is None
-    assert results == [
-        SearchResult(title="Dxrk Memory", content="found", type="memory")
-    ]
+    assert results == [SearchResult(title="Dxrk Memory", content="found", type="memory")]
     assert client.calls[0] == ("mem_search", {"query": "q", "project": "proj"})
 
 

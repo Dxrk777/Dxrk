@@ -193,7 +193,7 @@ def _safe_write(stream: TextIO, msg: str) -> None:
     """Write to a stream, tolerating closed/broken pipes."""
     try:
         stream.write(msg)
-    except (BrokenPipeError, OSError):
+    except BrokenPipeError, OSError:
         pass
 
 

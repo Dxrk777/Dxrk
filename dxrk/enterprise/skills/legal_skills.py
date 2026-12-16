@@ -1,6 +1,5 @@
 """Legal Skills - 9 skills legales."""
 
-
 from .skill_base import BaseSkill
 
 

@@ -135,10 +135,7 @@ class SettingsSyncer:
             return []
         last = self._config.last_sync or datetime.fromtimestamp(0, tz=UTC)
         since = last.strftime("%Y-%m-%dT%H:%M:%SZ")
-        url = (
-            self._config.endpoint.rstrip("/")
-            + f"/api/v1/sync/pull?device_id={self._config.device_id}&since={since}"
-        )
+        url = self._config.endpoint.rstrip("/") + f"/api/v1/sync/pull?device_id={self._config.device_id}&since={since}"
         req = urllib.request.Request(url, method="GET")
         if self._config.api_key:
             req.add_header("Authorization", "Bearer " + self._config.api_key)
@@ -153,15 +150,11 @@ class SettingsSyncer:
             raise OSError(f"pull failed (status {exc.code}): {body}") from exc
         return [self._change_from_dict(c) for c in raw]
 
-    def ResolveConflicts(
-        self, local: list[SettingChange], remote: list[SettingChange]
-    ) -> list[SettingChange]:
+    def ResolveConflicts(self, local: list[SettingChange], remote: list[SettingChange]) -> list[SettingChange]:
         with self._mu:
             return self._resolve_conflicts_locked(local, remote)
 
-    def _resolve_conflicts_locked(
-        self, local: list[SettingChange], remote: list[SettingChange]
-    ) -> list[SettingChange]:
+    def _resolve_conflicts_locked(self, local: list[SettingChange], remote: list[SettingChange]) -> list[SettingChange]:
         local_map: dict[str, SettingChange] = {c.key: c for c in local}
         remote_map: dict[str, SettingChange] = {c.key: c for c in remote}
         merged: dict[str, SettingChange] = {}
@@ -173,11 +166,7 @@ class SettingsSyncer:
                 elif self._resolver == ConflictRemoteWins:
                     merged[key] = rc
                 elif self._resolver == ConflictLastWriteWins:
-                    merged[key] = (
-                        lc
-                        if (lc.timestamp or _now()) > (rc.timestamp or _now())
-                        else rc
-                    )
+                    merged[key] = lc if (lc.timestamp or _now()) > (rc.timestamp or _now()) else rc
                 else:  # ConflictManual
                     merged[key] = rc
                     merged["__conflict__" + key] = lc
@@ -262,9 +251,7 @@ class SettingsSyncer:
         parsed = None
         if ts:
             try:
-                parsed = datetime.strptime(
-                    str(ts).replace("Z", "+00:00"), "%Y-%m-%dT%H:%M:%S%z"
-                )
+                parsed = datetime.strptime(str(ts).replace("Z", "+00:00"), "%Y-%m-%dT%H:%M:%S%z")
             except ValueError:
                 parsed = None
         return SettingChange(

@@ -130,11 +130,13 @@ def test_filter_models_for_sdd(temp_dir: Path):
 def test_detect_available_providers_no_auth(temp_dir: Path):
     providers = {
         "opencode": Provider(
-            id="opencode", name="OpenCode",
+            id="opencode",
+            name="OpenCode",
             models={"sonnet": Model(id="sonnet", name="Sonnet", tool_call=True)},
         ),
         "anthropic": Provider(
-            id="anthropic", name="Anthropic",
+            id="anthropic",
+            name="Anthropic",
             env=["ANTHROPIC_API_KEY"],
             models={"opus": Model(id="opus", name="Opus", tool_call=True)},
         ),
@@ -159,6 +161,7 @@ def test_model_defaults():
     assert m.reasoning is False
     assert m.cost.input == 0.0
     assert m.limit.context == 0
+
 
 import sys
 

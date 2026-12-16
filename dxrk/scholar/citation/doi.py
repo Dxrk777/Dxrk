@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-""" DOI validation and extraction."""
+"""DOI validation and extraction."""
 
 from __future__ import annotations
 

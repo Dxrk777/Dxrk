@@ -144,10 +144,7 @@ def load_voice_map(path: Path | None) -> dict[str, VoiceSpec]:
     raw = data.get("voices", data)
     if not isinstance(raw, dict):
         raise VoiceError("el campo 'voices' debe ser un objeto")
-    return {
-        _clean_speaker(name): _spec_from_value(_clean_speaker(name), value)
-        for name, value in raw.items()
-    }
+    return {_clean_speaker(name): _spec_from_value(_clean_speaker(name), value) for name, value in raw.items()}
 
 
 def resolve_voices(
@@ -203,9 +200,7 @@ def segment_scenes(
         if lines:
             for line_index, line in enumerate(lines):
                 if not isinstance(line, (VoiceLine, Mapping)) and not hasattr(line, "text"):
-                    raise VoiceError(
-                        f"la línea {line_index + 1} de la escena {scene_index} no es un objeto"
-                    )
+                    raise VoiceError(f"la línea {line_index + 1} de la escena {scene_index} no es un objeto")
                 normalized = _normalize_line(line, default_speaker)
                 if not normalized.text:
                     raise VoiceError(f"la escena {scene_index} tiene una línea vacía")
@@ -261,18 +256,13 @@ def synthesize_requests(
             spec = fallback
         dest = out_dir / f"segment_{request.index:03d}.mp3"
         result = synthesize(request.text, dest, spec.voice)
-        words = tuple(
-            WordTiming(word.text, word.start, word.end, request.speaker)
-            for word in result.words
-        )
+        words = tuple(WordTiming(word.text, word.start, word.end, request.speaker) for word in result.words)
         if probe is not None:
             duration = float(probe(result.audio))
         elif words:
             duration = words[-1].end
         else:
-            raise VoiceError(
-                f"no pude determinar la duración del segmento {request.index}; pasá un probe"
-            )
+            raise VoiceError(f"no pude determinar la duración del segmento {request.index}; pasá un probe")
         if duration <= 0:
             raise VoiceError(f"el segmento {request.index} no tiene duración válida")
         segments.append(

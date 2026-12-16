@@ -163,9 +163,7 @@ class TestTask:
 
     def test_cancel_running(self):
         cancelled = threading.Event()
-        task = new_task(
-            TypeGeneric, Payload(), lambda t: setattr(t, "_cancel", cancelled.set)
-        )
+        task = new_task(TypeGeneric, Payload(), lambda t: setattr(t, "_cancel", cancelled.set))
         task.set_running()
         task.cancel()
         assert task.status == StatusCancelled

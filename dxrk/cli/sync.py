@@ -15,11 +15,13 @@ __all__ = [
 
 def ParseSyncFlags(args: list[str]) -> Any:
     from dxrk.cli.install import parse_sync_flags
+
     return parse_sync_flags(args)
 
 
 def RunSync(args: list[str]) -> Any:
     from dxrk.cli.install import run_sync
+
     return run_sync(args)
 
 

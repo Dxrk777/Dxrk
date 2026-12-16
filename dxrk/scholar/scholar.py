@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-""" multi-provider aggregator."""
+"""multi-provider aggregator."""
 
 from __future__ import annotations
 

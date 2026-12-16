@@ -1136,9 +1136,7 @@ class TestComponentApplyStep:
         step = self._step(ComponentID.DXRK_MEMORY)
         ad = SimpleNamespace(agent="x")
         with (
-            mock.patch(
-                "dxrk.cli.install_steps_components._resolve_adapters", return_value=[ad]
-            ),
+            mock.patch("dxrk.cli.install_steps_components._resolve_adapters", return_value=[ad]),
             mock.patch("shutil.which", return_value="/usr/bin/memory"),
             mock.patch("dxrk.components.memory.inject", return_value=SimpleNamespace(Changed=True, Files=["f"])),
             mock.patch("dxrk.components.memory.should_attempt_setup", return_value=False),
@@ -1151,9 +1149,7 @@ class TestComponentApplyStep:
         step = self._step(ComponentID.DXRK_MEMORY)
         ad = SimpleNamespace(agent="x")
         with (
-            mock.patch(
-                "dxrk.cli.install_steps_components._resolve_adapters", return_value=[ad]
-            ),
+            mock.patch("dxrk.cli.install_steps_components._resolve_adapters", return_value=[ad]),
             mock.patch("shutil.which", return_value="/usr/bin/memory"),
             mock.patch("dxrk.components.memory.inject", return_value=SimpleNamespace(Changed=False)),
             mock.patch("dxrk.components.memory.should_attempt_setup", return_value=True),
@@ -1169,9 +1165,7 @@ class TestComponentApplyStep:
 
         ad = SimpleNamespace(agent="x")
         with (
-            mock.patch(
-                "dxrk.cli.install_steps_components._resolve_adapters", return_value=[ad]
-            ),
+            mock.patch("dxrk.cli.install_steps_components._resolve_adapters", return_value=[ad]),
             mock.patch("dxrk.components.context7.inject", return_value=SimpleNamespace(Changed=True)),
             mock.patch("dxrk.components.persona.inject", return_value=SimpleNamespace(Changed=True)),
             mock.patch("dxrk.components.permissions.inject", return_value=SimpleNamespace(Changed=True)),
@@ -1253,9 +1247,7 @@ class TestComponentApplyStep:
     def test_unknown_component(self):
         from dxrk.models import ComponentID
 
-        with mock.patch(
-            "dxrk.cli.install_steps_components._resolve_adapters", return_value=[]
-        ):
+        with mock.patch("dxrk.cli.install_steps_components._resolve_adapters", return_value=[]):
             out = self._step(ComponentID.THEME).run()
             assert out is None
 
@@ -1293,9 +1285,7 @@ class TestInstallStepsBaseRem:
         with mock.patch("dxrk.agents.registry.Registry.get", side_effect=Exception("boom")):
             assert _resolve_adapters([AgentID.CLAUDE_CODE]) == []
         with mock.patch("dxrk.agents.registry.Registry.get", return_value=None):
-            with mock.patch(
-                "dxrk.cli.install_steps_base._create_agent_adapter", return_value=None
-            ):
+            with mock.patch("dxrk.cli.install_steps_base._create_agent_adapter", return_value=None):
                 assert _resolve_adapters([AgentID.CLAUDE_CODE]) == []
         with mock.patch("dxrk.agents.factory.create_registry") as cr:
             cr.return_value.get.return_value = SimpleNamespace(agent="a")
@@ -1332,9 +1322,7 @@ class TestAgentInstallStepRem:
         from dxrk.models import AgentID
 
         step = AgentInstallStep("a", AgentID.CLAUDE_CODE, "/tmp", self._profile())
-        ad = SimpleNamespace(
-            supports_auto_install=True, detect=lambda home: SimpleNamespace(installed=True)
-        )
+        ad = SimpleNamespace(supports_auto_install=True, detect=lambda home: SimpleNamespace(installed=True))
         with mock.patch("dxrk.agents.factory.create_registry") as cr:
             cr.return_value.get.return_value = ad
             assert step.run() is None
@@ -1383,9 +1371,7 @@ class TestAgentInstallStepRem:
         with (
             mock.patch("dxrk.agents.factory.create_registry") as cr,
             mock.patch("shutil.which", return_value="/usr/bin/sh"),
-            mock.patch(
-                "dxrk.cli.install_steps_agents.run_command_sequence", return_value=None
-            ) as rc,
+            mock.patch("dxrk.cli.install_steps_agents.run_command_sequence", return_value=None) as rc,
         ):
             cr.return_value.get.return_value = ad
             assert step.run() is None
@@ -1930,14 +1916,22 @@ class TestSyncRuntimeFns:
         from dxrk.models import AgentID
 
         flags = SimpleNamespace(
-            include_permissions=True, include_theme=True, sdd_mode="multi",
-            sdd_profile_strategy="external-single-active", strict_tdd=True, skills=[],
+            include_permissions=True,
+            include_theme=True,
+            sdd_mode="multi",
+            sdd_profile_strategy="external-single-active",
+            strict_tdd=True,
+            skills=[],
         )
         sel = build_sync_selection(flags, [AgentID.CLAUDE_CODE])
         assert len(sel.components) == 7
         flags2 = SimpleNamespace(
-            include_permissions=False, include_theme=False, sdd_mode="",
-            sdd_profile_strategy="", strict_tdd=False, skills=[],
+            include_permissions=False,
+            include_theme=False,
+            sdd_mode="",
+            sdd_profile_strategy="",
+            strict_tdd=False,
+            skills=[],
         )
         sel2 = build_sync_selection(flags2, [])
         assert len(sel2.components) == 5
@@ -2011,7 +2005,9 @@ class TestSyncRuntimeFns:
             assert out.no_op is True
         with (
             mock.patch("dxrk.cli.runtime_sync.discover_agents", return_value=[]),
-            mock.patch("dxrk.state.read", return_value=SimpleNamespace(claude_model_assignments=None, model_assignments=None)),
+            mock.patch(
+                "dxrk.state.read", return_value=SimpleNamespace(claude_model_assignments=None, model_assignments=None)
+            ),
         ):
             out2 = run_sync(["--dry-run", "--agent", "claude-code"])
             assert out2.dry_run is True
@@ -2272,28 +2268,49 @@ class TestMainRebuild:
         import dxrk.__main__ as m
 
         args = SimpleNamespace(
-            agents=["a"], components=["c"], skills=["s"], persona="dxrk",
-            preset="full-dxrk", sdd_mode="single", dry_run=True,
+            agents=["a"],
+            components=["c"],
+            skills=["s"],
+            persona="dxrk",
+            preset="full-dxrk",
+            sdd_mode="single",
+            dry_run=True,
         )
         raw = m._rebuild_install_raw(args)
         assert "--agent" in raw and "--dry-run" in raw
-        empty = SimpleNamespace(agents=None, components=None, skills=None, persona="", preset=None, sdd_mode="", dry_run=False)
+        empty = SimpleNamespace(
+            agents=None, components=None, skills=None, persona="", preset=None, sdd_mode="", dry_run=False
+        )
         assert m._rebuild_install_raw(empty) == []
 
     def test_rebuild_sync_raw(self):
         import dxrk.__main__ as m
 
         args = SimpleNamespace(
-            agents=["a"], skills=["s"], sdd_mode="m", sdd_profile_strategy="generated-multi",
-            strict_tdd=True, include_permissions=True, include_theme=True,
-            profiles=["p"], profile_phases=["pp"], dry_run=True,
+            agents=["a"],
+            skills=["s"],
+            sdd_mode="m",
+            sdd_profile_strategy="generated-multi",
+            strict_tdd=True,
+            include_permissions=True,
+            include_theme=True,
+            profiles=["p"],
+            profile_phases=["pp"],
+            dry_run=True,
         )
         raw = m._rebuild_sync_raw(args)
         assert "--strict-tdd" in raw and "--profile" in raw
         empty = SimpleNamespace(
-            agents=None, skills=None, sdd_mode="", sdd_profile_strategy="",
-            strict_tdd=False, include_permissions=False, include_theme=False,
-            profiles=None, profile_phases=None, dry_run=False,
+            agents=None,
+            skills=None,
+            sdd_mode="",
+            sdd_profile_strategy="",
+            strict_tdd=False,
+            include_permissions=False,
+            include_theme=False,
+            profiles=None,
+            profile_phases=None,
+            dry_run=False,
         )
         assert m._rebuild_sync_raw(empty) == []
 
@@ -2363,7 +2380,9 @@ class TestMainCommands:
 
         self._argv(monkeypatch, "install", "--dry-run")
         with (
-            mock.patch("dxrk.system.detect", return_value=SimpleNamespace(system=SimpleNamespace(supported=False, os="weird"))),
+            mock.patch(
+                "dxrk.system.detect", return_value=SimpleNamespace(system=SimpleNamespace(supported=False, os="weird"))
+            ),
         ):
             with pytest.raises(SystemExit) as ei:
                 m.main()
@@ -2379,10 +2398,17 @@ class TestMainCommands:
             mock.patch(
                 "dxrk.cli.install.run_install",
                 return_value=SimpleNamespace(
-                    error="", dry_run=True,
+                    error="",
+                    dry_run=True,
                     review=SimpleNamespace(
-                        agents=[1], unsupported_agents=[], persona="p", preset="pr",
-                        components=[1], skills=[], strict_tdd=False, has_sdd=True,
+                        agents=[1],
+                        unsupported_agents=[],
+                        persona="p",
+                        preset="pr",
+                        components=[1],
+                        skills=[],
+                        strict_tdd=False,
+                        has_sdd=True,
                         platform_decision=SimpleNamespace(os="linux", linux_distro="u"),
                     ),
                 ),
@@ -2400,7 +2426,9 @@ class TestMainCommands:
                 m.main()
         with mock.patch(
             "dxrk.cli.sync.RunSync",
-            return_value=SimpleNamespace(dry_run=True, agents=[1], selection=SimpleNamespace(sdd_mode="s", strict_tdd=True)),
+            return_value=SimpleNamespace(
+                dry_run=True, agents=[1], selection=SimpleNamespace(sdd_mode="s", strict_tdd=True)
+            ),
         ):
             m.main()
             assert "Dry Run" in capsys.readouterr().out
@@ -2593,7 +2621,9 @@ class _FakeHttpxClient:
             return hx.Response(200, text=self._payload, request=req)
         import json as _json
 
-        return hx.Response(200, json=_json.loads(_json.dumps(self._payload if self._payload is not None else {})), request=req)
+        return hx.Response(
+            200, json=_json.loads(_json.dumps(self._payload if self._payload is not None else {})), request=req
+        )
 
 
 def _req_error():
@@ -2720,7 +2750,14 @@ class TestScholarProvidersNoNet:
         assert pubmed_year("2021abc") == 2021
         assert pubmed_year("ab2021") == 0
         assert map_pubmed_summary({"title": " "}) is None
-        s = {"title": " T ", "authors": [{"name": " A "}, {}], "uid": "123", "doi": "10.1/x", "abstract": " a ", "pubdate": "2020"}
+        s = {
+            "title": " T ",
+            "authors": [{"name": " A "}, {}],
+            "uid": "123",
+            "doi": "10.1/x",
+            "abstract": " a ",
+            "pubdate": "2020",
+        }
         paper = map_pubmed_summary(s)
         assert paper is not None and paper.url.endswith("/123/") and paper.year == 2020
         s2 = {"title": "T", "authors": []}
@@ -3025,8 +3062,12 @@ class TestRagIndexerTools:
 
             def Index(self):
                 return SimpleNamespace(
-                    files_scanned=1, files_indexed=1, chunks_created=2,
-                    total_vectors=2, duration_ms=3, last_run="now",
+                    files_scanned=1,
+                    files_indexed=1,
+                    chunks_created=2,
+                    total_vectors=2,
+                    duration_ms=3,
+                    last_run="now",
                 )
 
         class _FakeEmb:
@@ -3092,8 +3133,10 @@ class TestRouterRem:
         assert "all providers" in (err or "")
         logs: list = []
         r3 = new_router(
-            [ProviderEntry(name="f", model="gpt-4o", provider=_Fail()),
-             ProviderEntry(name="o", model="gpt-4o", provider=_Ok())],
+            [
+                ProviderEntry(name="f", model="gpt-4o", provider=_Fail()),
+                ProviderEntry(name="o", model="gpt-4o", provider=_Ok()),
+            ],
             cost_tracker=CostTracker(),
             logger=lambda *a: logs.append(a),
         )
@@ -3146,7 +3189,9 @@ class TestRouterRem:
                 return None, "nope"
 
         cache = SemanticCache()
-        router = Router(providers=[ProviderEntry(name="o", model="m", provider=_Ok())], strategy=Strategy.FIRST_AVAILABLE)
+        router = Router(
+            providers=[ProviderEntry(name="o", model="m", provider=_Ok())], strategy=Strategy.FIRST_AVAILABLE
+        )
         cr = CachingRouter(router, cache)
         msgs = [Message(role="user", content="hello")]
         resp, err = cr.cached_generate(msgs, [])
@@ -3173,7 +3218,9 @@ class TestAgentsStepsRem2:
         from dxrk.models import AgentID
         from dxrk.system import PlatformProfile
 
-        step = AgentInstallStep("a", AgentID.CLAUDE_CODE, "/tmp", PlatformProfile(os="linux", package_manager="zypper", supported=True))
+        step = AgentInstallStep(
+            "a", AgentID.CLAUDE_CODE, "/tmp", PlatformProfile(os="linux", package_manager="zypper", supported=True)
+        )
         ad = SimpleNamespace(
             supports_auto_install=True,
             detect=lambda home: SimpleNamespace(installed=False),
@@ -3193,7 +3240,9 @@ class TestAgentsStepsRem2:
         from dxrk.system import PlatformProfile
 
         sel = Selection(agents=[AgentID.CLAUDE_CODE, AgentID.OPENCODE])
-        step = CheckDependenciesStep("c", PlatformProfile(os="linux", package_manager="apt", supported=True), "/tmp", sel)
+        step = CheckDependenciesStep(
+            "c", PlatformProfile(os="linux", package_manager="apt", supported=True), "/tmp", sel
+        )
         with (
             mock.patch("dxrk.system.detect_dependencies", return_value=None),
             mock.patch("dxrk.agents.factory.create_registry") as cr,
@@ -3303,8 +3352,12 @@ class TestComponentsChangedFalse:
 
         def _step(comp):
             return ComponentApplyStep(
-                step_id="c", component=comp, home_dir="/t", workspace_dir="/t",
-                agents=[AgentID.CLAUDE_CODE], selection=Selection(),
+                step_id="c",
+                component=comp,
+                home_dir="/t",
+                workspace_dir="/t",
+                agents=[AgentID.CLAUDE_CODE],
+                selection=Selection(),
                 profile=PlatformProfile(os="linux", package_manager="apt", supported=True),
             )
 
@@ -3317,7 +3370,13 @@ class TestComponentsChangedFalse:
             mock.patch("dxrk.components.sdd.inject", return_value=SimpleNamespace(Changed=False)),
             mock.patch("dxrk.components.theme.inject", return_value=SimpleNamespace(Changed=False)),
         ):
-            for comp in (ComponentID.CONTEXT7, ComponentID.PERSONA, ComponentID.PERMISSIONS, ComponentID.SDD, ComponentID.THEME):
+            for comp in (
+                ComponentID.CONTEXT7,
+                ComponentID.PERSONA,
+                ComponentID.PERMISSIONS,
+                ComponentID.SDD,
+                ComponentID.THEME,
+            ):
                 assert _step(comp).run() is None
 
 
@@ -3458,7 +3517,9 @@ class TestVerifyRoot:
 
         soft = Check(id="s", run=boom, soft=True)
         hard = Check(id="h", run=boom, soft=False)
-        res = run_checks([soft, hard, Check(id="n"), Check(id="e", run=lambda: "err"), Check(id="ok", run=lambda: None)])
+        res = run_checks(
+            [soft, hard, Check(id="n"), Check(id="e", run=lambda: "err"), Check(id="ok", run=lambda: None)]
+        )
         statuses = {r.id: r.status for r in res}
         assert statuses["s"] == CheckStatus.WARNING
         assert statuses["h"] == CheckStatus.FAILED
@@ -3469,7 +3530,9 @@ class TestVerifyRoot:
         assert rep.ready is False and rep.failed >= 2
         text = render_report(rep)
         assert "[!!]" in text and "[--]" in text and "[??]" in text
-        rep2 = build_report([CheckResult(id="a", status=CheckStatus.PASSED), CheckResult(id="b", status=CheckStatus.WARNING)])
+        rep2 = build_report(
+            [CheckResult(id="a", status=CheckStatus.PASSED), CheckResult(id="b", status=CheckStatus.WARNING)]
+        )
         assert rep2.ready is True and rep2.warnings == 1
         sc = VerificationScenario(name="s", checks=[Check(id="a", run=lambda: None)])
         assert sc.run().passed == 1
@@ -3636,7 +3699,9 @@ class TestMicroRemates:
         step = PrepareBackupStep("b", str(snap), [], state)
         with mock.patch("shutil.copy2", side_effect=OSError("ro")):
             assert step.rollback() is None
-        rstate = {"manifest": {"entries": [{"source": str(tmp_path / "o2"), "dest": "rel"}], "_backup_root": str(tmp_path)}}
+        rstate = {
+            "manifest": {"entries": [{"source": str(tmp_path / "o2"), "dest": "rel"}], "_backup_root": str(tmp_path)}
+        }
         with mock.patch("shutil.copy2", side_effect=OSError("ro")):
             assert RollbackRestoreStep("r", rstate).rollback() is None
 
@@ -3748,8 +3813,16 @@ class TestMicroRemates:
         c.set("k1", QueryResponse(text="r1"))
         c.set("k2", QueryResponse(text="r2"))
         assert c.stats().size == 1
-        c._heap_remove(c._lru[0] if c._lru else __import__("dxrk.router", fromlist=["CacheEntry"]).CacheEntry(response=QueryResponse(), created_at=0, expires_at=0))
-        ghost = __import__("dxrk.router", fromlist=["CacheEntry"]).CacheEntry(response=QueryResponse(), created_at=0, expires_at=0)
+        c._heap_remove(
+            c._lru[0]
+            if c._lru
+            else __import__("dxrk.router", fromlist=["CacheEntry"]).CacheEntry(
+                response=QueryResponse(), created_at=0, expires_at=0
+            )
+        )
+        ghost = __import__("dxrk.router", fromlist=["CacheEntry"]).CacheEntry(
+            response=QueryResponse(), created_at=0, expires_at=0
+        )
         c._heap_remove(ghost)
         assert c.stats().size == 1
 
@@ -3793,14 +3866,22 @@ class TestMainRemates:
         import dxrk.__main__ as m
 
         ns = argparse.Namespace(
-            debug=False, tenant="", version=False, health=False, command="bogus-cmd",
-            agents=None, components=None, skills=None, persona="dxrk", preset=None,
-            sdd_mode="", dry_run=False,
+            debug=False,
+            tenant="",
+            version=False,
+            health=False,
+            command="bogus-cmd",
+            agents=None,
+            components=None,
+            skills=None,
+            persona="dxrk",
+            preset=None,
+            sdd_mode="",
+            dry_run=False,
         )
         with (
             mock.patch("argparse.ArgumentParser.parse_args", return_value=ns),
-            mock.patch("argparse.ArgumentParser.parse_known_args",
-                        return_value=(argparse.Namespace(tenant=""), [])),
+            mock.patch("argparse.ArgumentParser.parse_known_args", return_value=(argparse.Namespace(tenant=""), [])),
         ):
             with pytest.raises(SystemExit) as ei:
                 m.main()
@@ -3844,19 +3925,32 @@ class TestMainRemates:
         self._argv(monkeypatch, "install", "--dry-run")
         with (
             mock.patch("dxrk.system.detect", return_value=SimpleNamespace(system=SimpleNamespace(supported=True))),
-            mock.patch("dxrk.cli.install.run_install",
-                        return_value=SimpleNamespace(error="", dry_run=True, review=None)),
+            mock.patch(
+                "dxrk.cli.install.run_install", return_value=SimpleNamespace(error="", dry_run=True, review=None)
+            ),
         ):
             m.main()
         self._argv(monkeypatch, "install", "--dry-run")
         with (
             mock.patch("dxrk.system.detect", return_value=SimpleNamespace(system=SimpleNamespace(supported=True))),
-            mock.patch("dxrk.cli.install.run_install",
-                        return_value=SimpleNamespace(
-                            error="", dry_run=True,
-                            review=SimpleNamespace(agents=[], unsupported_agents=[], persona="p", preset="r",
-                                                    components=[], skills=[], strict_tdd=False, has_sdd=False,
-                                                    platform_decision=None))),
+            mock.patch(
+                "dxrk.cli.install.run_install",
+                return_value=SimpleNamespace(
+                    error="",
+                    dry_run=True,
+                    review=SimpleNamespace(
+                        agents=[],
+                        unsupported_agents=[],
+                        persona="p",
+                        preset="r",
+                        components=[],
+                        skills=[],
+                        strict_tdd=False,
+                        has_sdd=False,
+                        platform_decision=None,
+                    ),
+                ),
+            ),
         ):
             m.main()
             assert "Dry Run" in capsys.readouterr().out
@@ -3898,6 +3992,11 @@ class TestBackupRollbackRem:
         snap = tmp_path / "snap"
         snap.mkdir()
         (snap / "d").write_text("x")
-        st = {"manifest": {"entries": [{"source": str(tmp_path / "t"), "dest": "d"}], "_backup_root": str(tmp_path / "nope-root")}}
+        st = {
+            "manifest": {
+                "entries": [{"source": str(tmp_path / "t"), "dest": "d"}],
+                "_backup_root": str(tmp_path / "nope-root"),
+            }
+        }
         with mock.patch("shutil.copy2", side_effect=OSError("ro")):
             assert RollbackRestoreStep("r", st).rollback() is None

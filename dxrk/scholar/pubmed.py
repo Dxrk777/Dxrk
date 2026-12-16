@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-""" PubMed API provider."""
+"""PubMed API provider."""
 
 from __future__ import annotations
 
@@ -27,9 +27,7 @@ class PubMedProvider:
 
     def _get(self, url: str, params: dict) -> tuple[httpx.Response | None, str | None]:
         try:
-            resp = self._client.get(
-                url, params=params, headers={"User-Agent": PUBMED_USER_AGENT}
-            )
+            resp = self._client.get(url, params=params, headers={"User-Agent": PUBMED_USER_AGENT})
         except httpx.RequestError as err:
             return None, f"pubmed: request: {err}"
         if resp.status_code != 200:

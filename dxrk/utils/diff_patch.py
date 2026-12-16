@@ -74,6 +74,7 @@ def create_patch(
     )
     return Patch(files=[pf])
 
+
 # Backwards-compatible alias (Go-style name).
 CreatePatch = create_patch
 
@@ -142,6 +143,7 @@ def parse_patch(data: str) -> Patch:
                 new_line += 1
     return patch
 
+
 # Backwards-compatible alias (Go-style name).
 ParsePatch = parse_patch
 
@@ -151,6 +153,7 @@ def apply_patch(patch: Patch, old_text: str) -> str:
     if len(patch.files) == 0:
         raise ErrPatchEmpty
     return _apply_patch_text(patch, old_text)
+
 
 # Backwards-compatible alias (Go-style name).
 ApplyPatch = apply_patch
@@ -168,6 +171,7 @@ def apply_patch_to_file(patch: Patch, path: str) -> str:
         f.write(new_text)
     return new_text
 
+
 # Backwards-compatible alias (Go-style name).
 ApplyPatchToFile = apply_patch_to_file
 
@@ -176,6 +180,7 @@ def revert_patch(patch: Patch, new_text: str) -> str:
     """Reverse a patch against the patched text. Mirrors RevertPatch."""
     rev = _reverse_patch(patch)
     return ApplyPatch(rev, new_text)
+
 
 # Backwards-compatible alias (Go-style name).
 RevertPatch = revert_patch
@@ -192,6 +197,7 @@ def revert_patch_to_file(patch: Patch, path: str) -> str:
     with open(path, "w", encoding="utf-8") as f:
         f.write(old_text)
     return old_text
+
 
 # Backwards-compatible alias (Go-style name).
 RevertPatchToFile = revert_patch_to_file
@@ -216,6 +222,7 @@ def merge_patches(a: Patch, b: Patch) -> Patch:
         pf.hunks = fa.hunks + fb.hunks
         merged.files.append(pf)
     return merged
+
 
 # Backwards-compatible alias (Go-style name).
 MergePatches = merge_patches
@@ -244,6 +251,7 @@ def validate_patch(patch: Patch) -> bool:
                 return False
     return True
 
+
 # Backwards-compatible alias (Go-style name).
 ValidatePatch = validate_patch
 
@@ -260,6 +268,7 @@ def patch_offset(patch: Patch, hunk_index: int, offset: int) -> None:
             l.line_num_old += offset
         if l.line_num_new:
             l.line_num_new += offset
+
 
 # Backwards-compatible alias (Go-style name).
 PatchOffset = patch_offset
@@ -348,9 +357,7 @@ def _reverse_patch(patch: Patch) -> Patch:
                         )
                     )
                 else:
-                    rh.lines.append(
-                        DiffLine(DiffEqual, l.line_num_old, l.line_num_new, l.content)
-                    )
+                    rh.lines.append(DiffLine(DiffEqual, l.line_num_old, l.line_num_new, l.content))
             rf.hunks.append(rh)
         rev.files.append(rf)
     return rev
@@ -387,6 +394,7 @@ def format_patch(patch: Patch) -> str:
                     }[str(l.type)]
                     b.append(prefix + l.content)
     return "\n".join(b) + ("\n" if b else "")
+
 
 # Backwards-compatible alias (Go-style name).
 FormatPatch = format_patch

@@ -62,9 +62,7 @@ class FakeClient:
         if self._status != 200:
             return httpx.Response(self._status, request=httpx.Request("GET", url))
         if isinstance(self._payload, str):
-            return httpx.Response(
-                200, text=self._payload, request=httpx.Request("GET", url)
-            )
+            return httpx.Response(200, text=self._payload, request=httpx.Request("GET", url))
         import json as _json
 
         return httpx.Response(
@@ -137,9 +135,7 @@ class TestScholar:
 
     def test_fetch_by_doi(self):
         first = FakeProvider(name="first", fetch_fn=lambda doi: (None, None))
-        second = FakeProvider(
-            name="second", fetch_fn=lambda doi: (_paper(title="found"), None)
-        )
+        second = FakeProvider(name="second", fetch_fn=lambda doi: (_paper(title="found"), None))
         s = New([first, second])
         paper, err = s.FetchByDOI("10.1000/abc")
         assert err is None
@@ -215,9 +211,7 @@ class TestCitationFormat:
         assert "(n.d.)." in out
 
     def test_format_apa_particle(self):
-        out = format_apa(
-            CitePaper(title="T", authors=["Ludwig van Beethoven"], year=1801)
-        )
+        out = format_apa(CitePaper(title="T", authors=["Ludwig van Beethoven"], year=1801))
         assert "Beethoven, L." in out
 
     def test_format_mla(self):

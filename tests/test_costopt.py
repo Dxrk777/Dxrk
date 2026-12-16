@@ -2,7 +2,6 @@
 
 """Tests for the cost optimizer and budget tracking (mirrors internal/costopt)."""
 
-
 import pytest
 
 from dxrk.costopt import BudgetConfig, CostOptimizer
@@ -53,11 +52,7 @@ def optimizer(providers=None, budget=None, cache=None, path: str = "") -> CostOp
 
 
 def test_new_cost_optimizer() -> None:
-    co = optimizer(
-        budget=BudgetConfig(
-            daily_limit_usd=10, monthly_limit_usd=100, alert_threshold=0.8
-        )
-    )
+    co = optimizer(budget=BudgetConfig(daily_limit_usd=10, monthly_limit_usd=100, alert_threshold=0.8))
     assert co is not None
 
 
@@ -85,9 +80,7 @@ def test_record_usage_unknown_model() -> None:
 
 
 def test_budget_exceeded() -> None:
-    co = optimizer(
-        budget=BudgetConfig(daily_limit_usd=1, monthly_limit_usd=1, alert_threshold=0.5)
-    )
+    co = optimizer(budget=BudgetConfig(daily_limit_usd=1, monthly_limit_usd=1, alert_threshold=0.5))
     co.record_usage("gpt-4o", 100000, 100000)
     co.record_usage("gpt-4o", 100000, 100000)
     st = co.get_budget_status()
@@ -124,9 +117,7 @@ def test_select_best_provider_no_match() -> None:
 
 
 def test_alert_threshold() -> None:
-    co = optimizer(
-        budget=BudgetConfig(daily_limit_usd=5, monthly_limit_usd=5, alert_threshold=0.5)
-    )
+    co = optimizer(budget=BudgetConfig(daily_limit_usd=5, monthly_limit_usd=5, alert_threshold=0.5))
     co.record_usage("gpt-4o", 500000, 250000)
     st = co.get_budget_status()
     assert len(st.alerts) > 0

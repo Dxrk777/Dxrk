@@ -185,9 +185,7 @@ class TestHookManager:
 
 
 class TestMarketplace:
-    def _meta(
-        self, plugin_id: str = "plug-a", name: str = "Plug A", version: str = "1.0.0"
-    ) -> PluginMetadata:
+    def _meta(self, plugin_id: str = "plug-a", name: str = "Plug A", version: str = "1.0.0") -> PluginMetadata:
         return PluginMetadata(
             id=plugin_id,
             name=name,
@@ -205,9 +203,7 @@ class TestMarketplace:
     def test_scan_parses_manifests(self, tmp_path):
         plug_dir = tmp_path / "alpha"
         plug_dir.mkdir()
-        (plug_dir / "plugin.json").write_text(
-            json.dumps({"id": "alpha", "name": "Alpha", "version": "1.0.0"})
-        )
+        (plug_dir / "plugin.json").write_text(json.dumps({"id": "alpha", "name": "Alpha", "version": "1.0.0"}))
         mp = new_marketplace(tmp_path)
         assert mp.scan() is None
         meta = mp.get("alpha")

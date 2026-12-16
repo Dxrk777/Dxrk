@@ -1,4 +1,3 @@
-
 import pytest
 
 from dxrk.vault import new, with_env_var, with_rotation

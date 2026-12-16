@@ -10,10 +10,12 @@ from dxrk.models import AgentID
 def make_fake_adapter(agent_id: AgentID, settings_path: str | None = ".config/app/settings.json"):
     class FakeAdapter:
         agent = agent_id
+
         def settings_path(self, home_dir: str) -> str:
             if settings_path is None:
                 return ""
             import os
+
             return os.path.join(home_dir, settings_path)
 
     return FakeAdapter()

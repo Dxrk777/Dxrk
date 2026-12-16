@@ -19,17 +19,13 @@ def registry() -> Registry:
     return reg
 
 
-def run_tool(
-    reg: Registry, name: str, input_: dict | None = None
-) -> tuple[object, str | None]:
+def run_tool(reg: Registry, name: str, input_: dict | None = None) -> tuple[object, str | None]:
     tool = reg.get(name)
     assert tool is not None, f"tool {name} not registered"
     return tool.execute({}, input_)
 
 
-def test_detect_agents_empty_home(
-    registry: Registry, temp_dir, monkeypatch: pytest.MonkeyPatch
-) -> None:
+def test_detect_agents_empty_home(registry: Registry, temp_dir, monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.delenv("XDG_CONFIG_HOME", raising=False)
     result, err = run_tool(registry, "detect_agents", {"home_dir": str(temp_dir)})
     assert err is None
@@ -58,9 +54,7 @@ def test_system_info_shape(registry: Registry, temp_dir) -> None:
         assert key in result
 
 
-def test_list_skills_discovers_project_and_user(
-    registry: Registry, temp_dir, monkeypatch
-) -> None:
+def test_list_skills_discovers_project_and_user(registry: Registry, temp_dir, monkeypatch) -> None:
     project = temp_dir / "proj"
     project.mkdir()
     (project / "skills").mkdir()
@@ -82,9 +76,7 @@ def test_list_skills_discovers_project_and_user(
     assert result["count"] == len(result["skills"])
 
 
-def test_list_skills_ignores_dirs_without_skill_md(
-    registry: Registry, temp_dir, monkeypatch
-) -> None:
+def test_list_skills_ignores_dirs_without_skill_md(registry: Registry, temp_dir, monkeypatch) -> None:
     project = temp_dir / "proj"
     project.mkdir()
     (project / "skills").mkdir()
@@ -153,9 +145,7 @@ def test_grep_search_finds(registry: Registry, temp_dir) -> None:
         pytest.skip("ripgrep not installed")
     f = temp_dir / "code.py"
     f.write_text("def hello():\n    return 42\n")
-    result, err = run_tool(
-        registry, "grep_search", {"pattern": "hello", "path": str(temp_dir)}
-    )
+    result, err = run_tool(registry, "grep_search", {"pattern": "hello", "path": str(temp_dir)})
     assert err is None
     assert isinstance(result, dict)
     assert result["count"] >= 1
@@ -167,9 +157,7 @@ def test_grep_search_no_match(registry: Registry, temp_dir) -> None:
         pytest.skip("ripgrep not installed")
     f = temp_dir / "code.py"
     f.write_text("def hello():\n")
-    result, err = run_tool(
-        registry, "grep_search", {"pattern": "zzzznomatch", "path": str(temp_dir)}
-    )
+    result, err = run_tool(registry, "grep_search", {"pattern": "zzzznomatch", "path": str(temp_dir)})
     assert err is None
     assert isinstance(result, dict)
     assert result["count"] == 0
@@ -187,9 +175,7 @@ def test_glob_search_finds(registry: Registry, temp_dir) -> None:
         pytest.skip("ripgrep not installed")
     (temp_dir / "a.go").write_text("")
     (temp_dir / "b.py").write_text("")
-    result, err = run_tool(
-        registry, "glob_search", {"pattern": "*.go", "path": str(temp_dir)}
-    )
+    result, err = run_tool(registry, "glob_search", {"pattern": "*.go", "path": str(temp_dir)})
     assert err is None
     assert isinstance(result, dict)
     assert result["count"] == 1

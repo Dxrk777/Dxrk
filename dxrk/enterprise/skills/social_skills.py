@@ -1,6 +1,5 @@
 """Social Media Skills - 17 skills de redes sociales."""
 
-
 from .skill_base import BaseSkill
 
 

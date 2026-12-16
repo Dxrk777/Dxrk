@@ -87,9 +87,7 @@ class OpenAIEmbedder:
             return None
 
         if status != 200:
-            _logger.warning(
-                "embed api error %d: %s", status, raw.decode("utf-8", errors="replace")
-            )
+            _logger.warning("embed api error %d: %s", status, raw.decode("utf-8", errors="replace"))
             return None
 
         try:

@@ -122,7 +122,9 @@ class TestHandleTool:
         _iso_home(tmp_path, monkeypatch)
         _seed_tenant("acme", {"ro": "readonly"})
         _as_user(monkeypatch, "acme", "ro")
-        res = _handle_tool("dxrk_memory_add_recall", {"partition": "w", "subgroup": "r", "content": "c", "source_file": "f"})
+        res = _handle_tool(
+            "dxrk_memory_add_recall", {"partition": "w", "subgroup": "r", "content": "c", "source_file": "f"}
+        )
         assert "RBAC_DENIED" in res.get("error", "")
 
     def test_mine_denied(self, tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
@@ -283,9 +285,7 @@ class TestQuarantineCap:
     (grant_memory_maintain) la otorga.
     """
 
-    def test_maintain_denied_by_default_all_roles(
-        self, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
-    ) -> None:
+    def test_maintain_denied_by_default_all_roles(self, tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
         from dxrk.security.enforcement import require_op
 
         _iso_home(tmp_path, monkeypatch)
@@ -294,9 +294,7 @@ class TestQuarantineCap:
             with pytest.raises(PermissionError, match="RBAC_DENIED"):
                 require_op("acme", user, "memory.maintain")
 
-    def test_maintain_allowed_after_explicit_grant(
-        self, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
-    ) -> None:
+    def test_maintain_allowed_after_explicit_grant(self, tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
         from dxrk.security.enforcement import require_op
         from dxrk.security.rbac import grant_memory_maintain, revoke_memory_maintain
 
@@ -310,18 +308,14 @@ class TestQuarantineCap:
         with pytest.raises(PermissionError, match="RBAC_DENIED"):
             require_op("acme", "dev", "memory.maintain")
 
-    def test_quarantine_tool_denied_without_cap(
-        self, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
-    ) -> None:
+    def test_quarantine_tool_denied_without_cap(self, tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
         _iso_home(tmp_path, monkeypatch)
         _seed_tenant("acme", {"dev": "dev"})
         _as_user(monkeypatch, "acme", "dev")
         with pytest.raises(PermissionError, match="RBAC_DENIED"):
             _check_mcp_op("dxrk_memory_quarantine", {"recall_id": "x"})
 
-    def test_quarantine_tool_allowed_with_cap(
-        self, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
-    ) -> None:
+    def test_quarantine_tool_allowed_with_cap(self, tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
         from dxrk.security.rbac import grant_memory_maintain
 
         _iso_home(tmp_path, monkeypatch)
@@ -330,9 +324,7 @@ class TestQuarantineCap:
         grant_memory_maintain("acme", "dev")
         _check_mcp_op("dxrk_memory_quarantine", {"recall_id": "x"})  # no raise
 
-    def test_quarantine_tool_roundtrip(
-        self, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
-    ) -> None:
+    def test_quarantine_tool_roundtrip(self, tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
         from dxrk.memory.mcp_server import TOOLS
         from dxrk.security.rbac import grant_memory_maintain
 
@@ -353,9 +345,7 @@ class TestQuarantineCap:
         )
         assert "RBAC_DENIED" not in res.get("error", "")
 
-    def test_quarantine_unquarantine_cycle(
-        self, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
-    ) -> None:
+    def test_quarantine_unquarantine_cycle(self, tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
         from dxrk.memory.malla import DxrkMemory
         from dxrk.security.rbac import grant_memory_maintain
 
@@ -370,9 +360,7 @@ class TestQuarantineCap:
         res = _handle_tool("dxrk_memory_quarantine", {"recall_id": did, "reason": "t8", "malla": str(pal)})
         assert res.get("quarantined") is True
         assert dm.get_recall(did) is not None and dm.get_recall(did).get("quarantined") is True  # type: ignore[union-attr]
-        res = _handle_tool(
-            "dxrk_memory_quarantine", {"recall_id": did, "unquarantine": True, "malla": str(pal)}
-        )
+        res = _handle_tool("dxrk_memory_quarantine", {"recall_id": did, "unquarantine": True, "malla": str(pal)})
         assert res.get("quarantined") is False
         got = dm.get_recall(did)
         assert got is not None and got.get("document", "") != ""  # type: ignore[union-attr]

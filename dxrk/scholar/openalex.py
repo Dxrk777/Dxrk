@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-""" OpenAlex API provider."""
+"""OpenAlex API provider."""
 
 from __future__ import annotations
 
@@ -85,10 +85,7 @@ def map_openalex_work(work: dict) -> Paper | None:
     doi = work.get("doi", "") or ""
     if doi.startswith(DOI_PREFIX):
         doi = doi[len(DOI_PREFIX) :]
-    authors = [
-        a.get("author", {}).get("display_name", "").strip()
-        for a in work.get("authorships", [])
-    ]
+    authors = [a.get("author", {}).get("display_name", "").strip() for a in work.get("authorships", [])]
     authors = [a for a in authors if a]
     loc = work.get("primary_location", {}) or {}
     url = loc.get("landing_page_url", "") or ""

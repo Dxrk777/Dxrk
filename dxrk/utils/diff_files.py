@@ -58,6 +58,7 @@ def compare_files(old_path: str, new_path: str) -> FileDiff:
     """Compare two files on disk. Mirrors CompareFiles."""
     return CompareFilesWithOptions(old_path, new_path)
 
+
 # Backwards-compatible alias (Go-style name).
 CompareFiles = compare_files
 
@@ -100,6 +101,7 @@ def compare_files_with_options(
         fd.status = DiffStatusModified
     return fd
 
+
 # Backwards-compatible alias (Go-style name).
 CompareFilesWithOptions = compare_files_with_options
 
@@ -111,6 +113,7 @@ def compare_directories(old_dir: str, new_dir: str) -> list[FileDiff]:
     if not os.path.isdir(new_dir):
         raise ErrNotDirectory
     return _compare_dirs_recursive(old_dir, new_dir, "")
+
 
 # Backwards-compatible alias (Go-style name).
 CompareDirectories = compare_directories
@@ -133,6 +136,7 @@ def summarize_directory(directory: str) -> dict[str, str]:
             rel = os.path.relpath(path, directory)
             result[rel] = _short_hash(data)
     return result
+
 
 # Backwards-compatible alias (Go-style name).
 SummarizeDirectory = summarize_directory
@@ -164,9 +168,7 @@ def _compare_dirs_recursive(old_dir: str, new_dir: str, rel: str) -> list[FileDi
             if is_dir:
                 results.extend(_removed_tree(old_path, rel_path))
             else:
-                results.append(
-                    FileDiff(old_path=rel_path, new_path="", status=DiffStatusRemoved)
-                )
+                results.append(FileDiff(old_path=rel_path, new_path="", status=DiffStatusRemoved))
             continue
         new_path = os.path.join(new_dir, name)
         if is_dir:
@@ -184,9 +186,7 @@ def _compare_dirs_recursive(old_dir: str, new_dir: str, rel: str) -> list[FileDi
             if is_dir:
                 results.extend(_added_tree(new_path, rel_path))
             else:
-                results.append(
-                    FileDiff(old_path="", new_path=rel_path, status=DiffStatusAdded)
-                )
+                results.append(FileDiff(old_path="", new_path=rel_path, status=DiffStatusAdded))
     return results
 
 
@@ -206,9 +206,7 @@ def _removed_tree(directory: str, rel: str) -> list[FileDiff]:
         if os.path.isdir(full):
             results.extend(_removed_tree(full, rel_path))
         else:
-            results.append(
-                FileDiff(old_path=rel_path, new_path="", status=DiffStatusRemoved)
-            )
+            results.append(FileDiff(old_path=rel_path, new_path="", status=DiffStatusRemoved))
     return results
 
 
@@ -220,13 +218,12 @@ def _added_tree(directory: str, rel: str) -> list[FileDiff]:
         if os.path.isdir(full):
             results.extend(_added_tree(full, rel_path))
         else:
-            results.append(
-                FileDiff(old_path="", new_path=rel_path, status=DiffStatusAdded)
-            )
+            results.append(FileDiff(old_path="", new_path=rel_path, status=DiffStatusAdded))
     return results
 
 
 # --- helpers for symlink/file mode handling in directory diffs ---
+
 
 def _file_mode(path: str) -> str:
     try:

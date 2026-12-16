@@ -121,9 +121,7 @@ class Error:
 
     @classmethod
     def from_wire(cls, data: dict[str, object]) -> Error:
-        return cls(
-            code=_require_int(data, "code"), message=_require_str(data, "message")
-        )
+        return cls(code=_require_int(data, "code"), message=_require_str(data, "message"))
 
     @classmethod
     def from_json(cls, raw: bytes | None) -> Error:
@@ -807,10 +805,7 @@ class AgentNode:
             decided=outcome != "",
             outcome=outcome,
             votes=votes,
-            summary=(
-                f'Consensus on "{proposal}": {outcome} '
-                f"({len(votes)}/{len(peers)} votes)"
-            ),
+            summary=(f'Consensus on "{proposal}": {outcome} ({len(votes)}/{len(peers)} votes)'),
         )
 
 

@@ -202,7 +202,7 @@ class HookLogger:
     def _write_entry(self, entry: HookLogEntry) -> None:
         try:
             data = json.dumps(_entry_dump(entry), separators=(",", ":"))
-        except (ValueError, TypeError):
+        except ValueError, TypeError:
             data = "{}"
         self._output.write(data + "\n")
 
@@ -336,6 +336,7 @@ class HookLogger:
 def new_hook_logger(output: TextIO | None, level: LogLevel) -> HookLogger:
     """Create a new hook logger. Mirrors hooks.NewHookLogger."""
     return HookLogger(output, level)
+
 
 # Backwards-compatible alias (Go-style name).
 NewHookLogger = new_hook_logger

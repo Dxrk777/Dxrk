@@ -171,5 +171,6 @@ def new_event_bus(ctx: _Context | None = None) -> EventBus:
     """Create a new event bus. Mirrors swarm.NewEventBus()."""
     return EventBus(ctx)
 
+
 # Backwards-compatible alias (Go-style name).
 NewEventBus = new_event_bus

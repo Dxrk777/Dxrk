@@ -95,7 +95,7 @@ def _parse_cli_value(raw: str) -> Any:
     """Parses a CLI value: JSON first (numbers, bools, quoted strings), else raw string."""
     try:
         return json.loads(raw)
-    except (json.JSONDecodeError, ValueError):
+    except json.JSONDecodeError, ValueError:
         return raw
 
 
@@ -316,7 +316,7 @@ def _read_yaml_path(file_path: str, path: str) -> tuple[bool, Any]:
     try:
         with open(file_path, encoding="utf-8") as f:
             data = yaml.safe_load(f)
-    except (OSError, yaml.YAMLError):
+    except OSError, yaml.YAMLError:
         return False, None
     if not isinstance(data, dict):
         return False, None

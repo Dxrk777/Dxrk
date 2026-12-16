@@ -1,6 +1,5 @@
 """Designer Skills - 6 skills de diseño."""
 
-
 from .skill_base import BaseSkill
 
 

@@ -44,7 +44,7 @@ def _process_rss_kb() -> int:
 
     try:
         return resource.getrusage(resource.RUSAGE_SELF).ru_maxrss
-    except (ValueError, OSError):
+    except ValueError, OSError:
         return 0
 
 

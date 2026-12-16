@@ -150,10 +150,7 @@ class CircuitBreaker:
     def _allow_request(self):
         with self._mu:
             if self._state == State.OPEN:
-                if (
-                    self._last_failure is not None
-                    and datetime.now() - self._last_failure >= self._timeout
-                ):
+                if self._last_failure is not None and datetime.now() - self._last_failure >= self._timeout:
                     self._state = State.HALF_OPEN
                     return
                 raise ERR_CIRCUIT_OPEN

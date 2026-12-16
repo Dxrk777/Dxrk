@@ -16,9 +16,7 @@ class FakeRecord:
 
 
 class FakeRAG:
-    def __init__(
-        self, enabled: bool = True, results: list[FakeRecord] | None = None
-    ) -> None:
+    def __init__(self, enabled: bool = True, results: list[FakeRecord] | None = None) -> None:
         self._enabled = enabled
         self._results = results or []
 

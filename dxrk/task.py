@@ -272,9 +272,7 @@ class WorkerPool:
         self._queue = queue
         self._handler = handler
         self._workers = workers
-        self._logger = (
-            logger if logger is not None else new_slog(logging.getLogger("dxrk.task"))
-        )
+        self._logger = logger if logger is not None else new_slog(logging.getLogger("dxrk.task"))
         self._threads: list[threading.Thread] = []
         self._lock = threading.Lock()
         self._active = 0
@@ -341,9 +339,7 @@ class WorkerPool:
                 )
             else:
                 task.complete(result)
-                logger.debug(
-                    "task completed", StrTaskId, task.id, "type", task.type.value
-                )
+                logger.debug("task completed", StrTaskId, task.id, "type", task.type.value)
             with self._lock:
                 self._active -= 1
 
@@ -359,9 +355,7 @@ def with_worker_count(n: int) -> WorkerPoolOption:
     return lambda wp: setattr(wp, "_workers", n)
 
 
-def new_worker_pool(
-    queue: Queue, handler: Handler | None, *opts: WorkerPoolOption
-) -> WorkerPool:
+def new_worker_pool(queue: Queue, handler: Handler | None, *opts: WorkerPoolOption) -> WorkerPool:
     wp = WorkerPool(queue=queue, handler=handler)
     for opt in opts:
         opt(wp)

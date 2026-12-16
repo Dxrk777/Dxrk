@@ -141,7 +141,7 @@ def ChunkFile(path: str, cfg: ChunkConfig) -> list[Chunk]:
     try:
         with open(path, encoding="utf-8") as f:
             text = f.read()
-    except (OSError, UnicodeDecodeError):
+    except OSError, UnicodeDecodeError:
         return []
 
     lang = LanguageFromExt(path)

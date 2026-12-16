@@ -194,7 +194,7 @@ def _install_shutdown_signal_handlers() -> None:
             continue
         try:
             signal.signal(sig, _shutdown_handler)  # type: ignore[arg-type]
-        except (ValueError, OSError):
+        except ValueError, OSError:
             pass
 
 
@@ -207,7 +207,7 @@ def _path_within_root(path: Path, root: Path) -> bool:
     try:
         path.expanduser().resolve().relative_to(root.expanduser().resolve())
         return True
-    except (OSError, ValueError):
+    except OSError, ValueError:
         return False
 
 
@@ -768,7 +768,7 @@ def _build_recall_metadata(
     if importance is not None:
         try:
             meta["importance"] = float(importance)
-        except (TypeError, ValueError):
+        except TypeError, ValueError:
             pass
     # RDU spine (schema v2): every new recall is born migrated — stability,
     # difficulty, rating deviation, integrity checksum, quarantine flags,
@@ -1037,7 +1037,7 @@ def _apply_access(meta: dict[str, object], now_iso: str) -> dict[str, object]:
     meta["s_updates"] = int(cast(Any, meta.get("s_updates", 0))) + 1
     try:
         meta["access_count"] = int(cast(Any, meta.get("access_count", 0))) + 1
-    except (TypeError, ValueError):
+    except TypeError, ValueError:
         meta["access_count"] = 1
     meta["access_count_total"] = int(cast(Any, meta.get("access_count_total", 0))) + 1
     meta["accessed_at"] = now_iso
@@ -1212,7 +1212,7 @@ class DxrkMemory:
         # Phase 2 bounded default: 0 disables, >0 caps each partition on write.
         try:
             self._max_entries_per_partition = int(max_entries_per_partition)
-        except (TypeError, ValueError):
+        except TypeError, ValueError:
             self._max_entries_per_partition = DEFAULT_MAX_ENTRIES_PER_PARTITION
         self._kg_path = kg_path
         self._auto_kg = bool(auto_kg)
@@ -1312,7 +1312,7 @@ class DxrkMemory:
                 old_meta["last_seen"] = now_iso
                 try:
                     old_meta["seen_count"] = int(cast(Any, old_meta.get("seen_count", 0))) + 1
-                except (TypeError, ValueError):
+                except TypeError, ValueError:
                     old_meta["seen_count"] = 1
                 try:
                     col.update(ids=[old_id], metadatas=[old_meta])
@@ -1548,7 +1548,7 @@ class DxrkMemory:
             try:
                 imp = float(cast(Any, meta.get("importance", 1.0)))
                 importance = max(importance, imp)
-            except (TypeError, ValueError):
+            except TypeError, ValueError:
                 pass
         meta = _build_recall_metadata(
             target_partition,
@@ -1862,7 +1862,7 @@ class DxrkMemory:
             where = {"subgroup": subgroup}
         try:
             lim = max(1, int(limit))
-        except (TypeError, ValueError):
+        except TypeError, ValueError:
             lim = 20
         try:
             got = col.get(where=where, include=["documents", "metadatas"], limit=lim)
@@ -1903,7 +1903,7 @@ class DxrkMemory:
             return {}
         try:
             data = json.loads(path.read_text(encoding="utf-8"))
-        except (OSError, ValueError):
+        except OSError, ValueError:
             return {}
         return data if isinstance(data, dict) else {}
 
@@ -1965,7 +1965,7 @@ class DxrkMemory:
             return {}
         try:
             data = json.loads(path.read_text(encoding="utf-8"))
-        except (OSError, ValueError):
+        except OSError, ValueError:
             return {}
         if not isinstance(data, dict):
             return {}
@@ -1973,7 +1973,7 @@ class DxrkMemory:
         for key, val in data.items():
             try:
                 out[str(key)] = max(0, int(cast(Any, val)))
-            except (TypeError, ValueError):
+            except TypeError, ValueError:
                 continue
         return out
 
@@ -2148,7 +2148,7 @@ class DxrkMemory:
         bounds_active = since_dt is not None or before_dt is not None
         try:
             lim = int(limit)
-        except (TypeError, ValueError):
+        except TypeError, ValueError:
             lim = TIMELINE_DEFAULT_LIMIT
         lim = max(1, min(lim, TIMELINE_MAX_LIMIT))
         entries: list[dict[str, object]] = []
@@ -2454,7 +2454,7 @@ class DxrkMemory:
                                     old_meta["last_seen"] = now_iso
                                     try:
                                         old_meta["seen_count"] = int(cast(Any, old_meta.get("seen_count", 0))) + 1
-                                    except (TypeError, ValueError):
+                                    except TypeError, ValueError:
                                         old_meta["seen_count"] = 1
                                     try:
                                         col.update(ids=[old_id], metadatas=[old_meta])
@@ -2633,7 +2633,7 @@ class DxrkMemory:
                 logger.debug("RDU access update failed for %s", recall_id, exc_info=True)
                 try:
                     meta["access_count"] = int(cast(Any, meta.get("access_count", 0))) + 1
-                except (TypeError, ValueError):
+                except TypeError, ValueError:
                     meta["access_count"] = 1
                 meta["accessed_at"] = now_iso
             try:

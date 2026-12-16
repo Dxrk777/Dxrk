@@ -273,7 +273,7 @@ def migrate_legacy_metadata(conn: sqlite3.Connection) -> int:
             continue
         try:
             parsed = json.loads(raw)
-        except (TypeError, ValueError):
+        except TypeError, ValueError:
             continue
         if not isinstance(parsed, dict):
             continue

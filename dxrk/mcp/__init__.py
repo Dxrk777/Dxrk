@@ -105,9 +105,7 @@ class Client:
         req: dict[str, Any] = {"jsonrpc": "2.0", "id": self._seq, "method": method}
         if params is not None:
             req["params"] = params
-        raw = self._transport.send(
-            json.dumps(req, separators=(",", ":")).encode("utf-8")
-        )
+        raw = self._transport.send(json.dumps(req, separators=(",", ":")).encode("utf-8"))
         resp = json.loads(raw.decode("utf-8"))
         if "error" in resp:
             err = resp["error"]

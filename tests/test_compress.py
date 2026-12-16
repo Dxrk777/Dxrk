@@ -56,9 +56,7 @@ def test_compress_snip():
 
 
 def test_compress_trim_head():
-    c = new(
-        with_max_tokens(50), with_compression_pct(50), with_strategy(Strategy.TRIM_HEAD)
-    )
+    c = new(with_max_tokens(50), with_compression_pct(50), with_strategy(Strategy.TRIM_HEAD))
     long = "a" * 200
     contents = [Content(id="1", text=long, size=200)]
     result, changed = c.compress(contents)
@@ -67,9 +65,7 @@ def test_compress_trim_head():
 
 
 def test_compress_summarize():
-    c = new(
-        with_max_tokens(50), with_compression_pct(50), with_strategy(Strategy.SUMMARY)
-    )
+    c = new(with_max_tokens(50), with_compression_pct(50), with_strategy(Strategy.SUMMARY))
     long = "this is a very long piece of content that should be summarized to fit within the budget"
     contents = [Content(id="1", text=long, size=len(long))]
     result, changed = c.compress(contents)

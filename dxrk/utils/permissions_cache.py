@@ -216,7 +216,7 @@ class PermissionCache:
                         expiry=_parse_go_time(str(ed.get("expiry", ""))),
                         timestamp=_parse_go_time(str(ed.get("timestamp", ""))),
                     )
-                except (ValueError, TypeError):
+                except ValueError, TypeError:
                     continue
                 if entry.IsExpired():
                     continue
@@ -235,6 +235,7 @@ def new_permission_cache(ttl: timedelta, max_size: int = 1024) -> PermissionCach
     session-only entries (no expiry). MaxSize of 0 defaults to 1024."""
     return PermissionCache(ttl, max_size)
 
+
 # Backwards-compatible alias (Go-style name).
 NewPermissionCache = new_permission_cache
 
@@ -249,6 +250,7 @@ def cache_key(tool: str, resource: str, extra: str) -> str:
         h.update(b"\x00")
         h.update(extra.encode("utf-8"))
     return h.digest()[:16].hex()
+
 
 # Backwards-compatible alias (Go-style name).
 CacheKey = cache_key

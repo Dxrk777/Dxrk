@@ -29,7 +29,7 @@ def list_plugins() -> list[tuple[str, str, str]]:
             with open(manifest, encoding="utf-8") as f:
                 data = json.load(f)
             version = str(data.get("version", ""))
-        except (OSError, json.JSONDecodeError):
+        except OSError, json.JSONDecodeError:
             pass
         plugins.append((name, version, dir_path))
     return plugins

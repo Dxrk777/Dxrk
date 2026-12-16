@@ -58,9 +58,11 @@ from dataclasses import dataclass, field
 from typing import Any
 from datetime import UTC, datetime
 
+
 @dataclass(slots=True)
 class FSRSParams:
     """Parámetros FSRS calibrables por partition."""
+
     DECAY: float = -0.5
     FACTOR: float = 19.0 / 81.0
     a: float = 1.5
@@ -71,25 +73,31 @@ class FSRSParams:
     q: float = 0.2
     r: float = 1.0
 
+
 @dataclass(slots=True)
 class EvalQuery:
     """Query calificada estilo test_memory_recall_eval.py"""
+
     query: str
     target_marker: str  # ej. "auth", "deploy", "backup", "verify"
     k: int = 3
     # grade opcional: 1.0 = perfect match, 0.5 = partial, 0.0 = miss
     grade: float = 1.0
 
+
 @dataclass(slots=True)
 class EvalCorpus:
     """Corpus de evaluación: recalls base + queries graded."""
+
     recalls: list[dict[str, Any]]  # {partition, subgroup, content, source_file, chunk_index}
     queries: list[EvalQuery]
     partition: str
 
+
 @dataclass(slots=True)
 class CalibrationMetrics:
     """Métricas de una corrida de calibración."""
+
     recall_at_k: dict[int, float]
     mrr: float
     ndcg: float
@@ -98,9 +106,11 @@ class CalibrationMetrics:
     best_params: FSRSParams
     timestamp: str = field(default_factory=lambda: datetime.now(UTC).isoformat())
 
+
 @dataclass(slots=True)
 class VenaCalibration:
     """Persistido en malla/.calibration/{partition}.json"""
+
     schema_version: int = 1
     partition: str = ""
     params: FSRSParams = field(default_factory=FSRSParams)
@@ -114,15 +124,15 @@ class VenaCalibration:
 ```python
 # Límites razonables derivados de literatura FSRS + heurísticas propias
 PARAM_BOUNDS: dict[str, tuple[float, float]] = {
-    "DECAY": (-1.0, -0.1),        # exponent de retrievability
-    "FACTOR": (0.1, 0.5),         # (19/81) ≈ 0.234
-    "a": (0.5, 3.0),              # growth exponent en update_success
-    "b": (0.05, 0.5),             # S^-0.2 factor
-    "c": (0.5, 2.0),              # e^(1-R) scaling
-    "k": (0.5, 5.0),              # lapse stability multiplier
-    "p": (0.05, 0.5),             # lapse difficulty base
-    "q": (0.05, 0.5),             # lapse difficulty mean-reversion
-    "r": (0.5, 2.0),              # lapse e^(1-R) scaling
+    "DECAY": (-1.0, -0.1),  # exponent de retrievability
+    "FACTOR": (0.1, 0.5),  # (19/81) ≈ 0.234
+    "a": (0.5, 3.0),  # growth exponent en update_success
+    "b": (0.05, 0.5),  # S^-0.2 factor
+    "c": (0.5, 2.0),  # e^(1-R) scaling
+    "k": (0.5, 5.0),  # lapse stability multiplier
+    "p": (0.05, 0.5),  # lapse difficulty base
+    "q": (0.05, 0.5),  # lapse difficulty mean-reversion
+    "r": (0.5, 2.0),  # lapse e^(1-R) scaling
 }
 ```
 
@@ -180,6 +190,7 @@ def get_fsrs_params(partition: str, malla_path: str | None = None) -> FSRSParams
     """Lee malla/.calibration/{partition}.json o retorna defaults hardcodeados."""
     pass
 
+
 # r_fsrs, update_success, update_lapse usan get_fsrs_params(partition) en vez de constants globales
 ```
 
@@ -229,9 +240,11 @@ from dataclasses import dataclass, field
 from typing import Any
 from dxrk.judge.verifier import Verifier, VerifyResult
 
+
 @dataclass(slots=True)
 class MemoryStateSnapshot:
     """Snapshot del estado de memoria antes/después de un cambio."""
+
     partition: str
     recall_count: int
     recall_ids: list[str]
@@ -240,9 +253,11 @@ class MemoryStateSnapshot:
     merkle_root: str
     timestamp: str
 
+
 @dataclass(slots=True)
 class Verdict:
     """Resultado del juez."""
+
     passed: bool
     verify_result: VerifyResult
     recall_delta: float  # recall@k after - recall@k before
@@ -251,6 +266,7 @@ class Verdict:
     ece_delta: float
     regression_detected: bool
     details: dict[str, Any] = field(default_factory=dict)
+
 
 @dataclass(slots=True)
 class JudgeConfig:
@@ -299,7 +315,7 @@ class Judge:
 # El Verifier existente ya corre comandos arbitrarios
 # Judge añade evaluación semántica de memoria:
 # - before_state: snapshot antes del cambio
-# - after_state: snapshot después del cambio  
+# - after_state: snapshot después del cambio
 # - eval_corpus: queries graded para medir recall real
 ```
 
@@ -337,6 +353,7 @@ from dataclasses import dataclass, field
 from datetime import UTC, datetime, timedelta
 from typing import Any
 
+
 @dataclass(slots=True)
 class SleepConfig:
     max_recalls_per_sleep: int = 50
@@ -347,6 +364,7 @@ class SleepConfig:
     daemon_interval_hours: int = 4
     dry_run: bool = False
 
+
 @dataclass(slots=True)
 class ConsolidationCandidate:
     recall_ids: list[str]
@@ -354,6 +372,7 @@ class ConsolidationCandidate:
     subgroup: str
     reason: str  # "old_low_importance", "near_duplicate", "contradiction"
     score: float  # priority score (higher = more urgent)
+
 
 @dataclass(slots=True)
 class SleepResult:

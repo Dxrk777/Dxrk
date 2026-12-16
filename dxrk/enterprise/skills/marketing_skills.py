@@ -1,6 +1,5 @@
 """Marketing Skills - 15 skills de marketing."""
 
-
 from .skill_base import BaseSkill
 
 

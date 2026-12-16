@@ -76,6 +76,7 @@ def score_messages(msgs: list[Message]) -> list[MessageScore]:
         )
     return scores
 
+
 # Backwards-compatible alias (Go-style name).
 ScoreMessages = score_messages
 
@@ -245,6 +246,7 @@ class ContextWindow:
 def new_context_window(max_tokens: int) -> ContextWindow:
     """Create a window with the given maximum token budget."""
     return ContextWindow(max_tokens=max_tokens)
+
 
 # Backwards-compatible alias (Go-style name).
 NewContextWindow = new_context_window

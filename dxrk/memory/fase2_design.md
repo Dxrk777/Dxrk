@@ -30,6 +30,7 @@ class EvalQuery:
     difficulty: float  # 1-10, estimado
     tags: list[str]
 
+
 @dataclass(frozen=True)
 class EvalResult:
     query: EvalQuery
@@ -68,9 +69,9 @@ Optimizar parámetros FSRS para minimizar ECE + maximizar recall@10.
 class MetacogState:
     # ... Fase 1 fields ...
     confidence_bins: list[dict]  # 10 bins: {conf_range, count, accuracy}
-    bias_history: list[float]    # rolling bias
+    bias_history: list[float]  # rolling bias
     introspection_log: list[dict]  # {query, predicted, actual, calibration_error}
-    model_uncertainty: float     # epistemic uncertainty del modelo
+    model_uncertainty: float  # epistemic uncertainty del modelo
 ```
 
 ### 2.2 Confidence Calibration
@@ -228,16 +229,16 @@ def _auto_rollback_if_needed(self):
 ```python
 {
     # ... Fase 1 keys ...
-    "eval_metrics": {           # métricas de eval por partition
+    "eval_metrics": {  # métricas de eval por partition
         "recall_at_10": 0.73,
         "mrr": 0.45,
         "ece": 0.04,
-        "last_eval": "2026-10-04T12:00:00Z"
+        "last_eval": "2026-10-04T12:00:00Z",
     },
-    "calibration_version": 3,   # versión de parámetros
-    "temperature": 1.2,         # temperature scaling
-    "isotonic_map": null,       # path a modelo isotónico
-    "tenant_calibration": true, # usa calibración tenant-specific
+    "calibration_version": 3,  # versión de parámetros
+    "temperature": 1.2,  # temperature scaling
+    "isotonic_map": null,  # path a modelo isotónico
+    "tenant_calibration": true,  # usa calibración tenant-specific
 }
 ```
 

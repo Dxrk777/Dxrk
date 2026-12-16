@@ -24,6 +24,7 @@ def compute_diff(old_text: str, new_text: str) -> DiffResult:
     ops = _lcs_diff(old_lines, new_lines)
     return _build_result(ops, old_lines, new_lines, DefaultContextLines)
 
+
 # Backwards-compatible alias (Go-style name).
 ComputeDiff = compute_diff
 
@@ -35,6 +36,7 @@ def compute_word_diff(old_text: str, new_text: str) -> DiffResult:
     ops = _lcs_diff(old_words, new_words)
     return _build_result(ops, old_words, new_words, DefaultContextLines)
 
+
 # Backwards-compatible alias (Go-style name).
 ComputeWordDiff = compute_word_diff
 
@@ -45,6 +47,7 @@ def compute_char_diff(old_text: str, new_text: str) -> DiffResult:
     new_chars = _split_chars(new_text)
     ops = _lcs_diff(old_chars, new_chars)
     return _build_result(ops, old_chars, new_chars, DefaultContextLines)
+
 
 # Backwards-compatible alias (Go-style name).
 ComputeCharDiff = compute_char_diff
@@ -78,16 +81,12 @@ def _lcs_diff(old_arr: list[str], new_arr: list[str]) -> list[_Op]:
     return ops
 
 
-def _build_result(
-    ops: list[_Op], old_lines: list[str], new_lines: list[str], context: int
-) -> DiffResult:
+def _build_result(ops: list[_Op], old_lines: list[str], new_lines: list[str], context: int) -> DiffResult:
     lines: list[DiffLine] = []
     stats = DiffStats()
     for o in ops:
         if o.typ == DiffEqual:
-            lines.append(
-                DiffLine(DiffEqual, o.old_idx + 1, o.new_idx + 1, old_lines[o.old_idx])
-            )
+            lines.append(DiffLine(DiffEqual, o.old_idx + 1, o.new_idx + 1, old_lines[o.old_idx]))
         elif o.typ == DiffDelete:
             lines.append(DiffLine(DiffDelete, o.old_idx + 1, 0, old_lines[o.old_idx]))
             stats.lines_removed += 1
@@ -112,9 +111,7 @@ def _build_result(
                         DiffModify,
                         lines[i + k].line_num_old,
                         lines[i + del_count + k].line_num_new,
-                        lines[i + k].content
-                        + "\x00"
-                        + lines[i + del_count + k].content,
+                        lines[i + k].content + "\x00" + lines[i + del_count + k].content,
                     )
                 )
                 stats.lines_changed += 1

@@ -45,7 +45,7 @@ def needs_rehash(meta: dict[str, object]) -> bool:
 def _to_float(value: object, default: float) -> float:
     try:
         result = float(value)  # type: ignore[arg-type]
-    except (TypeError, ValueError):
+    except TypeError, ValueError:
         return default
     if result != result or result in (float("inf"), float("-inf")):
         return default
@@ -55,7 +55,7 @@ def _to_float(value: object, default: float) -> float:
 def _to_int(value: object, default: int = 0) -> int:
     try:
         result = int(cast(Any, value))
-    except (TypeError, ValueError):
+    except TypeError, ValueError:
         return default
     return int(max(0, result))
 
@@ -237,7 +237,7 @@ def verify_chain(meta: dict[str, object]) -> tuple[bool, int]:
                 float(entry.get("D")),  # type: ignore[arg-type]
                 str(entry.get("reason")),
             )
-        except (TypeError, ValueError):
+        except TypeError, ValueError:
             return False, i
         if recomputed != str(entry.get("hash")):
             return False, i

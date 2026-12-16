@@ -114,5 +114,6 @@ def new_circuit_breaker(failure_threshold: int, success_threshold: int, timeout:
     """Create a new circuit breaker. Mirrors hooks.NewCircuitBreaker."""
     return CircuitBreaker(failure_threshold, success_threshold, timeout)
 
+
 # Backwards-compatible alias (Go-style name).
 NewCircuitBreaker = new_circuit_breaker

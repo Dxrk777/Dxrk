@@ -849,7 +849,7 @@ def get_model_assignments(home_dir: str = "") -> dict[str, ModelAssignment]:
     home = _resolve_home(home_dir)
     try:
         st = state_read(home)
-    except (FileNotFoundError, ValueError, OSError):
+    except FileNotFoundError, ValueError, OSError:
         return {}
     stored = st.model_assignments or {}
     return {
@@ -877,7 +877,7 @@ def set_model_assignment(phase: str, provider: str, model: str, home_dir: str = 
     home = _resolve_home(home_dir)
     try:
         st = state_read(home)
-    except (FileNotFoundError, ValueError, OSError):
+    except FileNotFoundError, ValueError, OSError:
         st = InstallState()
     stored = dict(st.model_assignments or {})
     stored[clean_phase] = ModelAssignmentState(provider_id=clean_provider, model_id=clean_model)

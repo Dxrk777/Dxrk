@@ -1,6 +1,5 @@
 """Business Skills - 12 skills de pequeñas empresas."""
 
-
 from .skill_base import BaseSkill
 
 

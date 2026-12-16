@@ -26,9 +26,7 @@ from dxrk.utils.swarm_model import (
 class BackendRegistry:
     """Maintains the set of registered backends. Mirrors swarm.BackendRegistry."""
 
-    def __init__(
-        self, config: SwarmConfig | None = None, events: EventBus | None = None
-    ) -> None:
+    def __init__(self, config: SwarmConfig | None = None, events: EventBus | None = None) -> None:
         if config is None:
             config = DefaultSwarmConfig()
         self._backends: dict[BackendID, Backend] = {}
@@ -36,9 +34,7 @@ class BackendRegistry:
         self._config = config
         self._events = events
 
-    def register(
-        self, ctx: _Context | None, backend: Backend | None
-    ) -> SwarmError | None:
+    def register(self, ctx: _Context | None, backend: Backend | None) -> SwarmError | None:
         """Register a backend in the swarm. Mirrors BackendRegistry.Register()."""
         if backend is None:
             return SwarmError("backend cannot be nil")
@@ -79,9 +75,7 @@ class BackendRegistry:
     # Backwards-compatible alias (Go-style name).
     Register = register
 
-    def unregister(
-        self, ctx: _Context | None, backend_id: BackendID
-    ) -> SwarmError | None:
+    def unregister(self, ctx: _Context | None, backend_id: BackendID) -> SwarmError | None:
         """Unregister a backend from the swarm. Mirrors BackendRegistry.Unregister()."""
         with self._mu:
             backend = self._backends.get(backend_id)
@@ -125,8 +119,7 @@ class BackendRegistry:
             return [
                 b
                 for b in self._backends.values()
-                if b.status == BackendStatus.StatusHealthy
-                or b.status == BackendStatus.StatusDegraded
+                if b.status == BackendStatus.StatusHealthy or b.status == BackendStatus.StatusDegraded
             ]
 
     # Backwards-compatible alias (Go-style name).
@@ -137,10 +130,7 @@ class BackendRegistry:
         with self._mu:
             result = []
             for b in self._backends.values():
-                if (
-                    b.status != BackendStatus.StatusHealthy
-                    and b.status != BackendStatus.StatusDegraded
-                ):
+                if b.status != BackendStatus.StatusHealthy and b.status != BackendStatus.StatusDegraded:
                     continue
                 amount = b.capabilities.get(capability)
                 if amount is not None and amount >= min_amount:
@@ -163,9 +153,7 @@ class BackendRegistry:
     # Backwards-compatible alias (Go-style name).
     UpdateHeartbeat = update_heartbeat
 
-    def update_status(
-        self, backend_id: BackendID, status: BackendStatus
-    ) -> SwarmError | None:
+    def update_status(self, backend_id: BackendID, status: BackendStatus) -> SwarmError | None:
         """Update a backend's status. Mirrors BackendRegistry.UpdateStatus()."""
         with self._mu:
             backend = self._backends.get(backend_id)
@@ -202,9 +190,7 @@ class BackendRegistry:
     # Backwards-compatible alias (Go-style name).
     UpdateCapacity = update_capacity
 
-    def update_capabilities(
-        self, backend_id: BackendID, capabilities: BackendCapabilities
-    ) -> SwarmError | None:
+    def update_capabilities(self, backend_id: BackendID, capabilities: BackendCapabilities) -> SwarmError | None:
         """Update a backend's capabilities. Mirrors BackendRegistry.UpdateCapabilities()."""
         with self._mu:
             backend = self._backends.get(backend_id)
@@ -231,8 +217,7 @@ class BackendRegistry:
             return sum(
                 1
                 for b in self._backends.values()
-                if b.status == BackendStatus.StatusHealthy
-                or b.status == BackendStatus.StatusDegraded
+                if b.status == BackendStatus.StatusHealthy or b.status == BackendStatus.StatusDegraded
             )
 
     # Backwards-compatible alias (Go-style name).
@@ -255,11 +240,10 @@ class BackendRegistry:
             )
 
 
-def new_backend_registry(
-    config: SwarmConfig | None, events: EventBus | None
-) -> BackendRegistry:
+def new_backend_registry(config: SwarmConfig | None, events: EventBus | None) -> BackendRegistry:
     """Create a new backend registry. Mirrors swarm.NewBackendRegistry()."""
     return BackendRegistry(config, events)
+
 
 # Backwards-compatible alias (Go-style name).
 NewBackendRegistry = new_backend_registry

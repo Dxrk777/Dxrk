@@ -397,6 +397,7 @@ def default_swarm_config() -> SwarmConfig:
     """Return the default swarm configuration. Mirrors swarm.DefaultSwarmConfig()."""
     return SwarmConfig()
 
+
 # Backwards-compatible alias (Go-style name).
 DefaultSwarmConfig = default_swarm_config
 
@@ -472,6 +473,7 @@ def generate_task_id() -> TaskID:
     """Return a new task ID. Mirrors swarm.GenerateTaskID()."""
     return TaskID("task-" + _rand_string(8))
 
+
 # Backwards-compatible alias (Go-style name).
 GenerateTaskID = generate_task_id
 
@@ -479,6 +481,7 @@ GenerateTaskID = generate_task_id
 def generate_backend_id() -> BackendID:
     """Return a new backend ID. Mirrors swarm.GenerateBackendID()."""
     return BackendID("backend-" + _rand_string(8))
+
 
 # Backwards-compatible alias (Go-style name).
 GenerateBackendID = generate_backend_id

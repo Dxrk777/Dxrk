@@ -146,9 +146,7 @@ def is_supported_os(goos: str) -> bool:
 def ensure_supported_os(goos: str) -> None:
     if is_supported_os(goos):
         return
-    raise OSError(
-        f"{ERROR_UNSUPPORTED_OS}: only macOS, Linux, and Windows are supported (detected {goos})"
-    )
+    raise OSError(f"{ERROR_UNSUPPORTED_OS}: only macOS, Linux, and Windows are supported (detected {goos})")
 
 
 def ensure_supported_platform(profile: PlatformProfile) -> None:
@@ -333,19 +331,13 @@ def _detect_single_dep(dep: Dependency) -> Dependency:
         return dep
     dep.installed = True
     try:
-        result = subprocess.run(
-            dep.detect_cmd, capture_output=True, text=True, check=False
-        )
+        result = subprocess.run(dep.detect_cmd, capture_output=True, text=True, check=False)
     except OSError:
         return dep
     if result.returncode != 0:
         return dep
     dep.version = _parse_version(dep.name, result.stdout)
-    if (
-        dep.min_version
-        and dep.version
-        and not _version_at_least(dep.version, dep.min_version)
-    ):
+    if dep.min_version and dep.version and not _version_at_least(dep.version, dep.min_version):
         dep.installed = False
     return dep
 
@@ -396,9 +388,7 @@ def format_missing_deps_message(report: DependencyReport) -> str:
     if report.all_present:
         return "All required dependencies are present."
     missing = ", ".join(report.missing_required) if report.missing_required else "none"
-    message = (
-        f"Missing {len(report.missing_required)} required dependency(ies): {missing}\n"
-    )
+    message = f"Missing {len(report.missing_required)} required dependency(ies): {missing}\n"
     message += "\nInstall hints:\n"
     for dep in report.dependencies:
         if not dep.installed and dep.required:
@@ -518,9 +508,7 @@ def _install_commands_go(profile: PlatformProfile) -> list[list[str]] | None:
     return None
 
 
-def install_commands_for_dep(
-    name: str, profile: PlatformProfile
-) -> list[list[str]] | None:
+def install_commands_for_dep(name: str, profile: PlatformProfile) -> list[list[str]] | None:
     if name == "git":
         return _install_commands_git(profile)
     if name == "curl":
@@ -580,9 +568,7 @@ def _detect_linux_distro(os_release: str) -> str:
     return LINUX_DISTRO_UNKNOWN
 
 
-def _resolve_platform_profile(
-    goos: str, linux_os_release: str, tools: dict[str, ToolStatus]
-) -> PlatformProfile:
+def _resolve_platform_profile(goos: str, linux_os_release: str, tools: dict[str, ToolStatus]) -> PlatformProfile:
     profile = PlatformProfile(os=goos)
     if goos == OS_DARWIN:
         profile.package_manager = PKG_BREW
@@ -626,9 +612,7 @@ def _detect_from_inputs(
     if shell == "":
         shell = "powershell" if goos == OS_WINDOWS else "unknown"
     profile = _resolve_platform_profile(goos, linux_os_release, tools)
-    system = SystemInfo(
-        os=goos, arch=arch, shell=shell, supported=profile.supported, profile=profile
-    )
+    system = SystemInfo(os=goos, arch=arch, shell=shell, supported=profile.supported, profile=profile)
     return DetectionResult(system=system, tools=tools, configs=configs)
 
 

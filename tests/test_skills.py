@@ -88,6 +88,7 @@ class TestSkillPathForAgent:
         adapter = FakeAdapter(skills_dir=None)
         assert skills.skill_path_for_agent("/home/user", adapter, SkillID.GO_TESTING) == ""
 
+
 import sys
 
 import pytest

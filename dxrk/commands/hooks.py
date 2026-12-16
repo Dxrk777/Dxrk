@@ -32,7 +32,7 @@ def load_hooks() -> list[dict[str, str | bool]]:
     try:
         with open(path, encoding="utf-8") as f:
             data = json.load(f)
-    except (OSError, json.JSONDecodeError):
+    except OSError, json.JSONDecodeError:
         return []
     return data if isinstance(data, list) else []
 

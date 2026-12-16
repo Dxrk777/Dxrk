@@ -1,4 +1,3 @@
-
 from dxrk.trace import (
     Ctx,
     get_tracer_provider,
@@ -51,9 +50,7 @@ def test_start_span_roundtrip():
     tp = new_tracer_provider("roundtrip-test")
     set_tracer_provider(tp)
     parent_ctx = Ctx()
-    parent_ctx, parent_span = start_span(
-        parent_ctx, "parent", with_attributes(type="test")
-    )
+    parent_ctx, parent_span = start_span(parent_ctx, "parent", with_attributes(type="test"))
     child_ctx = Ctx()
     child_ctx, child_span = start_span(child_ctx, "child", with_attributes(count=1))
     child_span.end()

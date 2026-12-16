@@ -138,14 +138,14 @@ def clean_legacy_prompt_files(home_dir: str, adapter) -> bool:
     """
     try:
         legacy_paths = adapter.legacy_system_prompt_files(home_dir)
-    except (AttributeError, OSError, TypeError):
+    except AttributeError, OSError, TypeError:
         return False
     cleaned = False
     for old_path in legacy_paths or []:
         try:
             with open(old_path, encoding="utf-8") as f:
                 data = f.read()
-        except (FileNotFoundError, OSError):
+        except FileNotFoundError, OSError:
             continue
         if not is_managed_legacy_content(data):
             continue
@@ -213,7 +213,7 @@ def _migrate_legacy_agent_key(settings_path: str) -> bool:
     try:
         with open(settings_path, encoding="utf-8") as f:
             data = json.load(f)
-    except (FileNotFoundError, ValueError, OSError):
+    except FileNotFoundError, ValueError, OSError:
         return False
     if not isinstance(data, dict):
         return False

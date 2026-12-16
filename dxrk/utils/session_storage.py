@@ -414,7 +414,7 @@ class FileStorage:
                 if not isinstance(payload, dict):
                     continue
                 s = _session_from_dict(payload)
-            except (ValueError, TypeError):
+            except ValueError, TypeError:
                 continue
             if not s.id:
                 continue
@@ -520,7 +520,7 @@ CREATE INDEX IF NOT EXISTS idx_sessions_model ON sessions(model);
 def _sqlite_ts(value: Any) -> datetime | None:
     try:
         return _from_ts(value) if value else None
-    except (ValueError, TypeError):
+    except ValueError, TypeError:
         return None
 
 
@@ -693,7 +693,7 @@ class SQLiteSessionStorage:
     def _status_from_row(value: Any) -> SessionStatus:
         try:
             return SessionStatus(int(value))
-        except (ValueError, TypeError):
+        except ValueError, TypeError:
             return SessionStatus.Active
 
     def close(self) -> None:

@@ -43,7 +43,7 @@ def _map_ss_paper(item: dict[str, Any]) -> Paper | None:
     year = 0
     try:
         year = int(item.get("year") or 0)
-    except (TypeError, ValueError):
+    except TypeError, ValueError:
         year = 0
     return Paper(
         title=title,
@@ -66,9 +66,7 @@ class SemanticScholarProvider:
 
     def _get(self, url: str) -> tuple[httpx.Response | None, str | None]:
         try:
-            resp = self._client.get(
-                url, headers={"User-Agent": SEMANTICSCHOLAR_USER_AGENT}
-            )
+            resp = self._client.get(url, headers={"User-Agent": SEMANTICSCHOLAR_USER_AGENT})
         except httpx.RequestError as err:
             return None, f"semantic_scholar: request: {err}"
         if resp.status_code in (404, 429):

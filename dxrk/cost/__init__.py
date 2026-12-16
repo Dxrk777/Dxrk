@@ -37,9 +37,7 @@ class SessionCost:
         duration: timedelta,
     ) -> None:
         with self._lock:
-            cost = calculate_cost(
-                model, input_tokens, output_tokens, cache_read, cache_creation
-            )
+            cost = calculate_cost(model, input_tokens, output_tokens, cache_read, cache_creation)
 
             usage = self.models.get(model)
             if usage is None:

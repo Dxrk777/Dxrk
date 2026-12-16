@@ -35,5 +35,6 @@ def validate_path(path: str) -> FileopsError | None:
             return ErrPathTraversal
     return None
 
+
 # Backwards-compatible alias (Go-style name).
 ValidatePath = validate_path

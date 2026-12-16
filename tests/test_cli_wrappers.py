@@ -62,9 +62,7 @@ class TestSyncWrapper:
         assert r.files_changed == 0
 
     def test_sync_result_custom(self):
-        r = SyncResult(
-            agents=[AgentID.OPENCODE], dry_run=True, no_op=True, files_changed=3
-        )
+        r = SyncResult(agents=[AgentID.OPENCODE], dry_run=True, no_op=True, files_changed=3)
         assert r.agents == [AgentID.OPENCODE]
         assert r.dry_run is True
         assert r.no_op is True
@@ -205,11 +203,7 @@ class TestRunInstall:
             lambda: type(
                 "R",
                 (),
-                {
-                    "resolve": lambda self, s: type(
-                        "R", (), {"agents": [], "ordered_components": []}
-                    )()
-                },
+                {"resolve": lambda self, s: type("R", (), {"agents": [], "ordered_components": []})()},
             )(),
         )
         monkeypatch.setattr("dxrk.planner.build_review_payload", lambda s, r: {})
@@ -230,9 +224,7 @@ class TestRunInstall:
         def fake_normalize(flags, detection):
             from dxrk.cli.install import InstallInput
 
-            return InstallInput(
-                selection=Selection(agents=[AgentID.OPENCODE]), dry_run=True
-            )
+            return InstallInput(selection=Selection(agents=[AgentID.OPENCODE]), dry_run=True)
 
         monkeypatch.setattr("dxrk.cli.install.parse_install_flags", fake_parse)
         monkeypatch.setattr("dxrk.cli.install.normalize_install_flags", fake_normalize)
@@ -288,12 +280,7 @@ class TestRunInstall:
         assert profile.os == "darwin"
 
     def test_has_component(self):
-        assert (
-            has_component(
-                [ComponentID.DXRK_MEMORY, ComponentID.SDD], ComponentID.DXRK_MEMORY
-            )
-            is True
-        )
+        assert has_component([ComponentID.DXRK_MEMORY, ComponentID.SDD], ComponentID.DXRK_MEMORY) is True
         assert has_component([ComponentID.SDD], ComponentID.DXRK_MEMORY) is False
 
     def test_add_post_install_notes(self):
@@ -332,11 +319,7 @@ class TestRunInstall:
         fake_reg = type(
             "R",
             (),
-            {
-                "get": lambda self, aid: (
-                    fake_adapter if aid == AgentID.OPENCODE else None
-                )
-            },
+            {"get": lambda self, aid: fake_adapter if aid == AgentID.OPENCODE else None},
         )()
         monkeypatch.setattr("dxrk.agents.registry.Registry", lambda: fake_reg)
         adapters = _resolve_adapters([AgentID.OPENCODE])

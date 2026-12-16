@@ -103,9 +103,7 @@ class Result:
 
 
 class Provider(Protocol):
-    def generate(
-        self, messages: list[Message], tools: list[ToolSchema]
-    ) -> tuple[Response | None, str | None]: ...
+    def generate(self, messages: list[Message], tools: list[ToolSchema]) -> tuple[Response | None, str | None]: ...
 
 
 @dataclass
@@ -117,15 +115,11 @@ class SearchResult:
 
 
 class Persistence(Protocol):
-    def save_turn(
-        self, session_id: str, user_msg: str, assistant_msg: str
-    ) -> str | None: ...
+    def save_turn(self, session_id: str, user_msg: str, assistant_msg: str) -> str | None: ...
 
     def get_project_context(self, project: str) -> tuple[str, str | None]: ...
 
-    def search(
-        self, query: str, project: str
-    ) -> tuple[list[SearchResult] | None, str | None]: ...
+    def search(self, query: str, project: str) -> tuple[list[SearchResult] | None, str | None]: ...
 
     def close(self) -> None: ...
 
@@ -141,9 +135,7 @@ class Orchestrator:
     def __init__(self, registry: Registry) -> None:
         self._registry = registry
 
-    def execute(
-        self, blocks: list[ToolUseBlock], ctx: Any = None
-    ) -> list[ToolResultBlock]:
+    def execute(self, blocks: list[ToolUseBlock], ctx: Any = None) -> list[ToolResultBlock]:
         if not blocks:
             return []
         results: list[ToolResultBlock] = []
@@ -171,15 +163,10 @@ class Orchestrator:
             results.append(self._execute_one(block, ctx))
         return results
 
-    def _execute_concurrent(
-        self, blocks: list[ToolUseBlock], ctx: Any
-    ) -> list[ToolResultBlock]:
+    def _execute_concurrent(self, blocks: list[ToolUseBlock], ctx: Any) -> list[ToolResultBlock]:
         results: list[ToolResultBlock] = [ToolResultBlock("", "", "") for _ in blocks]
         with ThreadPoolExecutor(max_workers=len(blocks)) as pool:
-            futures = {
-                pool.submit(self._execute_one, block, ctx): i
-                for i, block in enumerate(blocks)
-            }
+            futures = {pool.submit(self._execute_one, block, ctx): i for i, block in enumerate(blocks)}
             for future, i in futures.items():
                 results[i] = future.result()
         return results
@@ -210,9 +197,7 @@ class Orchestrator:
                 content=f"error marshaling result: {exc}",
                 is_error=True,
             )
-        return ToolResultBlock(
-            tool_use_id=block.id, name=block.name, content=content, is_error=False
-        )
+        return ToolResultBlock(tool_use_id=block.id, name=block.name, content=content, is_error=False)
 
 
 def marshal_result(value: Any) -> str:
@@ -254,13 +239,9 @@ class Loop:
 
         while True:
             if self._interrupt():
-                return self._result(
-                    current, STOP_INTERRUPTED, start, tool_calls, turn
-                ), None
+                return self._result(current, STOP_INTERRUPTED, start, tool_calls, turn), None
             if turn >= self._max_turns:
-                return self._result(
-                    current, STOP_MAX_TURNS, start, tool_calls, turn
-                ), None
+                return self._result(current, STOP_MAX_TURNS, start, tool_calls, turn), None
 
             if self._budget is not None and self._budget.needs_compression():
                 current = self._compress_messages(current)
@@ -268,9 +249,7 @@ class Loop:
             tool_schemas = self._build_tool_schemas()
             resp, err = self._provider.generate(current, tool_schemas)
             if err is not None:
-                return Result(
-                    [], "", STOP_ERROR, timedelta(0), 0, 0
-                ), f"provider generate: {err}"
+                return Result([], "", STOP_ERROR, timedelta(0), 0, 0), f"provider generate: {err}"
             assert resp is not None
 
             if self._budget is not None:
@@ -279,9 +258,7 @@ class Loop:
             current.append(Message(role=ROLE_ASSISTANT, content=resp.text))
 
             if not resp.tool_uses:
-                return self._result(
-                    current, STOP_SUCCESS, start, tool_calls, turn
-                ), None
+                return self._result(current, STOP_SUCCESS, start, tool_calls, turn), None
 
             results = self._execute_tools(resp.tool_uses)
             tool_calls += len(results)
@@ -387,9 +364,7 @@ class AnthropicProvider:
         self._base_url = base_url.rstrip("/")
         self._timeout = timeout
 
-    def generate(
-        self, messages: list[Message], tools: list[ToolSchema]
-    ) -> tuple[Response | None, str | None]:
+    def generate(self, messages: list[Message], tools: list[ToolSchema]) -> tuple[Response | None, str | None]:
         try:
             body = json.dumps(self._build_request(messages, tools), ensure_ascii=False)
         except (TypeError, ValueError) as exc:
@@ -416,9 +391,7 @@ class AnthropicProvider:
 
         return self._parse_response(resp_body)
 
-    def _build_request(
-        self, messages: list[Message], tools: list[ToolSchema]
-    ) -> dict[str, Any]:
+    def _build_request(self, messages: list[Message], tools: list[ToolSchema]) -> dict[str, Any]:
         system = extract_system(messages)
         chat_msgs = filter_non_system(messages)
         req: dict[str, Any] = {
@@ -488,9 +461,7 @@ class RetryProvider:
         self._max_retries = max_retries
         self._base_delay = base_delay
 
-    def generate(
-        self, messages: list[Message], tools: list[ToolSchema]
-    ) -> tuple[Response | None, str | None]:
+    def generate(self, messages: list[Message], tools: list[ToolSchema]) -> tuple[Response | None, str | None]:
         last_err: str | None = None
         for attempt in range(self._max_retries + 1):
             if attempt > 0:
@@ -524,9 +495,7 @@ class OpenAIProvider:
         self._base_url = base_url.rstrip("/")
         self._timeout = timeout
 
-    def generate(
-        self, messages: list[Message], tools: list[ToolSchema]
-    ) -> tuple[Response | None, str | None]:
+    def generate(self, messages: list[Message], tools: list[ToolSchema]) -> tuple[Response | None, str | None]:
         try:
             body = json.dumps(self._build_request(messages, tools), ensure_ascii=False)
         except (TypeError, ValueError) as exc:
@@ -552,9 +521,7 @@ class OpenAIProvider:
 
         return self._parse_response(resp_body)
 
-    def _build_request(
-        self, messages: list[Message], tools: list[ToolSchema]
-    ) -> dict[str, Any]:
+    def _build_request(self, messages: list[Message], tools: list[ToolSchema]) -> dict[str, Any]:
         req: dict[str, Any] = {"model": self._model}
         api_msgs: list[dict[str, Any]] = []
         for m in messages:
@@ -634,9 +601,7 @@ class GeminiProvider:
         self._base_url = base_url.rstrip("/")
         self._timeout = timeout
 
-    def generate(
-        self, messages: list[Message], tools: list[ToolSchema]
-    ) -> tuple[Response | None, str | None]:
+    def generate(self, messages: list[Message], tools: list[ToolSchema]) -> tuple[Response | None, str | None]:
         try:
             body = json.dumps(self._build_request(messages, tools), ensure_ascii=False)
         except (TypeError, ValueError) as exc:
@@ -663,9 +628,7 @@ class GeminiProvider:
 
         return self._parse_response(resp_body)
 
-    def _build_request(
-        self, messages: list[Message], tools: list[ToolSchema]
-    ) -> dict[str, Any]:
+    def _build_request(self, messages: list[Message], tools: list[ToolSchema]) -> dict[str, Any]:
         parts: list[dict[str, Any]] = []
         for m in messages:
             if m.role == ROLE_SYSTEM:
@@ -751,9 +714,7 @@ class OllamaProvider:
         self._base_url = base_url.rstrip("/")
         self._timeout = timeout
 
-    def generate(
-        self, messages: list[Message], tools: list[ToolSchema]
-    ) -> tuple[Response | None, str | None]:
+    def generate(self, messages: list[Message], tools: list[ToolSchema]) -> tuple[Response | None, str | None]:
         try:
             body = json.dumps(self._build_request(messages, tools), ensure_ascii=False)
         except (TypeError, ValueError) as exc:
@@ -776,9 +737,7 @@ class OllamaProvider:
 
         return self._parse_response(resp_body)
 
-    def _build_request(
-        self, messages: list[Message], tools: list[ToolSchema]
-    ) -> dict[str, Any]:
+    def _build_request(self, messages: list[Message], tools: list[ToolSchema]) -> dict[str, Any]:
         api_msgs: list[dict[str, Any]] = []
         for m in messages:
             msg: dict[str, Any] = {"role": m.role, "content": m.content}
@@ -830,9 +789,7 @@ class OllamaProvider:
                 return None, f"parse tool_calls arguments: {exc}"
             if not isinstance(input_map, dict):
                 return None, "parse tool_calls arguments: expected object"
-            resp.tool_uses.append(
-                ToolUseBlock(id="", name=function.get("name", ""), input=input_map)
-            )
+            resp.tool_uses.append(ToolUseBlock(id="", name=function.get("name", ""), input=input_map))
         for i, _ in enumerate(resp.tool_uses):
             resp.tool_uses[i].index = i
         return resp, None
@@ -892,9 +849,7 @@ class DxrkMemoryBackend:
         self._close_lock = Lock()
         self._closed = False
 
-    def save_turn(
-        self, session_id: str, user_msg: str, assistant_msg: str
-    ) -> str | None:
+    def save_turn(self, session_id: str, user_msg: str, assistant_msg: str) -> str | None:
         if self._closed:
             return None
         title = user_msg[:80]
@@ -922,15 +877,11 @@ class DxrkMemoryBackend:
             return "", f"mem_context: {exc}"
         return parse_text_content(result), None
 
-    def search(
-        self, query: str, project: str
-    ) -> tuple[list[SearchResult] | None, str | None]:
+    def search(self, query: str, project: str) -> tuple[list[SearchResult] | None, str | None]:
         if self._closed:
             return None, None
         try:
-            result = self._client.call_tool(
-                "mem_search", {"query": query, "project": project}
-            )
+            result = self._client.call_tool("mem_search", {"query": query, "project": project})
         except Exception as exc:
             return None, f"mem_search: {exc}"
         text = parse_text_content(result)
@@ -981,9 +932,7 @@ class LocalMemoryBackend:
         self._mem = mem
         self._project = project
 
-    def save_turn(
-        self, session_id: str, user_msg: str, assistant_msg: str
-    ) -> str | None:
+    def save_turn(self, session_id: str, user_msg: str, assistant_msg: str) -> str | None:
         if self._mem is None:
             return None
         title = user_msg[:80]
@@ -1005,9 +954,7 @@ class LocalMemoryBackend:
         parts = [e.content for e in self._mem.get_by_project(project)]
         return "\n".join(parts), None
 
-    def search(
-        self, query: str, project: str
-    ) -> tuple[list[SearchResult] | None, str | None]:
+    def search(self, query: str, project: str) -> tuple[list[SearchResult] | None, str | None]:
         if self._mem is None:
             return None, None
         entries = self._mem.search(project, query, 0, 5)

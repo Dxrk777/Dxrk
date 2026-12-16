@@ -64,9 +64,7 @@ def _validate_abs_path(path: Any) -> str | None:
     return None
 
 
-def _execute_file_read(
-    _ctx: Any, input_: dict[str, Any] | None
-) -> tuple[Any, str | None]:
+def _execute_file_read(_ctx: Any, input_: dict[str, Any] | None) -> tuple[Any, str | None]:
     assert input_ is not None
     file_path: str = input_["file_path"]
     try:
@@ -154,9 +152,7 @@ def _execute_file_read(
     }, None
 
 
-def _execute_file_write(
-    _ctx: Any, input_: dict[str, Any] | None
-) -> tuple[Any, str | None]:
+def _execute_file_write(_ctx: Any, input_: dict[str, Any] | None) -> tuple[Any, str | None]:
     assert input_ is not None
     file_path: str = input_["file_path"]
     content: str = input_["content"]
@@ -172,9 +168,7 @@ def _execute_file_write(
     if existed:
         try:
             with open(file_path, "rb") as f:
-                lines_before = (
-                    f.read().decode("utf-8", errors="replace").count("\n") + 1
-                )
+                lines_before = f.read().decode("utf-8", errors="replace").count("\n") + 1
         except OSError:
             pass
 
@@ -193,9 +187,7 @@ def _execute_file_write(
     }, None
 
 
-def _execute_file_edit(
-    _ctx: Any, input_: dict[str, Any] | None
-) -> tuple[Any, str | None]:
+def _execute_file_edit(_ctx: Any, input_: dict[str, Any] | None) -> tuple[Any, str | None]:
     assert input_ is not None
     file_path: str = input_["file_path"]
     old_string: str = input_["old_string"]
@@ -227,11 +219,7 @@ def _execute_file_edit(
             "set replace_all=true or provide more context to uniquely identify the instance"
         )
 
-    updated = (
-        content.replace(old_string, new_string)
-        if replace_all
-        else content.replace(old_string, new_string, 1)
-    )
+    updated = content.replace(old_string, new_string) if replace_all else content.replace(old_string, new_string, 1)
 
     try:
         with open(file_path, "w", encoding="utf-8") as f:
@@ -284,11 +272,7 @@ def _execute_glob(_ctx: Any, input_: dict[str, Any] | None) -> tuple[Any, str | 
 
     stopped = False
     for root, dirs, names in os.walk(search_path):
-        dirs[:] = [
-            d
-            for d in dirs
-            if not (d.startswith(".") and d != ".") and d not in _SKIP_DIRS
-        ]
+        dirs[:] = [d for d in dirs if not (d.startswith(".") and d != ".") and d not in _SKIP_DIRS]
         for name in names:
             full = os.path.join(root, name)
             try:
@@ -325,9 +309,7 @@ def _execute_grep(_ctx: Any, input_: dict[str, Any] | None) -> tuple[Any, str | 
 
     case_insensitive = bool(input_.get("-i", False))
     max_results = input_.get("max_results")
-    max_results = (
-        int(max_results) if isinstance(max_results, (int, float)) else MAX_GREP_RESULTS
-    )
+    max_results = int(max_results) if isinstance(max_results, (int, float)) else MAX_GREP_RESULTS
 
     flags = "(?i)" if case_insensitive else ""
     try:
@@ -364,9 +346,7 @@ def _execute_grep(_ctx: Any, input_: dict[str, Any] | None) -> tuple[Any, str | 
                     if len(line) > MAX_LINE_LENGTH:
                         line = line[:MAX_LINE_LENGTH] + "... [truncated]"
                     if re_pattern.search(line):
-                        matches.append(
-                            {"file": rel, "line": line_num, "text": line.strip()}
-                        )
+                        matches.append({"file": rel, "line": line_num, "text": line.strip()})
                         file_matches[rel] = True
         except OSError:
             return
@@ -375,11 +355,7 @@ def _execute_grep(_ctx: Any, input_: dict[str, Any] | None) -> tuple[Any, str | 
         search_file(search_path, search_path)
     else:
         for root, dirs, names in os.walk(search_path):
-            dirs[:] = [
-                d
-                for d in dirs
-                if not (d.startswith(".") and d != ".") and d not in _SKIP_DIRS
-            ]
+            dirs[:] = [d for d in dirs if not (d.startswith(".") and d != ".") and d not in _SKIP_DIRS]
             for name in names:
                 if len(matches) >= max_results:
                     break
@@ -575,11 +551,7 @@ def _validate_file_read(input_: dict[str, Any] | None) -> str | None:
 
 
 def _validate_file_write(input_: dict[str, Any] | None) -> str | None:
-    if (
-        input_ is None
-        or input_.get("file_path") is None
-        or input_.get("content") is None
-    ):
+    if input_ is None or input_.get("file_path") is None or input_.get("content") is None:
         return "file_path and content are required"
     err = _validate_abs_path(input_.get("file_path"))
     if err is not None:

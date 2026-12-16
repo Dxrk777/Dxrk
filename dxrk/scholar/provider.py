@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-""" paper model and provider protocol."""
+"""paper model and provider protocol."""
 
 from __future__ import annotations
 

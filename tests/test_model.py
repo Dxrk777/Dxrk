@@ -345,9 +345,7 @@ def test_sync_overrides_empty_dict_resets():
 
 
 def test_profile():
-    assignment = ModelAssignment(
-        ProviderID="anthropic", ModelID="claude-opus-4-20250514"
-    )
+    assignment = ModelAssignment(ProviderID="anthropic", ModelID="claude-opus-4-20250514")
     profile = Profile(
         Name="codex",
         OrchestratorModel=assignment,

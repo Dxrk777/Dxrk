@@ -75,9 +75,7 @@ class CostOptimizer:
         self.path = path
         self.daily_spent: float = 0.0
         self.monthly_spent: float = 0.0
-        self.last_reset: datetime = datetime.now().replace(
-            hour=0, minute=0, second=0, microsecond=0
-        )
+        self.last_reset: datetime = datetime.now().replace(hour=0, minute=0, second=0, microsecond=0)
         self.alerts: list[Alert] = []
         self._mu = threading.RLock()
         self._load()
@@ -94,14 +92,11 @@ class CostOptimizer:
         cfg = DEFAULT_COSTS.get(model)
         if cfg is None:
             return 0.0
-        return (in_tokens / 1000.0) * cfg.input_price_per_1k + (
-            out_tokens / 1000.0
-        ) * cfg.output_price_per_1k
+        return (in_tokens / 1000.0) * cfg.input_price_per_1k + (out_tokens / 1000.0) * cfg.output_price_per_1k
 
     def _check_budget(self) -> None:
         if self.budget.daily_limit_usd > 0 and (
-            self.daily_spent
-            >= self.budget.daily_limit_usd * self.budget.alert_threshold
+            self.daily_spent >= self.budget.daily_limit_usd * self.budget.alert_threshold
         ):
             self.alerts.append(
                 Alert(
@@ -113,8 +108,7 @@ class CostOptimizer:
                 )
             )
         if self.budget.monthly_limit_usd > 0 and (
-            self.monthly_spent
-            >= self.budget.monthly_limit_usd * self.budget.alert_threshold
+            self.monthly_spent >= self.budget.monthly_limit_usd * self.budget.alert_threshold
         ):
             self.alerts.append(
                 Alert(
@@ -160,9 +154,7 @@ class CostOptimizer:
             st = self.cache.stats()
             if st.size > 0:
                 success *= 0.9 + 0.1 * float(st.hits) / float(st.size + 1)
-        return (
-            (1.0 / (cost + 0.0001)) * 0.5 + (1.0 / (latency + 1)) * 0.3 + success * 0.2
-        )
+        return (1.0 / (cost + 0.0001)) * 0.5 + (1.0 / (latency + 1)) * 0.3 + success * 0.2
 
     def get_budget_status(self) -> BudgetStatus:
         with self._mu:
@@ -234,7 +226,7 @@ class CostOptimizer:
         try:
             with open(self.path, encoding="utf-8") as f:
                 s = json.load(f)
-        except (OSError, ValueError):
+        except OSError, ValueError:
             return
         self.daily_spent = float(s.get("daily_spent", 0.0))
         self.monthly_spent = float(s.get("monthly_spent", 0.0))

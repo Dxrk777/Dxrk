@@ -73,6 +73,7 @@ def detect_encoding(data: bytes) -> str:
         return "Latin-1"
     return "Unknown"
 
+
 # Backwards-compatible alias (Go-style name).
 DetectEncoding = detect_encoding
 
@@ -91,6 +92,7 @@ def is_binary(path: str) -> tuple[bool, FileopsError | None]:
         if b < 0x09 or (b > 0x0D and b < 0x20):
             non_text += 1
     return non_text / max(len(buf), 1) > 0.1, None
+
 
 # Backwards-compatible alias (Go-style name).
 IsBinary = is_binary
@@ -129,6 +131,7 @@ def read_file(path: str) -> tuple[FileContent | None, FileopsError | None]:
         None,
     )
 
+
 # Backwards-compatible alias (Go-style name).
 ReadFile = read_file
 
@@ -148,6 +151,7 @@ def read_file_lines(path: str, offset: int, limit: int) -> tuple[list[str], int,
     if limit <= 0 or end > total:
         end = total
     return lines[offset:end], total, None
+
 
 # Backwards-compatible alias (Go-style name).
 ReadFileLines = read_file_lines
@@ -185,6 +189,7 @@ def read_image(path: str) -> tuple[ImageData | None, FileopsError | None]:
         ),
         None,
     )
+
 
 # Backwards-compatible alias (Go-style name).
 ReadImage = read_image

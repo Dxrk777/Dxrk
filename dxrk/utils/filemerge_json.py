@@ -183,7 +183,7 @@ def merge_objects(base: dict[str, Any], overlay: dict[str, Any]) -> dict[str, An
 def merge_json_objects(base_json: str | bytes, overlay_json: str | bytes) -> str:
     try:
         base = unmarshal_json_object(base_json)
-    except (TypeError, ValueError):
+    except TypeError, ValueError:
         # Real user machines may have a malformed or non-JSON mcp.json. The
         # installer backup step already snapshots the existing file before
         # apply, so proceeding with an empty base is safe and far preferable

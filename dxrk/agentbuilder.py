@@ -237,9 +237,7 @@ def parse(raw: str) -> GeneratedAgent:
 
     name = _title_to_name(title)
     if not name:
-        raise ValueError(
-            "parse: generated agent title produced no valid name characters"
-        )
+        raise ValueError("parse: generated agent title produced no valid name characters")
 
     return GeneratedAgent(
         Name=name,
@@ -336,9 +334,7 @@ def _run_cli(executable: str, args: list[str], prompt: str, name: str) -> str:
     except FileNotFoundError:
         raise GenerationError(f"{name} generate: binary not found on PATH") from None
     if result.returncode != 0:
-        raise GenerationError(
-            f"{name} generate: exit status {result.returncode}\nstderr: {result.stderr}"
-        )
+        raise GenerationError(f"{name} generate: exit status {result.returncode}\nstderr: {result.stderr}")
     return result.stdout
 
 
@@ -461,9 +457,7 @@ def install(
             ) from e
 
         written.append(skill_file)
-        results.append(
-            InstallResult(AgentID=adapter.AgentID, Path=skill_file, Success=True)
-        )
+        results.append(InstallResult(AgentID=adapter.AgentID, Path=skill_file, Success=True))
 
     return results
 
@@ -487,11 +481,7 @@ _marker_format = "<!-- dxrk:custom-agent:%s -->"
 
 
 def inject_sdd_reference(agent: GeneratedAgent | None, system_prompt_path: str) -> None:
-    if (
-        agent is None
-        or agent.SDDConfig is None
-        or agent.SDDConfig.Mode == SDDStandalone
-    ):
+    if agent is None or agent.SDDConfig is None or agent.SDDConfig.Mode == SDDStandalone:
         return
 
     try:

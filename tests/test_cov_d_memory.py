@@ -1242,7 +1242,9 @@ class TestLayersCov:
         with mock.patch.object(ly2, "_get_collection", return_value=_FakeCol()):
             with mock.patch(
                 "dxrk.memory.search.hybrid_search",
-                return_value={"results": ["bad", {"partition": "w", "subgroup": "r", "text": "t" * 400, "similarity": 1.0}]},
+                return_value={
+                    "results": ["bad", {"partition": "w", "subgroup": "r", "text": "t" * 400, "similarity": 1.0}]
+                },
             ):
                 out = Layer3(str(pal)).search("hi")
                 assert "SEARCH" in out

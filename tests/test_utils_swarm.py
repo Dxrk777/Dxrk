@@ -359,20 +359,14 @@ class TestEventBus_SubscribeAll:
         unsub = bus.SubscribeAll(received.put)
 
         try:
-            bus.Publish(
-                swarm.SwarmEvent(type=swarm.SwarmEventType.EventBackendRegistered, backend_id="b1")
-            )
-            bus.Publish(
-                swarm.SwarmEvent(type=swarm.SwarmEventType.EventTaskCompleted, backend_id="b2")
-            )
+            bus.Publish(swarm.SwarmEvent(type=swarm.SwarmEventType.EventBackendRegistered, backend_id="b1"))
+            bus.Publish(swarm.SwarmEvent(type=swarm.SwarmEventType.EventTaskCompleted, backend_id="b2"))
 
             seen = set()
             deadline = time.monotonic() + 1
             while len(seen) < 2:
                 if time.monotonic() >= deadline:
-                    raise AssertionError(
-                        f"Timeout waiting for events, seen: {sorted(seen)}"
-                    )
+                    raise AssertionError(f"Timeout waiting for events, seen: {sorted(seen)}")
                 try:
                     e = received.get(timeout=0.2)
                 except queue.Empty:

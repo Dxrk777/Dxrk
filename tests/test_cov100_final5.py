@@ -665,7 +665,13 @@ class TestMcpServerCov100:
         pal = _mk_malla(tmp_path, "pal_get")
         added = _handle_tool(
             "dxrk_memory_add_recall",
-            {"malla": str(pal), "partition": "w", "subgroup": "r", "content": "para get recall " * 8, "source_file": "/g.txt"},
+            {
+                "malla": str(pal),
+                "partition": "w",
+                "subgroup": "r",
+                "content": "para get recall " * 8,
+                "source_file": "/g.txt",
+            },
         )
         did = added["recall_id"]
         got = _handle_tool("dxrk_memory_get_recall", {"malla": str(pal), "recall_id": did})
@@ -731,7 +737,9 @@ class TestMcpServerCov100:
         from dxrk.memory.malla import DxrkMemory
 
         orig = DxrkMemory.enforce_partition_cap
-        monkeypatch.setattr(DxrkMemory, "enforce_partition_cap", lambda self, w: (_ for _ in ()).throw(RuntimeError("cap")))
+        monkeypatch.setattr(
+            DxrkMemory, "enforce_partition_cap", lambda self, w: (_ for _ in ()).throw(RuntimeError("cap"))
+        )
         ok = _handle_tool("dxrk_memory_update_recall", {"malla": str(pal), "recall_id": did, "content": "otro " * 6})
         assert ok.get("updated") is True
         monkeypatch.setattr(DxrkMemory, "enforce_partition_cap", orig)
@@ -770,7 +778,13 @@ class TestMcpServerCov100:
         assert fresh["duplicate"] is False
         added = _handle_tool(
             "dxrk_memory_add_recall",
-            {"malla": str(pal), "partition": "w", "subgroup": "r", "content": "para borrar " * 5, "source_file": "/d.txt"},
+            {
+                "malla": str(pal),
+                "partition": "w",
+                "subgroup": "r",
+                "content": "para borrar " * 5,
+                "source_file": "/d.txt",
+            },
         )
         dl = _handle_tool("dxrk_memory_delete_recall", {"malla": str(pal), "recall_id": added["recall_id"]})
         assert dl["deleted"] == added["recall_id"]
@@ -958,9 +972,13 @@ class TestMcpServerCov100:
             "dxrk_memory_metacog_predict", {"malla": str(pal), "query": "contenido base", "partition": "default"}
         )
         assert "confidence" in pr and "difficulty" in pr
-        cf = _handle_tool("dxrk_memory_calibrate_fit", {"malla": str(pal), "partition": "default", "method": "temperature"})
+        cf = _handle_tool(
+            "dxrk_memory_calibrate_fit", {"malla": str(pal), "partition": "default", "method": "temperature"}
+        )
         assert cf["method"] == "temperature" and "params" in cf
-        cf2 = _handle_tool("dxrk_memory_calibrate_fit", {"malla": str(pal), "partition": "default", "method": "isotonic"})
+        cf2 = _handle_tool(
+            "dxrk_memory_calibrate_fit", {"malla": str(pal), "partition": "default", "method": "isotonic"}
+        )
         assert cf2["method"] == "isotonic"
         ct = _handle_tool(
             "dxrk_memory_calibrate_tenant",

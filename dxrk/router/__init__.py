@@ -79,9 +79,7 @@ class CostTracker:
         cfg = DEFAULT_COSTS.get(model)
         if cfg is None:
             return
-        cost = (input_tokens / 1000.0) * cfg.input_price_per_1k + (
-            output_tokens / 1000.0
-        ) * cfg.output_price_per_1k
+        cost = (input_tokens / 1000.0) * cfg.input_price_per_1k + (output_tokens / 1000.0) * cfg.output_price_per_1k
         with self._lock:
             self._costs[model] = self._costs.get(model, 0.0) + cost
             self._total += cost
@@ -119,9 +117,7 @@ class Router:
     logger: Callable[..., None] = field(default=lambda *args: None)
     _lock: threading.Lock = field(default_factory=threading.Lock, repr=False)
 
-    def generate(
-        self, messages: list[Message], tools: list[ToolSchema]
-    ) -> tuple[Response | None, str | None]:
+    def generate(self, messages: list[Message], tools: list[ToolSchema]) -> tuple[Response | None, str | None]:
         selected = self._select_providers()
 
         last_err: str | None = None
@@ -131,9 +127,7 @@ class Router:
             resp, err = entry.provider.generate(messages, tools)
             if err is None and resp is not None:
                 if self.cost_tracker is not None:
-                    self.cost_tracker.add(
-                        entry.model, resp.usage.input_tokens, resp.usage.output_tokens
-                    )
+                    self.cost_tracker.add(entry.model, resp.usage.input_tokens, resp.usage.output_tokens)
                 self.logger(
                     "[router] %s/%s succeeded (%d in + %d out tokens)",
                     entry.name,
@@ -234,8 +228,7 @@ class CacheStats:
 
 
 class SemanticCache:
-    """LRU response cache with optional semantic matching.
-"""
+    """LRU response cache with optional semantic matching."""
 
     def __init__(
         self,
@@ -423,9 +416,7 @@ class CachingRouter:
         self.router = router
         self.cache = cache
 
-    def cached_generate(
-        self, messages: list[Message], tools: list[ToolSchema]
-    ) -> tuple[Response | None, str | None]:
+    def cached_generate(self, messages: list[Message], tools: list[ToolSchema]) -> tuple[Response | None, str | None]:
         prompt = join_messages(messages)
 
         cached, ok = self.cache.get(prompt)

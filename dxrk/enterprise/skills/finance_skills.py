@@ -1,6 +1,5 @@
 """Finance Skills - 8 skills de finanzas."""
 
-
 from .skill_base import BaseSkill
 
 

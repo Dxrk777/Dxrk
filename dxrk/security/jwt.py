@@ -70,7 +70,7 @@ def decode_jwt_payload(token_string: str) -> dict[str, object] | None:
     try:
         payload = _b64url_decode(parts[1])
         claims = json.loads(payload)
-    except (binascii.Error, ValueError):
+    except binascii.Error, ValueError:
         return None
 
     if not isinstance(claims, dict):
@@ -236,7 +236,7 @@ class TenantAuthorizer:
         try:
             self.authorize(info)
             return True
-        except (ValueError, PermissionError):
+        except ValueError, PermissionError:
             return False
 
     def authorize_claims(self, claims: dict[str, object]) -> None:

@@ -213,6 +213,7 @@ def new_audit_log(max_entries: int) -> AuditLog:
     """Create an audit log with a fixed maximum entry count."""
     return AuditLog(max_entries)
 
+
 # Backwards-compatible alias (Go-style name).
 NewAuditLog = new_audit_log
 
@@ -267,6 +268,7 @@ class AuditStreamer:
 def new_audit_streamer(buf_size: int = 256) -> AuditStreamer:
     """Create a streamer with a buffered channel."""
     return AuditStreamer(buf_size)
+
 
 # Backwards-compatible alias (Go-style name).
 NewAuditStreamer = new_audit_streamer
@@ -323,6 +325,7 @@ class StreamingAuditLog:
 def new_streaming_audit_log(max_entries: int) -> StreamingAuditLog:
     """Create a streaming audit log."""
     return StreamingAuditLog(max_entries)
+
 
 # Backwards-compatible alias (Go-style name).
 NewStreamingAuditLog = new_streaming_audit_log

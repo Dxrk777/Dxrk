@@ -454,5 +454,6 @@ def new_task_scheduler(
     """Create a new task scheduler. Mirrors swarm.NewTaskScheduler()."""
     return TaskScheduler(registry, config, handler=handler)
 
+
 # Backwards-compatible alias (Go-style name).
 NewTaskScheduler = new_task_scheduler

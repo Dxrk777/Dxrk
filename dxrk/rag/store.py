@@ -100,7 +100,7 @@ class VectorStore:
                     ),
                     embedding=r["embedding"],
                 )
-        except (OSError, ValueError, KeyError, TypeError):
+        except OSError, ValueError, KeyError, TypeError:
             self._records = {}
 
     def _save(self) -> None:

@@ -423,7 +423,7 @@ def _read_cached_fingerprint(path: str) -> str:
         return ""
     try:
         cache = _CacheFile(**json.loads(data))
-    except (json.JSONDecodeError, TypeError, ValueError):
+    except json.JSONDecodeError, TypeError, ValueError:
         return ""
     return cache.fingerprint
 

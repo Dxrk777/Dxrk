@@ -846,7 +846,7 @@ class TestScanProject:
         fifo_path = tmp_path / "realfifo"
         try:
             os.mkfifo(fifo_path)
-        except (OSError, NotImplementedError, AttributeError):
+        except OSError, NotImplementedError, AttributeError:
             pytest.skip("mkfifo not available")
         (tmp_path / "ok2.md").write_text("ok")
         files = scan_project(tmp_path)

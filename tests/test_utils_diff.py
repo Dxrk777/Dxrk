@@ -16,11 +16,7 @@ NEW = "a\nb\nd\n"
 @pytest.fixture
 def plain_colors():
     """Disables ANSI colors for formatter tests and restores defaults after."""
-    df.SetColors(
-        df.ColorScheme(
-            added="", removed="", modified="", context="", meta="", reset="", bold=""
-        )
-    )
+    df.SetColors(df.ColorScheme(added="", removed="", modified="", context="", meta="", reset="", bold=""))
     yield
     df.SetColors(df.ColorScheme())
 
@@ -43,9 +39,7 @@ class TestComputeDiff:
         assert h.old_count == 4
         assert h.new_start == 1
         assert h.new_count == 4
-        assert [
-            (ln.type, ln.content, ln.line_num_old, ln.line_num_new) for ln in h.lines
-        ] == [
+        assert [(ln.type, ln.content, ln.line_num_old, ln.line_num_new) for ln in h.lines] == [
             (df.DiffType.EQUAL, "a", 1, 1),
             (df.DiffType.EQUAL, "b", 2, 2),
             (df.DiffType.MODIFY, "c\x00d", 3, 3),
@@ -122,9 +116,7 @@ class TestFormatUnified:
 
 class TestFormatContext:
     def test_exact(self, plain_colors):
-        assert (
-            df.FormatContext(_result()) == "*** 1,4 ***\n--- 1,4 ---\n a\n b\n!c\n \n"
-        )
+        assert df.FormatContext(_result()) == "*** 1,4 ***\n--- 1,4 ---\n a\n b\n!c\n \n"
 
 
 class TestFormatSideBySide:
@@ -147,9 +139,7 @@ class TestFormatCompact:
 
 class TestFormatMarkdown:
     def test_exact(self, plain_colors):
-        assert df.FormatMarkdown(_result()) == (
-            "```diff\n@@ -1,4 +1,4 @@\n  a\n  b\n~ c\n  \n```"
-        )
+        assert df.FormatMarkdown(_result()) == ("```diff\n@@ -1,4 +1,4 @@\n  a\n  b\n~ c\n  \n```")
 
 
 class TestFormatWithLineNumbers:
@@ -159,9 +149,7 @@ class TestFormatWithLineNumbers:
         )
 
     def test_context_lines_ignored(self):
-        assert df.FormatWithLineNumbers(_result(), 0) == df.FormatWithLineNumbers(
-            _result(), 10
-        )
+        assert df.FormatWithLineNumbers(_result(), 0) == df.FormatWithLineNumbers(_result(), 10)
 
 
 class TestFormatJSON:
@@ -197,9 +185,7 @@ class TestFormatHTML:
 class TestColorScheme:
     def test_enabled_property(self):
         assert df.ColorScheme().enabled
-        empty = df.ColorScheme(
-            added="", removed="", modified="", context="", meta="", reset="", bold=""
-        )
+        empty = df.ColorScheme(added="", removed="", modified="", context="", meta="", reset="", bold="")
         assert not empty.enabled
 
 
@@ -226,29 +212,22 @@ class TestCreatePatch:
 class TestFormatPatch:
     def test_exact(self):
         p = df.CreatePatch("a\nb\n", "a\nc\n", "f", "f")
-        assert df.FormatPatch(p) == (
-            "diff --git a/f b/f\n--- a/f\n+++ b/f\n@@ -1,3 +1,3 @@\n a\n-b\n+c\n \n"
-        )
+        assert df.FormatPatch(p) == ("diff --git a/f b/f\n--- a/f\n+++ b/f\n@@ -1,3 +1,3 @@\n a\n-b\n+c\n \n")
 
     def test_no_trailing_newline(self):
         p = df.CreatePatch("x", "x\n", "n", "n")
-        assert (
-            df.FormatPatch(p)
-            == "diff --git a/n b/n\n--- a/n\n+++ b/n\n@@ -1,1 +1,2 @@\n x\n+\n"
-        )
+        assert df.FormatPatch(p) == "diff --git a/n b/n\n--- a/n\n+++ b/n\n@@ -1,1 +1,2 @@\n x\n+\n"
 
     def test_deleted_file(self):
         p = df.CreatePatch("a\nb\n", "", "d", "d")
         assert df.FormatPatch(p) == (
-            "diff --git a/d b/d\ndeleted file mode 100644\n"
-            "--- a/d\n+++ b/d\n@@ -1,3 +1,0 @@\n-a\n-b\n-\n"
+            "diff --git a/d b/d\ndeleted file mode 100644\n--- a/d\n+++ b/d\n@@ -1,3 +1,0 @@\n-a\n-b\n-\n"
         )
 
     def test_added_file(self):
         p = df.CreatePatch("", "a\nb\n", "d", "d")
         assert df.FormatPatch(p) == (
-            "diff --git a/d b/d\nnew file mode 100644\n"
-            "--- a/d\n+++ b/d\n@@ -1,0 +1,3 @@\n+a\n+b\n+\n"
+            "diff --git a/d b/d\nnew file mode 100644\n--- a/d\n+++ b/d\n@@ -1,0 +1,3 @@\n+a\n+b\n+\n"
         )
 
 
@@ -431,9 +410,7 @@ class TestCompareFiles:
         _write(a, "a b\n")
         _write(b, "a  b\n")
         assert df.CompareFilesWithOptions(a, b).status == df.DiffStatus.MODIFIED
-        assert df.CompareFilesWithOptions(a, b, ignore_whitespace=True).status == (
-            df.DiffStatus.UNCHANGED
-        )
+        assert df.CompareFilesWithOptions(a, b, ignore_whitespace=True).status == (df.DiffStatus.UNCHANGED)
 
 
 class TestCompareDirectories:
@@ -481,9 +458,7 @@ class TestSummarizeDirectory:
 
 class TestSemanticChanges:
     def test_add_remove_refactor(self):
-        sr = df.DetectSemanticChanges(
-            "def foo():\n    pass\n", "def bar():\n    pass\n"
-        )
+        sr = df.DetectSemanticChanges("def foo():\n    pass\n", "def bar():\n    pass\n")
         assert [(c.type, c.symbol, c.confidence) for c in sr.changes] == [
             (df.SemanticChangeType.ADD, "bar", 1.0),
             (df.SemanticChangeType.REMOVE, "foo", 1.0),
@@ -491,17 +466,13 @@ class TestSemanticChanges:
         ]
 
     def test_identical(self):
-        sr = df.DetectSemanticChanges(
-            "def foo():\n    pass\n", "def foo():\n    pass\n"
-        )
+        sr = df.DetectSemanticChanges("def foo():\n    pass\n", "def foo():\n    pass\n")
         assert sr.changes == []
         assert sr.total_added == 0
         assert sr.total_removed == 0
 
     def test_format(self):
-        sr = df.DetectSemanticChanges(
-            "def foo():\n    pass\n", "def bar():\n    pass\n"
-        )
+        sr = df.DetectSemanticChanges("def foo():\n    pass\n", "def bar():\n    pass\n")
         assert df.FormatSemanticChanges(sr).startswith(
             "add: bar ()\nremove: foo ()\nrefactor: def foo(): -> def bar(): ()\n"
         )
@@ -521,6 +492,7 @@ class TestSemanticChanges:
 def _read(path: str) -> str:
     with open(path) as fh:
         return fh.read()
+
 
 import sys
 

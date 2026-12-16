@@ -164,12 +164,7 @@ class TestMessageBuilder:
         assert m.contents[1].image.data == "https://x/y.png"
 
     def test_tool_use_default_input(self):
-        m = (
-            messages.NewMessage(messages.Role.RoleToolUse)
-            .WithTimestamp(_ZERO)
-            .ToolUse("t1", "search")
-            .Build()
-        )
+        m = messages.NewMessage(messages.Role.RoleToolUse).WithTimestamp(_ZERO).ToolUse("t1", "search").Build()
         assert m.contents[0].tool_use is not None
         assert m.contents[0].tool_use.id == "t1"
         assert m.contents[0].tool_use.name == "search"
@@ -200,26 +195,19 @@ class TestNewMessage:
 class TestFormatMessage_Plain:
     def test_user_text(self):
         assert (
-            messages.FormatMessage(
-                _msg(messages.Role.RoleUser, "hello"), messages.FormatStyle.Plain
-            )
-            == "[user] hello"
+            messages.FormatMessage(_msg(messages.Role.RoleUser, "hello"), messages.FormatStyle.Plain) == "[user] hello"
         )
 
     def test_assistant_text(self):
         assert (
-            messages.FormatMessage(
-                _msg(messages.Role.RoleAssistant, "hi"), messages.FormatStyle.Plain
-            )
+            messages.FormatMessage(_msg(messages.Role.RoleAssistant, "hi"), messages.FormatStyle.Plain)
             == "[assistant] hi"
         )
 
 
 class TestFormatMessage_Markdown:
     def test_text_only(self):
-        out = messages.FormatMessage(
-            _msg(messages.Role.RoleUser, "hello"), messages.FormatStyle.Markdown
-        )
+        out = messages.FormatMessage(_msg(messages.Role.RoleUser, "hello"), messages.FormatStyle.Markdown)
         assert out == "**USER**\n\nhello\n"
 
     def test_tool_use_marker(self):
@@ -232,30 +220,18 @@ class TestFormatMessage_Markdown:
 
 class TestFormatMessage_Rich:
     def test_timestamp_role_text(self):
-        out = messages.FormatMessage(
-            _msg(messages.Role.RoleUser, "hello"), messages.FormatStyle.Rich
-        )
+        out = messages.FormatMessage(_msg(messages.Role.RoleUser, "hello"), messages.FormatStyle.Rich)
         assert out == "[00:00:00] user: hello"
 
 
 class TestFormatMessage_Compact:
     def test_first_letter_role(self):
-        assert (
-            messages.FormatMessage(
-                _msg(messages.Role.RoleUser, "hello"), messages.FormatStyle.Compact
-            )
-            == "u: hello"
-        )
+        assert messages.FormatMessage(_msg(messages.Role.RoleUser, "hello"), messages.FormatStyle.Compact) == "u: hello"
 
 
 class TestFormatMessage_Verbose:
     def test_fields_present(self):
-        b = (
-            messages.NewMessage(messages.Role.RoleUser)
-            .WithTimestamp(_ZERO)
-            .WithID("m1")
-            .WithModel("m")
-        )
+        b = messages.NewMessage(messages.Role.RoleUser).WithTimestamp(_ZERO).WithID("m1").WithModel("m")
         b.Text("hello")
         out = messages.FormatMessage(b.Build(), messages.FormatStyle.Verbose)
         assert "Message ID:    m1" in out
@@ -282,9 +258,7 @@ class TestFormatToolResult:
         assert messages.FormatToolResult(result) == "✗ oops"
 
     def test_with_duration(self):
-        result = messages.ToolResultData(
-            content="done", is_error=False, duration=timedelta(milliseconds=500)
-        )
+        result = messages.ToolResultData(content="done", is_error=False, duration=timedelta(milliseconds=500))
         out = messages.FormatToolResult(result)
         assert out.startswith("✓ done [")
         assert "500000" in out
@@ -300,10 +274,7 @@ class TestFormatError:
 
 class TestFormatProgress:
     def test_format(self):
-        assert (
-            messages.FormatProgress("search", timedelta(seconds=1))
-            == "  search.. 0:00:01"
-        )
+        assert messages.FormatProgress("search", timedelta(seconds=1)) == "  search.. 0:00:01"
 
 
 class TestFormatDiff:
@@ -607,9 +578,7 @@ class TestSearchMessages:
         assert messages.SearchMessages([_msg(messages.Role.RoleUser, "hi")], "") == []
 
     def test_no_match(self):
-        assert (
-            messages.SearchMessages([_msg(messages.Role.RoleUser, "hi")], "zzz") == []
-        )
+        assert messages.SearchMessages([_msg(messages.Role.RoleUser, "hi")], "zzz") == []
 
     def test_match_and_order(self):
         m1 = _msg(messages.Role.RoleUser, "cat dog cat")
@@ -725,9 +694,7 @@ class TestGetConversationStats:
         b4 = messages.NewMessage(messages.Role.RoleToolUse).WithTimestamp(_ZERO)
         b4.ToolUse("t1", "search")
         b4.WithTokenCount(2)
-        stats = messages.GetConversationStats(
-            [b1.Build(), b2.Build(), b3.Build(), b4.Build()]
-        )
+        stats = messages.GetConversationStats([b1.Build(), b2.Build(), b3.Build(), b4.Build()])
         assert stats.total_messages == 4
         assert stats.total_tokens == 20
         assert stats.by_role[messages.Role.RoleUser] == 1

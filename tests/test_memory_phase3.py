@@ -349,7 +349,9 @@ class TestBudgets:
         from dxrk.memory.mcp_server import _handle_tool
 
         monkeypatch.setenv("DXRK_MEMORY_PATH", str(tmp_path / "mcp_malla"))
-        _handle_tool("dxrk_memory_add_recall", {"partition": "w", "subgroup": "r", "content": DOC_A, "source_file": "/a.md"})
+        _handle_tool(
+            "dxrk_memory_add_recall", {"partition": "w", "subgroup": "r", "content": DOC_A, "source_file": "/a.md"}
+        )
         st = _handle_tool("dxrk_memory_status", {})
         assert st["budgets"]["w"]["count"] == 1
         assert st["budgets"]["w"]["budget"] == 1000

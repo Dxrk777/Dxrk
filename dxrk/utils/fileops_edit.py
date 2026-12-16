@@ -61,6 +61,7 @@ def edit_file(path: str, edits: list[EditOp]) -> FileopsError | EditError | None
         return apply_err
     return WriteAtomic(path, result.encode("utf-8"))
 
+
 # Backwards-compatible alias (Go-style name).
 EditFile = edit_file
 
@@ -79,6 +80,7 @@ def validate_edits(content: str, edits: list[EditOp]) -> list[EditError]:
             )
     return errs
 
+
 # Backwards-compatible alias (Go-style name).
 ValidateEdits = validate_edits
 
@@ -94,6 +96,7 @@ def apply_edits(content: str, edits: list[EditOp]) -> tuple[str, EditError | Non
         content = content[:idx] + new_text + content[idx + len(op.old_text) :]
     return content, None
 
+
 # Backwards-compatible alias (Go-style name).
 ApplyEdits = apply_edits
 
@@ -106,6 +109,7 @@ def find_and_replace(content: str, old: str, new: str) -> tuple[str, int, None]:
     result = content[:idx] + new + content[idx + len(old) :]
     return result, 1, None
 
+
 # Backwards-compatible alias (Go-style name).
 FindAndReplace = find_and_replace
 
@@ -116,6 +120,7 @@ def find_and_replace_all(content: str, old: str, new: str) -> tuple[str, int, No
     if count == 0:
         return content, 0, None
     return content.replace(old, new), count, None
+
 
 # Backwards-compatible alias (Go-style name).
 FindAndReplaceAll = find_and_replace_all
@@ -137,6 +142,7 @@ def apply_regex_edits(content: str, edits: list[RegexEditOp]) -> tuple[str, int,
         total_replaced += len(matches)
         content = re_obj.sub(op.replacement, content)
     return content, total_replaced, None
+
 
 # Backwards-compatible alias (Go-style name).
 ApplyRegexEdits = apply_regex_edits
@@ -182,6 +188,7 @@ def edit_file_regex(path: str, edits: list[RegexEditOp]) -> FileopsError | None:
     if err is not None:
         return err
     return WriteAtomic(path, result.encode("utf-8"))
+
 
 # Backwards-compatible alias (Go-style name).
 EditFileRegex = edit_file_regex

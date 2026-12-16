@@ -82,11 +82,11 @@ def rank_score(
     """
     try:
         imp = float(cast(Any, importance)) if importance is not None else 0.0
-    except (TypeError, ValueError):
+    except TypeError, ValueError:
         imp = 0.0
     try:
         accesses = int(cast(Any, access_count)) if access_count is not None else 0
-    except (TypeError, ValueError):
+    except TypeError, ValueError:
         accesses = 0
     if accesses < 0:
         accesses = 0
@@ -125,7 +125,7 @@ PE_CLAMP = 0.5  # clamp PE to [-0.5, 0.5]
 def _clamp_float(value: object, default: float, low: float | None = None, high: float | None = None) -> float:
     try:
         result = float(cast(Any, value))
-    except (TypeError, ValueError):
+    except TypeError, ValueError:
         return default
     if result != result or result in (float("inf"), float("-inf")):
         return default
@@ -156,7 +156,7 @@ def frequency_factor(n: object) -> float:
     """
     try:
         count = int(cast(Any, n))
-    except (TypeError, ValueError):
+    except TypeError, ValueError:
         count = 0
     if count < 0:
         count = 0
@@ -307,7 +307,7 @@ def score_meta(
             break
     try:
         imp_f = float(cast(Any, imp))
-    except (TypeError, ValueError):
+    except TypeError, ValueError:
         imp_f = default_importance if isinstance(default_importance, (int, float)) else 1.0
     tiebreak = RDU_TIEBREAK_W * min(1.0, max(0.0, imp_f / RDU_IMP_SAT))
     return retrievability * frequency_factor(n) + RDU_RD_BOOST_W * (rd_eff / RDU_RD_INIT) + synapse_boost + tiebreak

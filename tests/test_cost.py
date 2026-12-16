@@ -110,9 +110,7 @@ def test_summary_empty_session():
 
 def test_summary_with_models():
     sc = SessionCost("s1")
-    sc.record_usage(
-        "claude-sonnet", 1_000_000, 100_000, 50_000, 10_000, timedelta(seconds=2)
-    )
+    sc.record_usage("claude-sonnet", 1_000_000, 100_000, 50_000, 10_000, timedelta(seconds=2))
     out = sc.summary()
     assert "Session: s1\n" in out
     assert "Total cost: $4.5180\n" in out
@@ -120,8 +118,7 @@ def test_summary_with_models():
     assert "Total output tokens: 100000\n" in out
     assert "Model breakdown:\n" in out
     assert (
-        "  claude-sonnet: $4.5180 (1000000 input, 100000 output, 50000 cache read, "
-        "10000 cache write, 1 calls)\n" in out
+        "  claude-sonnet: $4.5180 (1000000 input, 100000 output, 50000 cache read, 10000 cache write, 1 calls)\n" in out
     )
 
 
@@ -139,9 +136,7 @@ def test_compact_empty_session():
 
 def test_compact_with_models():
     sc = SessionCost("s1")
-    sc.record_usage(
-        "claude-sonnet", 1_000_000, 100_000, 50_000, 10_000, timedelta(seconds=1)
-    )
+    sc.record_usage("claude-sonnet", 1_000_000, 100_000, 50_000, 10_000, timedelta(seconds=1))
     data = sc.compact()
     assert data["session_id"] == "s1"
     assert data["total_cost_usd"] == pytest.approx(4.518)

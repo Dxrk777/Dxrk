@@ -91,7 +91,7 @@ def connected_providers(path: str = "") -> set[str]:
     try:
         with open(target, encoding="utf-8") as f:
             data = json.load(f)
-    except (FileNotFoundError, ValueError, OSError):
+    except FileNotFoundError, ValueError, OSError:
         return set()
     if not isinstance(data, dict):
         return set()
@@ -110,7 +110,7 @@ def validate_provider_id(provider_id: str, binary: str = "opencode", timeout: in
             text=True,
             timeout=timeout,
         )
-    except (OSError, subprocess.SubprocessError):
+    except OSError, subprocess.SubprocessError:
         return False
     return proc.returncode == 0
 
@@ -131,7 +131,7 @@ def save_api_token(provider_id: str, token: str, path: str = "") -> str:
     try:
         with open(target, encoding="utf-8") as f:
             data = json.load(f)
-    except (FileNotFoundError, ValueError, OSError):
+    except FileNotFoundError, ValueError, OSError:
         data = {}
     if not isinstance(data, dict):
         data = {}

@@ -7,15 +7,10 @@ from dxrk.models import AgentID
 
 class TestProviderForAgents:
     def test_claude_first(self):
-        assert (
-            gga.provider_for_agents([AgentID.CLAUDE_CODE, AgentID.OPENCODE]) == "claude"
-        )
+        assert gga.provider_for_agents([AgentID.CLAUDE_CODE, AgentID.OPENCODE]) == "claude"
 
     def test_opcode_fallback(self):
-        assert (
-            gga.provider_for_agents([AgentID.OPENCODE, AgentID.GEMINI_CLI])
-            == "opencode"
-        )
+        assert gga.provider_for_agents([AgentID.OPENCODE, AgentID.GEMINI_CLI]) == "opencode"
 
     def test_gemini_fallback(self):
         assert gga.provider_for_agents([AgentID.GEMINI_CLI]) == "gemini"
@@ -36,11 +31,7 @@ class TestProviderForAgents:
 class TestBuildConfig:
     def test_contains_provider(self):
         config = gga.build_config("claude")
-        assert (
-            b"PROVIDER='claude'" in config
-            or b'PROVIDER="claude"' in config
-            or b"PROVIDER='claude'" in config
-        )
+        assert b"PROVIDER='claude'" in config or b'PROVIDER="claude"' in config or b"PROVIDER='claude'" in config
         assert b"claude" in config
 
     def test_contains_section_headers(self):
@@ -126,6 +117,7 @@ class TestShouldInstall:
 
     def test_skips_when_disabled(self):
         assert gga.should_install(False) is False
+
 
 import sys
 

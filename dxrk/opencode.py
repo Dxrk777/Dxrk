@@ -78,7 +78,7 @@ def load_models(cache_path: str) -> dict[str, Provider]:
     try:
         with open(cache_path) as f:
             data = json.load(f)
-    except (OSError, json.JSONDecodeError):
+    except OSError, json.JSONDecodeError:
         raise ValueError(f"read models cache {cache_path!r}")
 
     if not isinstance(data, dict):
@@ -124,7 +124,7 @@ def load_auth_providers(auth_path: str) -> dict[str, bool]:
     try:
         with open(auth_path) as f:
             data = json.load(f)
-    except (OSError, json.JSONDecodeError):
+    except OSError, json.JSONDecodeError:
         return {}
 
     if not isinstance(data, dict):

@@ -39,8 +39,7 @@ def parse_date_bound(value: str | None = None, field_name: str = "date") -> date
         parsed = datetime.fromisoformat(iso)
     except ValueError as exc:
         raise ValueError(
-            f"{field_name} must be an ISO date string "
-            f"(e.g. '2026-04-01' or '2026-04-01T09:30:00'), got {value!r}"
+            f"{field_name} must be an ISO date string (e.g. '2026-04-01' or '2026-04-01T09:30:00'), got {value!r}"
         ) from exc
     if parsed.tzinfo is not None:
         parsed = parsed.replace(tzinfo=None)
@@ -60,9 +59,7 @@ def parse_window(since: str | None = None, before: str | None = None) -> tuple[d
     return since_dt, before_dt
 
 
-def filed_at_in_window(
-    filed_at: object, since_dt: datetime | None, before_dt: datetime | None
-) -> bool:
+def filed_at_in_window(filed_at: object, since_dt: datetime | None, before_dt: datetime | None) -> bool:
     """True if a recall's ``filed_at`` falls in ``[since, before)``.
 
     ``since`` is inclusive and ``before`` is exclusive.

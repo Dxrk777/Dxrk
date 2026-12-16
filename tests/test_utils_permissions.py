@@ -131,13 +131,7 @@ class TestPolicyEngine_Evaluate:
         assert rule is None
 
     def test_matching_rule(self):
-        engine = _engine(
-            rules=[
-                perms.Rule(
-                    id="r1", subject="*", resource="Read", action=perms.Action.Allow
-                )
-            ]
-        )
+        engine = _engine(rules=[perms.Rule(id="r1", subject="*", resource="Read", action=perms.Action.Allow)])
         action, rule, err = engine.Evaluate(perms.EvalContext(tool_name="Read"))
         assert err is None
         assert action == perms.Action.Allow
@@ -209,12 +203,8 @@ class TestPolicyEngine_Evaluate:
         engine = _engine(
             strategy=perms.Strategy.MostRestrictive,
             rules=[
-                perms.Rule(
-                    id="r1", subject="*", resource="Read", action=perms.Action.Allow
-                ),
-                perms.Rule(
-                    id="r2", subject="*", resource="Read", action=perms.Action.Ask
-                ),
+                perms.Rule(id="r1", subject="*", resource="Read", action=perms.Action.Allow),
+                perms.Rule(id="r2", subject="*", resource="Read", action=perms.Action.Ask),
             ],
         )
         action, rule, _ = engine.Evaluate(perms.EvalContext(tool_name="Read"))
@@ -225,12 +215,8 @@ class TestPolicyEngine_Evaluate:
         engine = _engine(
             strategy=perms.Strategy.MostRestrictive,
             rules=[
-                perms.Rule(
-                    id="r1", subject="*", resource="Read", action=perms.Action.Allow
-                ),
-                perms.Rule(
-                    id="r2", subject="*", resource="Read", action=perms.Action.Deny
-                ),
+                perms.Rule(id="r1", subject="*", resource="Read", action=perms.Action.Allow),
+                perms.Rule(id="r2", subject="*", resource="Read", action=perms.Action.Deny),
             ],
         )
         action, rule, _ = engine.Evaluate(perms.EvalContext(tool_name="Read"))
@@ -262,19 +248,13 @@ class TestPolicyEngine_Conditions:
                     id="r1",
                     subject="*",
                     resource="Read",
-                    conditions=[
-                        perms.Condition(field="ENV", operator="eq", value="prod")
-                    ],
+                    conditions=[perms.Condition(field="ENV", operator="eq", value="prod")],
                 )
             ]
         )
-        _, rule, _ = engine.Evaluate(
-            self._ctx(tool_name="Read", env_vars={"ENV": "prod"})
-        )
+        _, rule, _ = engine.Evaluate(self._ctx(tool_name="Read", env_vars={"ENV": "prod"}))
         assert rule is not None
-        _, rule, _ = engine.Evaluate(
-            self._ctx(tool_name="Read", env_vars={"ENV": "dev"})
-        )
+        _, rule, _ = engine.Evaluate(self._ctx(tool_name="Read", env_vars={"ENV": "dev"}))
         assert rule is None
 
     def test_neq(self):
@@ -284,19 +264,13 @@ class TestPolicyEngine_Conditions:
                     id="r1",
                     subject="*",
                     resource="Read",
-                    conditions=[
-                        perms.Condition(field="ENV", operator="neq", value="prod")
-                    ],
+                    conditions=[perms.Condition(field="ENV", operator="neq", value="prod")],
                 )
             ]
         )
-        _, rule, _ = engine.Evaluate(
-            self._ctx(tool_name="Read", env_vars={"ENV": "dev"})
-        )
+        _, rule, _ = engine.Evaluate(self._ctx(tool_name="Read", env_vars={"ENV": "dev"}))
         assert rule is not None
-        _, rule, _ = engine.Evaluate(
-            self._ctx(tool_name="Read", env_vars={"ENV": "prod"})
-        )
+        _, rule, _ = engine.Evaluate(self._ctx(tool_name="Read", env_vars={"ENV": "prod"}))
         assert rule is None
 
     def test_glob(self):
@@ -306,11 +280,7 @@ class TestPolicyEngine_Conditions:
                     id="r1",
                     subject="*",
                     resource="Read",
-                    conditions=[
-                        perms.Condition(
-                            field="resource", operator="glob", value="*.txt"
-                        )
-                    ],
+                    conditions=[perms.Condition(field="resource", operator="glob", value="*.txt")],
                 )
             ]
         )
@@ -326,11 +296,7 @@ class TestPolicyEngine_Conditions:
                     id="r1",
                     subject="*",
                     resource="Read",
-                    conditions=[
-                        perms.Condition(
-                            field="resource", operator="regex", value="^a.+"
-                        )
-                    ],
+                    conditions=[perms.Condition(field="resource", operator="regex", value="^a.+")],
                 )
             ]
         )
@@ -346,9 +312,7 @@ class TestPolicyEngine_Conditions:
                     id="r1",
                     subject="*",
                     resource="Read",
-                    conditions=[
-                        perms.Condition(field="resource", operator="regex", value="[")
-                    ],
+                    conditions=[perms.Condition(field="resource", operator="regex", value="[")],
                 )
             ]
         )
@@ -362,9 +326,7 @@ class TestPolicyEngine_Conditions:
                     id="r1",
                     subject="*",
                     resource="Read",
-                    conditions=[
-                        perms.Condition(field="user", operator="in", value="alice, bob")
-                    ],
+                    conditions=[perms.Condition(field="user", operator="in", value="alice, bob")],
                 )
             ]
         )
@@ -380,9 +342,7 @@ class TestPolicyEngine_Conditions:
                     id="r1",
                     subject="*",
                     resource="Read",
-                    conditions=[
-                        perms.Condition(field="user", operator="gt", value="a")
-                    ],
+                    conditions=[perms.Condition(field="user", operator="gt", value="a")],
                 )
             ]
         )
@@ -397,9 +357,7 @@ class TestPolicyEngine_Conditions:
                     id="r2",
                     subject="*",
                     resource="Read",
-                    conditions=[
-                        perms.Condition(field="user", operator="lt", value="z")
-                    ],
+                    conditions=[perms.Condition(field="user", operator="lt", value="z")],
                 )
             ]
         )
@@ -415,9 +373,7 @@ class TestPolicyEngine_Conditions:
                     id="r1",
                     subject="*",
                     resource="Read",
-                    conditions=[
-                        perms.Condition(field="user", operator="bogus", value="x")
-                    ],
+                    conditions=[perms.Condition(field="user", operator="bogus", value="x")],
                 )
             ]
         )
@@ -494,9 +450,7 @@ class TestPolicySerialization:
                     resource="Read",
                     action=perms.Action.Allow,
                     priority=2,
-                    conditions=[
-                        perms.Condition(field="ENV", operator="eq", value="prod")
-                    ],
+                    conditions=[perms.Condition(field="ENV", operator="eq", value="prod")],
                 )
             ],
         )
@@ -525,9 +479,7 @@ class TestPolicySerialization:
             "priority",
         ]
         assert rule["action"] == 0
-        assert rule["conditions"] == [
-            {"field": "ENV", "operator": "eq", "value": "prod"}
-        ]
+        assert rule["conditions"] == [{"field": "ENV", "operator": "eq", "value": "prod"}]
 
     def test_marshal_omits_empty_conditions(self):
         p = perms.Policy(
@@ -552,9 +504,7 @@ class TestPolicySerialization:
                     resource="Bash",
                     action=perms.Action.Deny,
                     priority=3,
-                    conditions=[
-                        perms.Condition(field="dir", operator="glob", value="/home/*")
-                    ],
+                    conditions=[perms.Condition(field="dir", operator="glob", value="/home/*")],
                 )
             ],
         )
@@ -592,9 +542,7 @@ class TestPolicySerialization:
         assert got.name == ""
 
     def test_unmarshal_drops_non_dict_rules(self):
-        got, err = perms.UnmarshalPolicyJSON(
-            json.dumps({"rules": [{"id": "r1"}, "junk", None], "name": "x"})
-        )
+        got, err = perms.UnmarshalPolicyJSON(json.dumps({"rules": [{"id": "r1"}, "junk", None], "name": "x"}))
         assert err is None
         assert got is not None
         assert [r.id for r in got.rules] == ["r1"]
@@ -713,10 +661,7 @@ class TestLayeredPolicy:
             ],
         )
         lp.AddLayer(perms.Layer.LayerOrganization, replacement)
-        assert (
-            len([l for l in lp.Layers() if l.layer == perms.Layer.LayerOrganization])
-            == 1
-        )
+        assert len([l for l in lp.Layers() if l.layer == perms.Layer.LayerOrganization]) == 1
 
     def test_remove_layer(self):
         lp = perms.NewLayeredPolicy()
@@ -788,9 +733,7 @@ class TestLoadProjectPolicy:
             json.dumps(
                 {
                     "name": "a",
-                    "rules": [
-                        {"id": "ra", "subject": "*", "resource": "Read", "action": 0}
-                    ],
+                    "rules": [{"id": "ra", "subject": "*", "resource": "Read", "action": 0}],
                 }
             )
         )
@@ -798,9 +741,7 @@ class TestLoadProjectPolicy:
             json.dumps(
                 {
                     "name": "b",
-                    "rules": [
-                        {"id": "rb", "subject": "*", "resource": "Grep", "action": 0}
-                    ],
+                    "rules": [{"id": "rb", "subject": "*", "resource": "Grep", "action": 0}],
                 }
             )
         )
@@ -813,9 +754,7 @@ class TestLoadProjectPolicy:
     def test_deny_default_propagates(self, tmp_path):
         policy_dir = tmp_path / ".dxrk" / "policies"
         policy_dir.mkdir(parents=True)
-        (policy_dir / "a.json").write_text(
-            json.dumps({"name": "a", "default_action": 1})
-        )
+        (policy_dir / "a.json").write_text(json.dumps({"name": "a", "default_action": 1}))
         p, err = perms.LoadProjectPolicy(str(tmp_path))
         assert err is None
         assert p is not None
@@ -857,10 +796,7 @@ class TestLoadUserPolicy:
             default_action=perms.Action.Allow,
             rules=[perms.Rule(id="r1", subject="*", resource="Read")],
         )
-        assert (
-            perms.SavePolicyFile(p, str(config_dir / "permissions" / "policy.json"))
-            is None
-        )
+        assert perms.SavePolicyFile(p, str(config_dir / "permissions" / "policy.json")) is None
         got, err = perms.LoadUserPolicy(str(config_dir))
         assert err is None
         assert got == p
@@ -1007,15 +943,10 @@ class TestAssessRisk:
             "dd if=/dev/zero",
             "drop table users",
         ]:
-            assert perms.AssessRisk("Bash", resource) == perms.RiskLevel.Critical, (
-                resource
-            )
+            assert perms.AssessRisk("Bash", resource) == perms.RiskLevel.Critical, resource
 
     def test_url_bumps_low_to_medium(self):
-        assert (
-            perms.AssessRisk("WebFetch", "https://example.com")
-            == perms.RiskLevel.Medium
-        )
+        assert perms.AssessRisk("WebFetch", "https://example.com") == perms.RiskLevel.Medium
         assert perms.AssessRisk("Read", "https://example.com") == perms.RiskLevel.Medium
 
     def test_write_traversal_high(self):
@@ -1050,9 +981,7 @@ class TestToolRiskSummary:
         assert perms.ToolRiskSummary("Bash", "rm -rf /") == (
             "tool=Bash category=shell resource_type=directory risk=critical"
         )
-        assert perms.ToolRiskSummary("Read", "a.txt") == (
-            "tool=Read category=filesystem resource_type=file risk=low"
-        )
+        assert perms.ToolRiskSummary("Read", "a.txt") == ("tool=Read category=filesystem resource_type=file risk=low")
 
 
 class TestDangerousCommandPrefixes:
@@ -1209,10 +1138,7 @@ class TestAuditLog:
         err = log.ExportCSV(buf)
         assert err is None, err
         lines = buf.getvalue().split("\n")
-        assert (
-            lines[0]
-            == "timestamp,tool,resource,action,rule_id,layer,user,risk_level,details"
-        )
+        assert lines[0] == "timestamp,tool,resource,action,rule_id,layer,user,risk_level,details"
         assert lines[1] == "2026-01-01T12:00:00Z,Read,a.txt,allow,r1,default,alice,low,"
         assert lines[2] == ""
 
@@ -1313,9 +1239,7 @@ class TestPermissionCache:
         cache = perms.NewPermissionCache(timedelta(minutes=5))
         cache.Set(
             "k",
-            perms.CacheEntry(
-                key="k", expiry=datetime.now(UTC) - timedelta(seconds=5)
-            ),
+            perms.CacheEntry(key="k", expiry=datetime.now(UTC) - timedelta(seconds=5)),
         )
         entry, ok = cache.Get("k")
         assert entry is None
@@ -1389,9 +1313,7 @@ class TestPermissionCache:
     def test_disk_roundtrip(self, tmp_path):
         path = tmp_path / "cache.json"
         cache = perms.NewPermissionCache(timedelta(minutes=5))
-        cache.Set(
-            "a", perms.CacheEntry(key="a", action=perms.Action.Deny, rule_id="r1")
-        )
+        cache.Set("a", perms.CacheEntry(key="a", action=perms.Action.Deny, rule_id="r1"))
         err = cache.PersistToDisk(str(path))
         assert err is None, err
 
@@ -1410,9 +1332,7 @@ class TestPermissionCache:
         cache.Set("live", perms.CacheEntry(key="live"))
         cache.Set(
             "expired",
-            perms.CacheEntry(
-                key="expired", expiry=datetime.now(UTC) - timedelta(seconds=5)
-            ),
+            perms.CacheEntry(key="expired", expiry=datetime.now(UTC) - timedelta(seconds=5)),
         )
         assert cache.PersistToDisk(str(path)) is None
         cache2 = perms.NewPermissionCache(timedelta(0))
@@ -1459,15 +1379,9 @@ class TestCacheKey:
         int(k1, 16)
 
     def test_distinct_inputs(self):
-        assert perms.CacheKey("Read", "a.txt", "") != perms.CacheKey(
-            "Bash", "a.txt", ""
-        )
-        assert perms.CacheKey("Read", "a.txt", "") != perms.CacheKey(
-            "Read", "b.txt", ""
-        )
-        assert perms.CacheKey("Read", "a.txt", "x") != perms.CacheKey(
-            "Read", "a.txt", ""
-        )
+        assert perms.CacheKey("Read", "a.txt", "") != perms.CacheKey("Bash", "a.txt", "")
+        assert perms.CacheKey("Read", "a.txt", "") != perms.CacheKey("Read", "b.txt", "")
+        assert perms.CacheKey("Read", "a.txt", "x") != perms.CacheKey("Read", "a.txt", "")
 
     def test_matches_sha256_first_16_bytes(self):
         import hashlib

@@ -36,9 +36,7 @@ class WindsurfAdapter(Adapter):
         return str(Path(home_dir) / ".codeium" / "windsurf" / "memories")
 
     def system_prompt_file(self, home_dir: str = "") -> str:
-        return str(
-            Path(home_dir) / ".codeium" / "windsurf" / "memories" / "global_rules.md"
-        )
+        return str(Path(home_dir) / ".codeium" / "windsurf" / "memories" / "global_rules.md")
 
     def skills_dir(self, home_dir: str = "") -> str:
         return str(Path(home_dir) / ".codeium" / "windsurf" / "skills")

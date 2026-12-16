@@ -100,14 +100,14 @@ def _hybrid_rank(
         else:
             try:
                 vec_sim = max(0.0, 1.0 - float(dist))  # type: ignore[arg-type]
-            except (TypeError, ValueError):
+            except TypeError, ValueError:
                 vec_sim = 0.0
         r["bm25_score"] = round(raw, 3)
         base = vector_weight * vec_sim + bm25_weight * norm
         if rank_nudge is not None and i < len(rank_nudge):
             try:
                 base += float(rank_nudge[i])  # type: ignore[arg-type]
-            except (TypeError, ValueError):
+            except TypeError, ValueError:
                 pass
         scored.append((base, r))
     scored.sort(key=lambda p: p[0], reverse=True)
@@ -181,7 +181,7 @@ def hybrid_search(
         docs = recall_results.documents[0] if recall_results.documents else []
         metas = recall_results.metadatas[0] if recall_results.metadatas else []
         dists = recall_results.distances[0] if recall_results.distances else []
-    except (IndexError, AttributeError):
+    except IndexError, AttributeError:
         ids, docs, metas, dists = [], [], [], []
 
     # closet boost lookup
@@ -205,7 +205,7 @@ def hybrid_search(
                 if src and src not in boost_by_source:
                     try:
                         dval = float(cdist) if cdist is not None else 2.0
-                    except (TypeError, ValueError):
+                    except TypeError, ValueError:
                         dval = 2.0
                     boost_by_source[src] = (rank, dval, str(cdoc)[:200] if isinstance(cdoc, str) else "")
         except Exception:
@@ -229,7 +229,7 @@ def hybrid_search(
         doc_str = str(doc) if doc is not None else ""
         try:
             dist_f = float(dist) if dist is not None else 1.0
-        except (TypeError, ValueError):
+        except TypeError, ValueError:
             dist_f = 1.0
         source = str(meta.get("source_file", "")) if isinstance(meta.get("source_file"), str) else ""
         boost = 0.0

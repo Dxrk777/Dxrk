@@ -572,7 +572,9 @@ class TestSearchGaps:
         try:
             for i in range(20):
                 col.add(
-                    documents=[f"unique vocab alpha beta {i} gamma delta"], ids=[f"t{i}"], metadatas=[{"partition": "w"}]
+                    documents=[f"unique vocab alpha beta {i} gamma delta"],
+                    ids=[f"t{i}"],
+                    metadatas=[{"partition": "w"}],
                 )
             out = hybrid_search(col, "alpha", n_results=1, since="2020-01-01", before="2030-01-01")
             assert out.get("date_filter_pool_truncated") is True
@@ -872,7 +874,9 @@ class TestPolicyGaps:
             d1 = dm.add_recall("w", "r", _content("checksum alpha keeper"), "/c1.md", 0)
             col = dm._collection(create=False)
             col.upsert(
-                documents=[_content("legacy row no checksum")], ids=["leg1"], metadatas=[{"partition": "w", "subgroup": "r"}]
+                documents=[_content("legacy row no checksum")],
+                ids=["leg1"],
+                metadatas=[{"partition": "w", "subgroup": "r"}],
             )
             out = PolicyEngine(dm)._run_checksum_sweep()
             assert out["checked"] == 2
@@ -1705,7 +1709,9 @@ class TestSangreGlobulos:
             assert dm.pin_recall(d_pin) is True
             col = dm._collection(create=False)
             col.upsert(
-                documents=[_content("mix legacy zeta keeper")], ids=["legacy1"], metadatas=[{"partition": "w", "subgroup": "r"}]
+                documents=[_content("mix legacy zeta keeper")],
+                ids=["legacy1"],
+                metadatas=[{"partition": "w", "subgroup": "r"}],
             )
             u = dm.partition_usage("w")
             assert u["count"] == 6

@@ -66,15 +66,9 @@ def test_get_objective():
 
 def test_list_objectives():
     tracker = new_tracker()
-    tracker.register_objective(
-        Objective(name="obj1", type=ObjectiveType.LATENCY, target=0.99)
-    )
-    tracker.register_objective(
-        Objective(name="obj2", type=ObjectiveType.AVAILABILITY, target=0.999)
-    )
-    tracker.register_objective(
-        Objective(name="obj3", type=ObjectiveType.ACCURACY, target=0.95)
-    )
+    tracker.register_objective(Objective(name="obj1", type=ObjectiveType.LATENCY, target=0.99))
+    tracker.register_objective(Objective(name="obj2", type=ObjectiveType.AVAILABILITY, target=0.999))
+    tracker.register_objective(Objective(name="obj3", type=ObjectiveType.ACCURACY, target=0.95))
     assert len(tracker.list_objectives()) == 3
 
 
@@ -179,11 +173,7 @@ def test_multi_window_evaluator_empty():
 
 def test_tracker_concurrent_access():
     tracker = new_tracker()
-    tracker.register_objective(
-        Objective(
-            name="concurrent", target=0.99, current=0.95, window=timedelta(minutes=1)
-        )
-    )
+    tracker.register_objective(Objective(name="concurrent", target=0.99, current=0.95, window=timedelta(minutes=1)))
 
     def update():
         tracker.update_objective("concurrent", 0.95)
@@ -221,11 +211,7 @@ def test_tracker_concurrent_access():
 
 def test_zero_burn_rate():
     tracker = new_tracker()
-    tracker.register_objective(
-        Objective(
-            name="no-change", target=0.99, current=0.99, window=timedelta(minutes=1)
-        )
-    )
+    tracker.register_objective(Objective(name="no-change", target=0.99, current=0.99, window=timedelta(minutes=1)))
     tracker.update_objective("no-change", 0.99)
     obj = tracker.get_objective("no-change")
     assert obj.burn_rate == 0

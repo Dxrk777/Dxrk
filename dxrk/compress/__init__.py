@@ -74,9 +74,7 @@ class Compressor:
                 accum += chunk.size
         return kept, True
 
-    def _trim_head(
-        self, contents: list[Content], target: int
-    ) -> tuple[list[Content], bool]:
+    def _trim_head(self, contents: list[Content], target: int) -> tuple[list[Content], bool]:
         result = list(contents)
         per_block = target // len(contents) if contents else 0
         for i, chunk in enumerate(contents):
@@ -95,9 +93,7 @@ class Compressor:
             )
         return result, True
 
-    def _summarize(
-        self, contents: list[Content], target: int
-    ) -> tuple[list[Content], bool]:
+    def _summarize(self, contents: list[Content], target: int) -> tuple[list[Content], bool]:
         per_block = target // max(len(contents), 1)
         result = list(contents)
         for i, chunk in enumerate(contents):
@@ -293,9 +289,7 @@ class TrimmedResult:
 
 def trim(text: str, max_bytes: int) -> TrimmedResult:
     if len(text) <= max_bytes:
-        return TrimmedResult(
-            content=text, original_bytes=0, trimmed_bytes=0, ratio=0.0, strategy="none"
-        )
+        return TrimmedResult(content=text, original_bytes=0, trimmed_bytes=0, ratio=0.0, strategy="none")
     cut = text[:max_bytes]
     return TrimmedResult(
         content=cut,

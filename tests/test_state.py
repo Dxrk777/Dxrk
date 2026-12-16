@@ -86,11 +86,7 @@ def test_model_assignments_round_trip(tmp_path):
             "sdd-archive": "haiku",
             "default": "sonnet",
         },
-        model_assignments={
-            "sdd-init": ModelAssignmentState(
-                provider_id="anthropic", model_id="claude-sonnet-4"
-            )
-        },
+        model_assignments={"sdd-init": ModelAssignmentState(provider_id="anthropic", model_id="claude-sonnet-4")},
     )
     write(str(tmp_path), want)
     got = read(str(tmp_path))
@@ -102,9 +98,7 @@ def test_model_assignments_round_trip(tmp_path):
 def test_model_assignment_state_effort_round_trip(tmp_path):
     want = InstallState(
         model_assignments={
-            "sdd-apply": ModelAssignmentState(
-                provider_id="anthropic", model_id="claude-opus-4", effort="high"
-            )
+            "sdd-apply": ModelAssignmentState(provider_id="anthropic", model_id="claude-opus-4", effort="high")
         }
     )
     write(str(tmp_path), want)

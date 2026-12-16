@@ -38,12 +38,8 @@ class MockProvider:
         )
 
 
-def entry(
-    name: str, fail: bool = False, cost: int = 0, model: str = "gpt-4o-mini"
-) -> ProviderEntry:
-    return ProviderEntry(
-        name=name, model=model, provider=MockProvider(name, fail, cost)
-    )
+def entry(name: str, fail: bool = False, cost: int = 0, model: str = "gpt-4o-mini") -> ProviderEntry:
+    return ProviderEntry(name=name, model=model, provider=MockProvider(name, fail, cost))
 
 
 def key_for_index(i: int) -> str:
@@ -122,9 +118,7 @@ def test_cost_tracker_unknown_model() -> None:
 
 def test_semantic_cache_set_and_get() -> None:
     cache = SemanticCache()
-    cache.set(
-        "hello world", QueryResponse(text="hi there", input_tokens=10, output_tokens=5)
-    )
+    cache.set("hello world", QueryResponse(text="hi there", input_tokens=10, output_tokens=5))
     resp, ok = cache.get("hello world")
     assert ok
     assert resp.text == "hi there"

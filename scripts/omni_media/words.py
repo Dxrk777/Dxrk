@@ -291,8 +291,7 @@ def build_word_ass(
             suffix = " " if index + 1 < len(group) else ""
             parts.append(f"{{\\kf{duration_cs}}}{escape_ass(word.text)}{suffix}")
         lines.append(
-            f"Dialogue: 0,{ass_time(start)},{ass_time(end)},{style_name},,0,0,0,,"
-            f"{{\\fad(120,120)}}{''.join(parts)}"
+            f"Dialogue: 0,{ass_time(start)},{ass_time(end)},{style_name},,0,0,0,,{{\\fad(120,120)}}{''.join(parts)}"
         )
     return ass_header(resolved, play_res=play_res) + "\n".join(lines) + "\n"
 

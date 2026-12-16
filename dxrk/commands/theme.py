@@ -30,7 +30,7 @@ def current_theme() -> str:
     try:
         with open(theme_state_path(), encoding="utf-8") as f:
             return str(json.load(f).get("theme", "default"))
-    except (OSError, json.JSONDecodeError):
+    except OSError, json.JSONDecodeError:
         return "default"
 
 

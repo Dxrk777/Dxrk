@@ -174,33 +174,15 @@ class TestStore:
 
     def test_insert_empty_id_skipped(self):
         store = VectorStore(dimensions=3)
-        store.Insert(
-            [
-                VectorRecord(
-                    id="", chunk=Chunk("a", "a.py", 1, 1, "python"), embedding=[1.0]
-                )
-            ]
-        )
+        store.Insert([VectorRecord(id="", chunk=Chunk("a", "a.py", 1, 1, "python"), embedding=[1.0])])
         assert store.Len() == 0
 
     def test_delete_and_clear(self):
         store = VectorStore(dimensions=3)
-        store.Insert(
-            [
-                VectorRecord(
-                    id="1", chunk=Chunk("a", "a.py", 1, 1, "python"), embedding=[1.0]
-                )
-            ]
-        )
+        store.Insert([VectorRecord(id="1", chunk=Chunk("a", "a.py", 1, 1, "python"), embedding=[1.0])])
         store.Delete("1")
         assert store.Len() == 0
-        store.Insert(
-            [
-                VectorRecord(
-                    id="1", chunk=Chunk("a", "a.py", 1, 1, "python"), embedding=[1.0]
-                )
-            ]
-        )
+        store.Insert([VectorRecord(id="1", chunk=Chunk("a", "a.py", 1, 1, "python"), embedding=[1.0])])
         store.Clear()
         assert store.Len() == 0
 
@@ -353,17 +335,13 @@ class TestRAG:
         assert rag._indexer._cfg.chunk_overlap == 64
 
     def test_new_custom_chunk_cfg(self, tmp_path):
-        cfg = Config(
-            api_key="k", root_dir=str(tmp_path), chunk_size=64, chunk_overlap=8
-        )
+        cfg = Config(api_key="k", root_dir=str(tmp_path), chunk_size=64, chunk_overlap=8)
         rag = New(cfg)
         assert rag._indexer._cfg.chunk_size == 64
         assert rag._indexer._cfg.chunk_overlap == 8
 
     def test_new_negative_chunk_uses_defaults(self, tmp_path):
-        cfg = Config(
-            api_key="k", root_dir=str(tmp_path), chunk_size=-10, chunk_overlap=-2
-        )
+        cfg = Config(api_key="k", root_dir=str(tmp_path), chunk_size=-10, chunk_overlap=-2)
         rag = New(cfg)
         assert rag._indexer._cfg.chunk_size == 512
         assert rag._indexer._cfg.chunk_overlap == 64
@@ -396,9 +374,7 @@ class TestTools:
         idx.Index()
         from dxrk.rag.rag import RAG
 
-        return RAG(
-            indexer=idx, store=store, embedder=_FakeEmbedder(), enabled=True
-        ), store
+        return RAG(indexer=idx, store=store, embedder=_FakeEmbedder(), enabled=True), store
 
     def test_register_tools(self, tmp_path):
         rag, _ = self._rag_with_data(tmp_path)

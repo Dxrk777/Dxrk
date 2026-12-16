@@ -68,9 +68,7 @@ class Tool:
             return None
         return self._validate(input_)
 
-    def execute(
-        self, ctx: Any, input_: dict[str, Any] | None
-    ) -> tuple[Any, str | None]:
+    def execute(self, ctx: Any, input_: dict[str, Any] | None) -> tuple[Any, str | None]:
         if not self._is_enabled:
             return None, f'tool "{self._name}" is not enabled'
         err = self.validate(input_)
@@ -105,9 +103,7 @@ def build(def_: ToolDef) -> Tool:
         validate=def_.validate,
         is_enabled=def_.is_enabled if def_.is_enabled is not None else True,
         is_read_only=def_.is_read_only if def_.is_read_only is not None else False,
-        is_concurrent_safe=def_.is_concurrent_safe
-        if def_.is_concurrent_safe is not None
-        else False,
+        is_concurrent_safe=def_.is_concurrent_safe if def_.is_concurrent_safe is not None else False,
     )
 
 
@@ -141,8 +137,7 @@ class Registry:
 
 
 class Condition(Protocol):
-    """Determines whether a conditional tool activates for a given input.
-    """
+    """Determines whether a conditional tool activates for a given input."""
 
     def match(self, input_: dict[str, Any] | None) -> bool: ...
 
@@ -305,9 +300,7 @@ class ConditionalTool:
         return self._condition.match(input_)
 
     def description(self) -> str:
-        return (
-            f"{self._tool.description()} [condition: {self._condition.description()}]"
-        )
+        return f"{self._tool.description()} [condition: {self._condition.description()}]"
 
     def name(self) -> str:
         return self._tool.name()
@@ -327,9 +320,7 @@ class ConditionalTool:
     def validate(self, input_: dict[str, Any] | None) -> str | None:
         return self._tool.validate(input_)
 
-    def execute(
-        self, ctx: Any, input_: dict[str, Any] | None
-    ) -> tuple[Any, str | None]:
+    def execute(self, ctx: Any, input_: dict[str, Any] | None) -> tuple[Any, str | None]:
         return self._tool.execute(ctx, input_)
 
 
@@ -338,8 +329,6 @@ def filter_active(tools: list[Tool], input_: dict[str, Any] | None) -> list[Tool
     return [t for t in tools if t.is_enabled()]
 
 
-def filter_conditional_active(
-    tools: list[ConditionalTool], input_: dict[str, Any] | None
-) -> list[ConditionalTool]:
+def filter_conditional_active(tools: list[ConditionalTool], input_: dict[str, Any] | None) -> list[ConditionalTool]:
     """Return conditional tools whose condition matches (mirrors FilterConditionalActive)."""
     return [t for t in tools if t.is_active(input_)]

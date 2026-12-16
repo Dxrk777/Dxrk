@@ -26,6 +26,7 @@ def default_write_opts() -> WriteOpts:
     """Return sensible defaults. Mirrors fileops.DefaultWriteOpts."""
     return WriteOpts(create_dirs=True, mode=0o644, overwrite=True)
 
+
 # Backwards-compatible alias (Go-style name).
 DefaultWriteOpts = default_write_opts
 
@@ -50,6 +51,7 @@ def write_file(path: str, content: str, opts: WriteOpts) -> FileopsError | None:
             if err is not None:
                 return FileopsError(f"fileops: backup failed: {err}")
     return WriteAtomic(path, content.encode("utf-8"))
+
 
 # Backwards-compatible alias (Go-style name).
 WriteFile = write_file
@@ -90,6 +92,7 @@ def write_atomic(path: str, data: bytes) -> FileopsError | None:
             except OSError:
                 pass
 
+
 # Backwards-compatible alias (Go-style name).
 WriteAtomic = write_atomic
 
@@ -117,6 +120,7 @@ def backup_file(path: str) -> tuple[str, FileopsError | None]:
         return "", FileopsError(f"fileops: write backup: {e}")
     return bak, None
 
+
 # Backwards-compatible alias (Go-style name).
 BackupFile = backup_file
 
@@ -127,6 +131,7 @@ def write_lines(path: str, lines: list[str], opts: WriteOpts) -> FileopsError | 
     if len(lines) > 0:
         text += "\n"
     return WriteFile(path, text, opts)
+
 
 # Backwards-compatible alias (Go-style name).
 WriteLines = write_lines
@@ -144,6 +149,7 @@ def append_file(path: str, content: str) -> FileopsError | None:
         return FileopsError(str(e))
     return None
 
+
 # Backwards-compatible alias (Go-style name).
 AppendFile = append_file
 
@@ -155,6 +161,7 @@ def ensure_dir(path: str) -> FileopsError | None:
     except OSError as e:
         return FileopsError(str(e))
     return None
+
 
 # Backwards-compatible alias (Go-style name).
 EnsureDir = ensure_dir

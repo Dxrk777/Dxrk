@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-""" arXiv API provider."""
+"""arXiv API provider."""
 
 from __future__ import annotations
 

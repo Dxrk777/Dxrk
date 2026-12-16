@@ -765,9 +765,7 @@ class TestParseProfilePhaseFlag:
     def test_valid(self):
         from dxrk.cli.install import _parse_profile_phase_flag
 
-        name, phase, assignment = _parse_profile_phase_flag(
-            "my-profile:sdd-propose:anthropic/claude-3-haiku"
-        )
+        name, phase, assignment = _parse_profile_phase_flag("my-profile:sdd-propose:anthropic/claude-3-haiku")
         assert name == "my-profile"
         assert phase == "sdd-propose"
         assert assignment.provider_id == "anthropic"
