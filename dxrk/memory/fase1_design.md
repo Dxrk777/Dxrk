@@ -1,6 +1,6 @@
 # Fase 1: Spine RDU — Calibración, Juez y Consolidación Nocturna
 
-**Estado**: Diseño para revisión — NO implementar hasta aprobación  
+**Estado**: Diseño para revisión — NO implementar hasta aprobación
 **Contexto**: Fase 0 completa (RDU core, schema v2, quarantine, ledger hash-chain, cap memory.maintain, PolicyEngine opt-in, autonomy cull). Gates: 4880 passed, cov 85.91%.
 
 ---

@@ -129,4 +129,3 @@ jobs:
         shell: bash
         run: |
           uv run python -m pytest benchmarks/ -q --benchmark-disable 2>&1 || uv run python -m pytest benchmarks/ -q
-

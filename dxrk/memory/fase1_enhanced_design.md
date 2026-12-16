@@ -438,12 +438,12 @@ def reconsolidate(recall: dict, outcome: float) -> dict:
         # Ventana cerrada: decay suave
         recall["S"] *= 0.9
         return recall
-    
+
     if outcome >= 0.7:
         recall["S"] *= 1.1  # fortalecimiento post-recall
     else:
         recall["S"] *= 0.85  # debilitamiento
-    
+
     recall["reconsolidation_count"] += 1
     recall["labile_until"] = ""  # sale del estado lábil
     return recall
@@ -857,26 +857,26 @@ CALIBRACIÓN (calibrate.partition):
 # Nuevas claves en recall metadata
 {
     # ... Fase 0 keys (S, D, rd, score_ledger, etc.)
-    
+
     # Fase 1 additions
     "schema_version": 3,           # bump de 2 → 3
-    
+
     # TripleCopy (§5)
     "S_fast": 2.5,                 # S/4
     "S_deep": 40.0,                # S*4
-    
+
     # Synapse (§2)
     "synapse_weight": 0.5,         # [0,1]
     "synapse_last_stdp": "",       # ISO
-    
+
     # Reconsolidation (§7)
     "labile_until": "",            # ISO, vacío = estable
     "reconsolidation_count": 0,
-    
+
     # Metacog (§8)
     "confidence": 0.5,             # confianza propagada
     "predicted_r_history": [],     # cap 50, para ECE
-    
+
     # Calibration (§9)
     "calibration_params": null,    # o {a, b, c, pe_lambda} por recall (Fase 2)
 }

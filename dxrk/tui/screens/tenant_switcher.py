@@ -119,7 +119,7 @@ class RoleBadge(Static):
         border: solid $primary;
         text-style: bold;
     }
-    
+
     RoleBadge.admin { background: $error 20%; border: solid $error; color: $error; }
     RoleBadge.dev { background: $warning 20%; border: solid $warning; color: $warning; }
     RoleBadge.readonly { background: $panel; border: solid $primary; color: $text-muted; }
@@ -149,62 +149,62 @@ class TenantCard(Static):
         border: solid $primary 30%;
         opacity: 1;
     }
-    
+
     TenantCard:hover {
         background: $boost 50%;
         border: solid $accent;
     }
-    
+
     TenantCard.focused {
         background: $boost;
         border: solid $accent;
     }
-    
+
     TenantCard.active {
         border: solid $success;
         background: $success 10%;
     }
-    
+
     TenantCard.animating {
         opacity: 0.5;
     }
-    
+
     .card-main {
         width: 1fr;
         padding: 0 1;
         layout: vertical;
     }
-    
+
     .card-header {
         layout: horizontal;
         height: auto;
         margin-bottom: 1;
     }
-    
+
     .card-name {
         text-style: bold;
         color: $text;
         width: 1fr;
     }
-    
+
     .card-name.active { color: $success; }
     .card-name.focused { color: $accent; }
-    
+
     .card-badge { width: auto; margin-left: 1; }
-    
+
     .card-path {
         color: $text-muted;
         text-style: dim;
         overflow: hidden;
         text-overflow: ellipsis;
     }
-    
+
     .card-stats {
         layout: horizontal;
         height: 1;
         margin-top: 1;
     }
-    
+
     .stat-item {
         width: auto;
         min-width: 12;
@@ -213,10 +213,10 @@ class TenantCard(Static):
         text-style: dim;
         border-right: solid $primary 30%;
     }
-    
-    
+
+
     .stat-value { color: $text; text-style: bold; }
-    
+
     .card-role {
         width: 16;
         height: 3;
@@ -298,29 +298,29 @@ class PreviewPane(Static):
         layout: vertical;
         overflow-y: auto;
     }
-    
+
     .preview-section {
         margin-bottom: 2;
         padding: 1 0;
         border-bottom: solid $primary 30%;
     }
-    
+
     .preview-title {
         text-style: bold;
         color: $primary;
         margin-bottom: 1;
     }
-    
+
     .preview-label {
         color: $text-muted;
         text-style: dim;
     }
-    
+
     .preview-value {
         color: $text;
         margin-top: 0;
     }
-    
+
     .preview-role {
         text-style: bold;
         padding: 0 1;
@@ -383,12 +383,12 @@ class SearchInput(Input):
         border: solid $primary;
         background: $panel;
     }
-    
+
     SearchInput:focus {
         border: solid $accent;
         background: $surface;
     }
-    
+
     SearchInput .input-cursor {
         color: $accent;
     }
@@ -409,17 +409,17 @@ class ShortcutHelp(Static):
         margin-top: 1;
         height: auto;
     }
-    
+
     ShortcutHelp.hidden {
         display: none;
     }
-    
+
     .shortcut-key {
         color: $accent;
         text-style: bold;
         width: 20;
     }
-    
+
     .shortcut-desc {
         color: $text-muted;
     }
@@ -470,7 +470,7 @@ class TenantSwitcherScreen(ModalScreen[None]):
         layer: modal;
         background: $background 95%;
     }
-    
+
     #tenant-switcher-container {
         width: 130;
         max-width: 95%;
@@ -482,14 +482,14 @@ class TenantSwitcherScreen(ModalScreen[None]):
         layout: horizontal;
         overflow: hidden;
     }
-    
+
     #left-panel {
         width: 70%;
         height: 1fr;
         layout: vertical;
         padding-right: 1;
     }
-    
+
     #right-panel {
         width: 30%;
         min-width: 40;
@@ -497,7 +497,7 @@ class TenantSwitcherScreen(ModalScreen[None]):
         border-left: solid $primary 50%;
         background: $panel;
     }
-    
+
     #tenant-switcher-title {
         text-style: bold;
         color: $primary;
@@ -505,7 +505,7 @@ class TenantSwitcherScreen(ModalScreen[None]):
         margin-bottom: 0;
         padding: 0 0 1 0;
     }
-    
+
     #tenant-badge {
         text-align: center;
         color: $accent;
@@ -515,34 +515,34 @@ class TenantSwitcherScreen(ModalScreen[None]):
         padding: 0 2;
         border: solid $primary;
     }
-    
+
     #search-container {
         margin: 1 0;
         height: 3;
     }
-    
+
     #search-input {
         width: 100%;
     }
-    
+
     #tenant-list {
         height: 1fr;
         overflow-y: auto;
         border: solid $primary 30%;
         padding: 1;
     }
-    
+
     #tenant-list:focus {
         border: solid $accent;
     }
-    
+
     #empty-state {
         text-align: center;
         color: $warning;
         text-style: italic;
         padding: 3;
     }
-    
+
     #create-row {
         height: auto;
         margin-top: 1;
@@ -550,34 +550,34 @@ class TenantSwitcherScreen(ModalScreen[None]):
         border-top: solid $primary;
         layout: horizontal;
     }
-    
+
     #create-input {
         width: 1fr;
         margin-right: 1;
     }
-    
+
     #create-btn {
         width: 14;
     }
-    
+
     #right-panel-content {
         height: 1fr;
         layout: vertical;
         padding: 1;
     }
-    
+
     #preview-pane {
         height: 1fr;
     }
-    
+
     #shortcut-help {
         margin-top: 1;
     }
-    
+
     #shortcut-help.hidden {
         display: none;
     }
-    
+
     #footer-hints {
         text-align: center;
         color: $text-muted;
@@ -587,16 +587,16 @@ class TenantSwitcherScreen(ModalScreen[None]):
         border-top: solid $primary 30%;
         height: auto;
     }
-    
+
     .help-toggle {
         text-align: center;
         color: $text-muted;
         text-style: dim;
         margin-top: 1;
     }
-    
+
     /* Focus states (no keyframes: this Textual version rejects @keyframes) */
-    
+
     #search-input:focus {
         border: solid $accent;
         background: $surface;

@@ -1,7 +1,7 @@
 # Dxrk GitHub DX — Plan Top1 post-DxrkMemory 2.0
 
-> **Estado:** Historical (v0.2.0 release plan) · **Fecha:** 2026-08-28 · **Versión documento:** 0.2.0-draft  
-> **Alcance:** DX de GitHub (README, docs site, community, distribución vía git + GitHub Releases, star growth) **sin tocar `dxrk/memory/`**.  
+> **Estado:** Historical (v0.2.0 release plan) · **Fecha:** 2026-08-28 · **Versión documento:** 0.2.0-draft
+> **Alcance:** DX de GitHub (README, docs site, community, distribución vía git + GitHub Releases, star growth) **sin tocar `dxrk/memory/`**.
 > **Nota 2026-10:** sin PyPI por diseño (ver `.github/workflows/publish.yml:26-29` y commit `3b1d235`). La §5 checklist PyPI abajo es histórica y queda sustituida por release vía git + GitHub Releases; no ejecutar publish a PyPI.
 > **Contexto flagship (histórico v0.2.0):** DxrkMemory 2.0 cerrado — 14 módulos stdlib-only (`dxrk/memory` + `backend/`), 141 tests en `tests/test_memory*.py`, 203 py files en repo, CLI dual (`dxrk`/`dxrk-py`) + TUI Textual 22 screens, 42 agentes, 55 entradas `dxrk/`. Fase 2 enterprise multi-tenant diseñada. README 169L, `docs/memory.md` 209L, `MIGRATION_3.3.5_3.7.1` 97L, ADR-002 (separación memoria) y ADR-003 (stdlib-only vs hybrid) existen.
 > **Estado actual (v1.5.0):** Proyecto en v1.5.0 con 100% coverage, 7160 tests, 42 agentes. Este documento conserva el plan original de v0.2.0 como referencia histórica.

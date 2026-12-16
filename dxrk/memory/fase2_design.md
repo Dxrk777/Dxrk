@@ -160,7 +160,7 @@ class CircuitBreaker:
     def __init__(self, failure_threshold: int = 5, timeout: int = 60):
         self.failures = 0
         self.state = "closed"  # closed | open | half-open
-    
+
     def call(self, fn, *args, **kwargs):
         if self.state == "open":
             raise CircuitOpenError()
@@ -187,23 +187,23 @@ class ContinuousJudge:
         self.malla = malla
         self.eval = eval_harness
         self.interval = interval_hours
-    
+
     def run_continuous(self):
         while True:
             # 1. Sample queries recientes
             queries = self._sample_recent_queries(hours=24)
-            
+
             # 2. Evaluar contra ground truth
             results = self.eval.evaluate(queries)
-            
+
             # 3. Detectar regresión
             if self._regression_detected(results):
                 self._trigger_alert(results)
                 self._auto_rollback_if_needed()
-            
+
             # 4. Log metrics
             self._log_metrics(results)
-            
+
             time.sleep(self.interval * 3600)
 ```
 

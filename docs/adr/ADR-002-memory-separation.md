@@ -170,4 +170,3 @@ Si se decide fusionar en el futuro, este ADR se marca `Superseded` por `ADR-00X`
 - `mkdocs.yml` — `nav` incluye `ADR-002`
 
 > **Verificación**: `uv run python -m pytest -q tests/test_memory.py` → `19 passed`; `grep -rn "engram\|mempal" dxrk/memory --include="*.py" | wc -l` → `0`; `grep -rn "from dxrk.memory" dxrk/autonomy/learner.py dxrk/rag` → `0`.
-
