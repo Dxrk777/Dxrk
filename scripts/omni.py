@@ -40,7 +40,7 @@ from collections.abc import Sequence
 from dataclasses import asdict, dataclass
 from datetime import datetime
 from pathlib import Path
-from typing import Any, Protocol
+from typing import Any, Protocol, cast
 
 import httpx
 
@@ -73,6 +73,7 @@ if __package__:
     )
     from scripts.omni_media.voices import (
         DEFAULT_SPEAKER,
+        MultiVoiceNarration,
         VoiceLine,
         VoiceSpec,
         assign_scene_durations,
@@ -97,7 +98,7 @@ if __package__:
         write_word_ass,
     )
 else:
-    from omni_media.images import (
+    from omni_media.images import (  # type: ignore[no-redef]
         DEFAULT_COMFY_CHECKPOINT,
         DEFAULT_COMFY_URL,
         DEFAULT_NEGATIVE_PROMPT,
@@ -106,25 +107,26 @@ else:
         ImageResult,
         SDWebUIClient,
     )
-    from omni_media.longform import (
+    from omni_media.longform import (  # type: ignore[no-redef]
         LongformPlan,
         generate_longform_plan,
         plan_to_dict,
     )
-    from omni_media.music import (
+    from omni_media.music import (  # type: ignore[no-redef]
         build_music_generator,
         concat_audio_tracks,
         prepare_track,
         synthesize_ambient,
     )
-    from omni_media.upscale import (
+    from omni_media.upscale import (  # type: ignore[no-redef]
         Resolution,
         UpscaleConfig,
         parse_resolution,
         upscale_image,
     )
-    from omni_media.voices import (
+    from omni_media.voices import (  # type: ignore[no-redef]
         DEFAULT_SPEAKER,
+        MultiVoiceNarration,
         VoiceLine,
         VoiceSpec,
         assign_scene_durations,
@@ -135,7 +137,7 @@ else:
         synthesize_requests,
         timeline_words,
     )
-    from omni_media.words import (
+    from omni_media.words import (  # type: ignore[no-redef]
         NarrationResult,
         WordTiming,
         ass_header,
@@ -721,6 +723,7 @@ def generate_image(
             return ImageResult(dest, "placeholder", str(exc)[:200])
     if source in {"comfyui", "sdwebui", "auto"}:
         errors: list[str] = []
+        backend: ComfyUIClient | SDWebUIClient
         if source in {"comfyui", "auto"}:
             try:
                 backend = ComfyUIClient(
@@ -1315,7 +1318,7 @@ def _generate_music_track(
         return None
     prompt = config.music_prompt or config.topic
     if music_generator is not None:
-        return music_generator.generate(dest, duration, prompt)
+        return cast(Path | None, music_generator.generate(dest, duration, prompt))
     if config.music_source == "synth":
         return generate_music(dest, int(round(duration)), runner=runner)
     generator = build_music_generator(
@@ -1365,7 +1368,7 @@ def _build_contact_sheet(workdir: Path) -> Path | None:
         if __package__:
             from scripts.omni_media.contact_sheet import contact_sheet_for_run
         else:
-            from omni_media.contact_sheet import contact_sheet_for_run
+            from omni_media.contact_sheet import contact_sheet_for_run  # type: ignore[no-redef]
     except Exception as exc:  # pragma: no cover - import guard
         logger.warning("contact sheet import failed: %s", exc)
         return None
@@ -1947,6 +1950,7 @@ def run_longform_pipeline(
             chapter_dir = assets / f"chapter_{chapter.index:02d}"
             chapter_dir.mkdir(parents=True, exist_ok=True)
             chapter_speaker = getattr(chapter, "speaker", "") or config.default_speaker
+            narration: MultiVoiceNarration | NarrationResult
             if multi and voices is not None:
                 requests = segment_scenes(chapter.shots, default_speaker=chapter_speaker)
                 fallback_duration = float(config.chapter_duration) / max(1, len(requests))

@@ -28,7 +28,7 @@ from contextlib import contextmanager
 from dataclasses import dataclass
 from io import BytesIO
 from pathlib import Path
-from typing import Any
+from typing import Any, cast
 
 import httpx
 
@@ -140,7 +140,7 @@ def apply_workflow_template(
             return {str(key): replace(item) for key, item in value.items()}
         return value
 
-    return replace(copy.deepcopy(dict(template)))
+    return cast(dict[str, Any], replace(copy.deepcopy(dict(template))))
 
 
 def _prepare_image_bytes(payload: bytes, dest: Path, width: int = 1080, height: int = 1920) -> Path:

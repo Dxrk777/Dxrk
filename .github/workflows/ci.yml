@@ -69,7 +69,7 @@ jobs:
           /tmp/actionlint
 
       - name: Type check (mypy)
-        run: uv run mypy dxrk
+        run: uv run mypy dxrk scripts
 
       - name: Build docs (strict)
         if: matrix.os == 'ubuntu-latest'

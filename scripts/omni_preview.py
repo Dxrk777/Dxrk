@@ -19,7 +19,7 @@ import re
 import urllib.parse
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
-from typing import Any
+from typing import Any, cast
 
 try:
     from scripts.omni_media.preview import (
@@ -172,7 +172,7 @@ class PreviewHandler(BaseHTTPRequestHandler):
 
     @property
     def root(self) -> Path:
-        return self.server.root  # type: ignore[attr-defined]
+        return cast(Path, self.server.root)  # type: ignore[attr-defined]
 
     def log_message(self, format: str, *args: Any) -> None:  # noqa: A002 - stdlib API
         return
@@ -382,7 +382,8 @@ def make_server(root: Path, host: str = "127.0.0.1", port: int = 8765) -> Thread
 def serve(root: Path, host: str = "127.0.0.1", port: int = 8765) -> None:
     server = make_server(root, host, port)
     actual_host, actual_port = server.server_address[:2]
-    print(f"Dxrk Omni preview: http://{actual_host}:{actual_port}/")
+    host_text = actual_host.decode() if isinstance(actual_host, bytes) else actual_host
+    print(f"Dxrk Omni preview: http://{host_text}:{actual_port}/")
     print(f"Runs root: {Path(root).resolve()}")
     try:
         server.serve_forever()
