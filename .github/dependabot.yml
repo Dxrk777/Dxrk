@@ -10,6 +10,15 @@ updates:
     commit-message:
       prefix: "chore"
       include: "scope"
+    groups:
+      # Batch minor and patch bumps into one PR; major bumps stay individual
+      # so breaking changes are reviewed one at a time.
+      python-minor-patch:
+        patterns:
+          - "*"
+        update-types:
+          - "minor"
+          - "patch"
 
   - package-ecosystem: "github-actions"
     directory: "/"
