@@ -1361,6 +1361,33 @@
   
   
     <li class="md-nav__item">
+      <a href="../superpowers/plans/2026-11-04-omni-v1.6.0/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Plan Omni v1.6.0
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../releases/v1.3.0/" class="md-nav__link">
         
   
@@ -1430,8 +1457,8 @@
 
 <h1 id="dxrk-github-dx-plan-top1-post-dxrkmemory-20">Dxrk GitHub DX — Plan Top1 post-DxrkMemory 2.0</h1>
 <blockquote>
-<p><strong>Estado:</strong> Historical (v0.2.0 release plan) · <strong>Fecha:</strong> 2026-08-28 · <strong>Versión documento:</strong> 0.2.0-draft<br />
-<strong>Alcance:</strong> DX de GitHub (README, docs site, community, distribución vía git + GitHub Releases, star growth) <strong>sin tocar <code>dxrk/memory/</code></strong>.<br />
+<p><strong>Estado:</strong> Historical (v0.2.0 release plan) · <strong>Fecha:</strong> 2026-08-28 · <strong>Versión documento:</strong> 0.2.0-draft
+<strong>Alcance:</strong> DX de GitHub (README, docs site, community, distribución vía git + GitHub Releases, star growth) <strong>sin tocar <code>dxrk/memory/</code></strong>.
 <strong>Nota 2026-10:</strong> sin PyPI por diseño (ver <code>.github/workflows/publish.yml:26-29</code> y commit <code>3b1d235</code>). La §5 checklist PyPI abajo es histórica y queda sustituida por release vía git + GitHub Releases; no ejecutar publish a PyPI.
 <strong>Contexto flagship (histórico v0.2.0):</strong> DxrkMemory 2.0 cerrado — 14 módulos stdlib-only (<code>dxrk/memory</code> + <code>backend/</code>), 141 tests en <code>tests/test_memory*.py</code>, 203 py files en repo, CLI dual (<code>dxrk</code>/<code>dxrk-py</code>) + TUI Textual 22 screens, 42 agentes, 55 entradas <code>dxrk/</code>. Fase 2 enterprise multi-tenant diseñada. README 169L, <code>docs/memory.md</code> 209L, <code>MIGRATION_3.3.5_3.7.1</code> 97L, ADR-002 (separación memoria) y ADR-003 (stdlib-only vs hybrid) existen.
 <strong>Estado actual (v1.5.0):</strong> Proyecto en v1.5.0 con 100% coverage, 7160 tests, 42 agentes. Este documento conserva el plan original de v0.2.0 como referencia histórica.</p>
@@ -1794,14 +1821,15 @@ grep<span class="w"> </span>-E<span class="w"> </span><span class="s2">&quot;req
 
 <span class="c1"># 4) local quality gates (mismo que CI)</span>
 uv<span class="w"> </span>sync<span class="w"> </span>--all-extras<span class="w"> </span>--dev
-uvx<span class="w"> </span>ruff<span class="w"> </span>check<span class="w"> </span>dxrk<span class="w"> </span>tests<span class="w">           </span><span class="c1"># 0 errors</span>
-uv<span class="w"> </span>run<span class="w"> </span>mypy<span class="w"> </span>dxrk<span class="w">                    </span><span class="c1"># 218 files, 0 errors, python_version 3.13</span>
-uv<span class="w"> </span>run<span class="w"> </span>pytest<span class="w"> </span>-q<span class="w"> </span>--cov<span class="o">=</span>dxrk<span class="w"> </span>--cov-report<span class="o">=</span>term<span class="w"> </span>--cov-fail-under<span class="o">=</span><span class="m">80</span><span class="w">  </span><span class="c1"># &gt;=80%</span>
-uv<span class="w"> </span>audit<span class="w">                            </span><span class="c1"># 0 vulns</span>
+uvx<span class="w"> </span><span class="nv">ruff</span><span class="o">==</span><span class="m">0</span>.16.4<span class="w"> </span>check<span class="w"> </span>dxrk<span class="w"> </span>tests<span class="w"> </span>scripts<span class="w">          </span><span class="c1"># 0 errors</span>
+uvx<span class="w"> </span><span class="nv">ruff</span><span class="o">==</span><span class="m">0</span>.16.4<span class="w"> </span>format<span class="w"> </span>--check<span class="w"> </span>dxrk<span class="w"> </span>tests<span class="w"> </span>scripts
+uv<span class="w"> </span>run<span class="w"> </span>mypy<span class="w"> </span>dxrk<span class="w"> </span>scripts<span class="w">                           </span><span class="c1"># 0 errors, python_version 3.14</span>
+uv<span class="w"> </span>run<span class="w"> </span>python<span class="w"> </span>-m<span class="w"> </span>pytest<span class="w"> </span>-q<span class="w">                         </span><span class="c1"># 100% coverage (addopts)</span>
+uv<span class="w"> </span>audit<span class="w">                                           </span><span class="c1"># 0 vulns</span>
 
 <span class="c1"># 5) docs</span>
-uv<span class="w"> </span>run<span class="w"> </span>mkdocs<span class="w"> </span>build<span class="w">                 </span><span class="c1"># 0 warnings, site/ generado</span>
-<span class="c1"># opcional: uv run mkdocs serve y verificar /dx/, /memory/, /adr/</span>
+uv<span class="w"> </span>run<span class="w"> </span>zensical<span class="w"> </span>build<span class="w"> </span>--strict<span class="w">                     </span><span class="c1"># 0 issues, site/ generado</span>
+<span class="c1"># opcional: uv run zensical serve y verificar /dx/, /memory/, /adr/</span>
 
 <span class="c1"># 6) build sdist + wheel (smoke local, sin PyPI: sin twine check)</span>
 uv<span class="w"> </span>build<span class="w">                            </span><span class="c1"># dist/dxrk-0.2.0.tar.gz + .whl</span>
@@ -2018,7 +2046,7 @@ uv<span class="w"> </span>tool<span class="w"> </span>install<span class="w"> </
 </tr>
 <tr>
 <td><strong>Types</strong></td>
-<td style="text-align: right;"><code>mypy dxrk</code> 0 errors</td>
+<td style="text-align: right;"><code>mypy dxrk scripts</code> 0 errors</td>
 <td style="text-align: right;">0</td>
 <td>CI</td>
 </tr>
@@ -2026,13 +2054,13 @@ uv<span class="w"> </span>tool<span class="w"> </span>install<span class="w"> </
 <td><strong>Ruff</strong></td>
 <td style="text-align: right;">0</td>
 <td style="text-align: right;">0</td>
-<td><code>uvx ruff check</code></td>
+<td><code>uvx ruff==0.16.4 check/format</code></td>
 </tr>
 <tr>
 <td><strong>Docs build</strong></td>
-<td style="text-align: right;">0 warnings</td>
+<td style="text-align: right;">0 issues</td>
 <td style="text-align: right;">0</td>
-<td><code>mkdocs build</code></td>
+<td><code>zensical build --strict</code></td>
 </tr>
 <tr>
 <td><strong>README hero</strong></td>
@@ -2098,10 +2126,11 @@ uv<span class="w"> </span>tool<span class="w"> </span>install<span class="w"> </
 <span class="c1"># PR5 — docs: benchmarks + comparison + examples (puede ser 3 PRs separados)</span>
 </code></pre></div>
 <p>Cada PR verifica:</p>
-<div class="highlight"><pre><span></span><code>uvx<span class="w"> </span>ruff<span class="w"> </span>check<span class="w"> </span>dxrk<span class="w"> </span>tests
-uv<span class="w"> </span>run<span class="w"> </span>mypy<span class="w"> </span>dxrk
-uv<span class="w"> </span>run<span class="w"> </span>pytest<span class="w"> </span>-q<span class="w"> </span>--cov<span class="o">=</span>dxrk<span class="w"> </span>--cov-report<span class="o">=</span>term<span class="w"> </span>--cov-fail-under<span class="o">=</span><span class="m">80</span><span class="w">  </span><span class="c1"># gate histórico v0.2.0; v1.5.0 usa 100%</span>
-uv<span class="w"> </span>run<span class="w"> </span>mkdocs<span class="w"> </span>build<span class="w">  </span><span class="c1"># 0 warnings</span>
+<div class="highlight"><pre><span></span><code>uvx<span class="w"> </span><span class="nv">ruff</span><span class="o">==</span><span class="m">0</span>.16.4<span class="w"> </span>check<span class="w"> </span>dxrk<span class="w"> </span>tests<span class="w"> </span>scripts
+uvx<span class="w"> </span><span class="nv">ruff</span><span class="o">==</span><span class="m">0</span>.16.4<span class="w"> </span>format<span class="w"> </span>--check<span class="w"> </span>dxrk<span class="w"> </span>tests<span class="w"> </span>scripts
+uv<span class="w"> </span>run<span class="w"> </span>mypy<span class="w"> </span>dxrk<span class="w"> </span>scripts
+uv<span class="w"> </span>run<span class="w"> </span>python<span class="w"> </span>-m<span class="w"> </span>pytest<span class="w"> </span>-q<span class="w">  </span><span class="c1"># 100% coverage (gate actual; v0.2.0 usaba --cov-fail-under=80)</span>
+uv<span class="w"> </span>run<span class="w"> </span>zensical<span class="w"> </span>build<span class="w"> </span>--strict<span class="w">  </span><span class="c1"># 0 issues</span>
 </code></pre></div>
 <hr />
 <h2 id="10-riesgos-y-mitigaciones">10. Riesgos y mitigaciones</h2>

@@ -1106,6 +1106,33 @@
   
   
     <li class="md-nav__item">
+      <a href="../superpowers/plans/2026-11-04-omni-v1.6.0/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Plan Omni v1.6.0
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../releases/v1.3.0/" class="md-nav__link">
         
   
@@ -1335,9 +1362,9 @@
 <li><code>tests/</code> cubre adaptadores por agente, instalador, config, RAG, utils y el pipeline Omni.</li>
 <li>Correr la suite completa: <code>uv run python -m pytest</code>.</li>
 <li>Correr solo Omni: <code>uv run python -m pytest -q --no-cov tests/test_omni_script.py tests/test_omni_advanced.py</code>.</li>
-<li>Gate actual: <strong>7.406 passed, 1 skipped, 100.00% coverage</strong>.</li>
-<li>Tipos: <code>uv run mypy dxrk</code> (<strong>367 archivos</strong>, sin errores).</li>
-<li>Lint: <code>uvx ruff check dxrk tests</code>.</li>
+<li>Gate actual: <strong>7600 passed, 1 skipped, 100.00% coverage</strong>.</li>
+<li>Tipos: <code>uv run mypy dxrk scripts</code> (<strong>380 archivos</strong>, sin errores).</li>
+<li>Lint y formato: <code>uvx ruff==0.16.4 check dxrk tests scripts</code> y <code>uvx ruff==0.16.4 format --check dxrk tests scripts</code>.</li>
 </ul>
 
 

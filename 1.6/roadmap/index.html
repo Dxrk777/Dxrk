@@ -16,7 +16,7 @@
         <link rel="prev" href="../platforms/">
       
       
-        <link rel="next" href="../releases/v1.3.0/">
+        <link rel="next" href="../superpowers/plans/2026-11-04-omni-v1.6.0/">
       
       
         
@@ -1378,6 +1378,33 @@
   
   
     <li class="md-nav__item">
+      <a href="../superpowers/plans/2026-11-04-omni-v1.6.0/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Plan Omni v1.6.0
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../releases/v1.3.0/" class="md-nav__link">
         
   
@@ -1447,9 +1474,9 @@
 
 <h1 id="roadmap-dxrk-v020-v100-matriz-impactoesfuerzo-plan-priorizado">Roadmap Dxrk v0.2.0 → v1.0.0 — Matriz Impacto/Esfuerzo &amp; Plan Priorizado</h1>
 <blockquote>
-<p><strong>Estado:</strong> v1.0.0 GA Done (salvo R14 diferido a v2.0) · <strong>Fecha:</strong> 2026-09-08 · <strong>Versión:</strong> 1.0.0-done<br />
+<p><strong>Estado:</strong> v1.0.0 GA Done (salvo R14 diferido a v2.0) · <strong>Fecha:</strong> 2026-09-08 · <strong>Versión:</strong> 1.0.0-done
 <strong>Alcance:</strong> Deuda Fase1 + Enterprise multi-tenant Fase2 + DX Top1 Fase4 → GA v1.0.0. <strong>Sin tocar <code>dxrk/memory/</code></strong> salvo via <code>malla_path</code> per-tenant (ADR-002).
-<strong>Contexto flagship:</strong> DxrkMemory 2.0 cerrado — 14 módulos <code>dxrk/memory</code> + <code>backend/</code> (6303 LOC stdlib-only <code>sqlite3</code> FTS5 trigram→porter→unicode61, WAL <code>0o600</code>/<code>0o750</code>, 141 tests en <code>tests/test_memory*.py</code>, 2760+ totales), ADR-002 (aislamiento Memory/Learner/RAG) y ADR-003 (stdlib-only vs hybrid BM25 0.72 vs HNSW 0.88, 0 vs 420MB, P5 vence). Ver <code>docs/memory.md:1</code>, <code>docs/dx.md:1</code>, <code>docs/adr/ADR-002-memory-separation.md:1</code>, <code>docs/adr/ADR-003-hybrid-vs-stdlib.md:1</code>, <code>docs/MIGRATION_3.3.5_3.7.1.md:1</code>.<br />
+<strong>Contexto flagship:</strong> DxrkMemory 2.0 cerrado — 14 módulos <code>dxrk/memory</code> + <code>backend/</code> (6303 LOC stdlib-only <code>sqlite3</code> FTS5 trigram→porter→unicode61, WAL <code>0o600</code>/<code>0o750</code>, 141 tests en <code>tests/test_memory*.py</code>, 2760+ totales), ADR-002 (aislamiento Memory/Learner/RAG) y ADR-003 (stdlib-only vs hybrid BM25 0.72 vs HNSW 0.88, 0 vs 420MB, P5 vence). Ver <code>docs/memory.md:1</code>, <code>docs/dx.md:1</code>, <code>docs/adr/ADR-002-memory-separation.md:1</code>, <code>docs/adr/ADR-003-hybrid-vs-stdlib.md:1</code>, <code>docs/MIGRATION_3.3.5_3.7.1.md:1</code>.
 <strong>Nota 2026-10:</strong> sin PyPI por diseño (<code>.github/workflows/publish.yml:26-29</code>, commits <code>a396a00</code> y <code>3b1d235</code>). Las menciones a publish PyPI abajo son históricas del plan 0.2.0 y quedan sustituidas por release vía git + GitHub Releases; no ejecutar publish a PyPI.
 <strong>Nota 2026-11:</strong> el gate de cobertura vigente es <strong>100%</strong> (ver §6.1 y <code>pyproject.toml</code>). Las menciones a 80% en las secciones históricas de v0.2.0/v0.3.0 se conservan como registro del plan original y no describen el estado actual.
 <strong>Versiones anteriores:</strong> <code>pyproject.toml:7</code> <code>0.1.2</code> → <code>0.2.0</code> (DX + flagship docs) → <code>0.3.0</code>/<code>0.5.0</code> enterprise beta → <code>1.0.0</code> GA multi-tenant. Commits base: <code>4c4ab3f</code> flagship 4652 LOC <code>979</code> replaces, <code>bf0d106</code> coverage 141 + ADR-002 + hooks <code>stdio</code>. <code>git status</code> clean tras <code>bf0d106</code> salvo untracked <code>docs/dx.md</code> (535L) + <code>docs/adr/ADR-003-hybrid-vs-stdlib.md</code> (76L) — este roadmap los integra.</p>
@@ -2193,7 +2220,7 @@ Dependencia crítica:    R11 DI ──► R15 switcher (Money Pit si se invierte
 <tr>
 <td><strong>Tests</strong></td>
 <td><code>uv run python -m pytest -q</code></td>
-<td><code>7395+ passed, 1 skipped</code> (suite completa)</td>
+<td><code>7600 passed, 1 skipped</code> (suite completa)</td>
 <td>local + CI <code>ubuntu/macos/windows</code></td>
 </tr>
 <tr>
@@ -2204,14 +2231,14 @@ Dependencia crítica:    R11 DI ──► R15 switcher (Money Pit si se invierte
 </tr>
 <tr>
 <td><strong>Ruff</strong></td>
-<td><code>uvx ruff check dxrk tests</code></td>
+<td><code>uvx ruff==0.16.4 check dxrk tests scripts</code> + <code>format --check</code></td>
 <td><strong>0 errors</strong></td>
 <td><code>ci.yml</code> + pre-commit</td>
 </tr>
 <tr>
 <td><strong>Mypy</strong></td>
-<td><code>uv run mypy dxrk</code></td>
-<td><strong>0 errors, 367+ files, <code>python_version 3.14</code></strong></td>
+<td><code>uv run mypy dxrk scripts</code></td>
+<td><strong>0 errors, 380+ files, <code>python_version 3.14</code></strong></td>
 <td><code>ci.yml</code> excluye <code>tests/</code></td>
 </tr>
 <tr>
@@ -2222,9 +2249,9 @@ Dependencia crítica:    R11 DI ──► R15 switcher (Money Pit si se invierte
 </tr>
 <tr>
 <td><strong>Docs build</strong></td>
-<td><code>uv run mkdocs build</code></td>
-<td><strong>0 warnings</strong> (<code>pages not in nav</code> 0, <code>Unrecognised configuration</code> 0)</td>
-<td><code>mkdocs.yml</code> nav incluye <code>dx.md</code>+<code>ADR-003</code>+<code>roadmap.md</code> post-v0.2.0</td>
+<td><code>uv run zensical build --strict</code></td>
+<td><strong>0 issues</strong></td>
+<td><code>ci.yml</code> (ubuntu); deploy versionado con <code>mkdocs</code>+<code>mike</code>; nav incluye <code>dx.md</code>+<code>ADR-003</code>+<code>roadmap.md</code>+<code>Plan Omni v1.6.0</code></td>
 </tr>
 <tr>
 <td><strong>Audit</strong></td>
@@ -2434,8 +2461,9 @@ git<span class="w"> </span>diff<span class="w"> </span>--stat<span class="w"> </
 uv<span class="w"> </span>run<span class="w"> </span>mkdocs<span class="w"> </span>build<span class="w">  </span><span class="c1"># post-PR2 debe ser 0 warnings</span>
 
 <span class="c1"># PR v0.2.0-3..5 — README hero, benchmarks stub, coverage http — cada uno con:</span>
-uvx<span class="w"> </span>ruff<span class="w"> </span>check<span class="w"> </span>dxrk<span class="w"> </span>tests<span class="w">           </span><span class="c1"># 0 errors</span>
-uv<span class="w"> </span>run<span class="w"> </span>mypy<span class="w"> </span>dxrk<span class="w">                    </span><span class="c1"># 0 errors, python_version 3.14</span>
+uvx<span class="w"> </span><span class="nv">ruff</span><span class="o">==</span><span class="m">0</span>.16.4<span class="w"> </span>check<span class="w"> </span>dxrk<span class="w"> </span>tests<span class="w"> </span>scripts<span class="w">           </span><span class="c1"># 0 errors</span>
+uvx<span class="w"> </span><span class="nv">ruff</span><span class="o">==</span><span class="m">0</span>.16.4<span class="w"> </span>format<span class="w"> </span>--check<span class="w"> </span>dxrk<span class="w"> </span>tests<span class="w"> </span>scripts
+uv<span class="w"> </span>run<span class="w"> </span>mypy<span class="w"> </span>dxrk<span class="w"> </span>scripts<span class="w">                            </span><span class="c1"># 0 errors, python_version 3.14</span>
 uv<span class="w"> </span>run<span class="w"> </span>python<span class="w"> </span>-m<span class="w"> </span>pytest<span class="w"> </span>-q<span class="w"> </span>--cov<span class="o">=</span>dxrk<span class="w"> </span>--cov-report<span class="o">=</span>term<span class="w"> </span>--cov-fail-under<span class="o">=</span><span class="m">100</span><span class="w">  </span><span class="c1"># 100% non-Windows</span>
 grep<span class="w"> </span>-rn<span class="w"> </span><span class="s2">&quot;engram\|mempal&quot;</span><span class="w"> </span>--include<span class="o">=</span><span class="s2">&quot;*.py&quot;</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>wc<span class="w"> </span>-l<span class="w">  </span><span class="c1"># 0</span>
 
@@ -2504,13 +2532,13 @@ git<span class="w"> </span>tag<span class="w"> </span>-a<span class="w"> </span>
         
         
           
-          <a href="../releases/v1.3.0/" class="md-footer__link md-footer__link--next" aria-label="Next: Release v1.3.0">
+          <a href="../superpowers/plans/2026-11-04-omni-v1.6.0/" class="md-footer__link md-footer__link--next" aria-label="Next: Plan Omni v1.6.0">
             <div class="md-footer__title">
               <span class="md-footer__direction">
                 Next
               </span>
               <div class="md-ellipsis">
-                Release v1.3.0
+                Plan Omni v1.6.0
               </div>
             </div>
             <div class="md-footer__button md-icon">
