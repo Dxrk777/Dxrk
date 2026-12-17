@@ -84,6 +84,6 @@ Los artefactos de Omni viven en `outputs/`, que está ignorado por Git.
 - `tests/` cubre adaptadores por agente, instalador, config, RAG, utils y el pipeline Omni.
 - Correr la suite completa: `uv run python -m pytest`.
 - Correr solo Omni: `uv run python -m pytest -q --no-cov tests/test_omni_script.py tests/test_omni_advanced.py`.
-- Gate actual: **7.406 passed, 1 skipped, 100.00% coverage**.
-- Tipos: `uv run mypy dxrk` (**367 archivos**, sin errores).
-- Lint: `uvx ruff check dxrk tests`.
+- Gate actual: **7600 passed, 1 skipped, 100.00% coverage**.
+- Tipos: `uv run mypy dxrk scripts` (**380 archivos**, sin errores).
+- Lint y formato: `uvx ruff==0.16.4 check dxrk tests scripts` y `uvx ruff==0.16.4 format --check dxrk tests scripts`.

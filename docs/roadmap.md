@@ -283,12 +283,12 @@ Dependencia crítica:    R11 DI ──► R15 switcher (Money Pit si se invierte
 
 | Gate | Comando | Umbral | Dónde |
 |------|---------|--------|-------|
-| **Tests** | `uv run python -m pytest -q` | `7395+ passed, 1 skipped` (suite completa) | local + CI `ubuntu/macos/windows` |
+| **Tests** | `uv run python -m pytest -q` | `7600 passed, 1 skipped` (suite completa) | local + CI `ubuntu/macos/windows` |
 | **Coverage** | `uv run python -m pytest -q --cov=dxrk --cov-report=term --cov-fail-under=100` | **100%** non-Windows; Windows `pytest -q` sin cov | `ci.yml` gate solo `RUNNER_OS != Windows` |
-| **Ruff** | `uvx ruff check dxrk tests` | **0 errors** | `ci.yml` + pre-commit |
-| **Mypy** | `uv run mypy dxrk` | **0 errors, 367+ files, `python_version 3.14`** | `ci.yml` excluye `tests/` |
+| **Ruff** | `uvx ruff==0.16.4 check dxrk tests scripts` + `format --check` | **0 errors** | `ci.yml` + pre-commit |
+| **Mypy** | `uv run mypy dxrk scripts` | **0 errors, 380+ files, `python_version 3.14`** | `ci.yml` excluye `tests/` |
 | **Trace0** | `grep -rn "engram\|mempal" --include="*.py" \| wc -l` | **0** global; `grep -rn "engram\|mempal" dxrk/memory →0` (LEGACY `chr-join` permitido) | `docs/memory.md:205` verify; CI opcional `grep` step |
-| **Docs build** | `uv run mkdocs build` | **0 warnings** (`pages not in nav` 0, `Unrecognised configuration` 0) | `mkdocs.yml` nav incluye `dx.md`+`ADR-003`+`roadmap.md` post-v0.2.0 |
+| **Docs build** | `uv run zensical build --strict` | **0 issues** | `ci.yml` (ubuntu); deploy versionado con `mkdocs`+`mike`; nav incluye `dx.md`+`ADR-003`+`roadmap.md`+`Plan Omni v1.6.0` |
 | **Audit** | `uv audit` | **0 vulns** | `ci.yml` `ubuntu-latest` |
 | **No `dxrk/memory/` touch** | `git diff --stat main...HEAD -- dxrk/memory/ \| wc -l` | **0** (salvo `malla_path` wiring per-tenant vía param, no internals) | PR diffstat gate |
 
@@ -402,8 +402,9 @@ git diff --stat HEAD  # debe listar solo docs/roadmap.md (+ docs/dx.md + adr/ADR
 uv run mkdocs build  # post-PR2 debe ser 0 warnings
 
 # PR v0.2.0-3..5 — README hero, benchmarks stub, coverage http — cada uno con:
-uvx ruff check dxrk tests           # 0 errors
-uv run mypy dxrk                    # 0 errors, python_version 3.14
+uvx ruff==0.16.4 check dxrk tests scripts           # 0 errors
+uvx ruff==0.16.4 format --check dxrk tests scripts
+uv run mypy dxrk scripts                            # 0 errors, python_version 3.14
 uv run python -m pytest -q --cov=dxrk --cov-report=term --cov-fail-under=100  # 100% non-Windows
 grep -rn "engram\|mempal" --include="*.py" | wc -l  # 0
 

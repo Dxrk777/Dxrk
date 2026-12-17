@@ -7,10 +7,10 @@ Instrucciones para agentes de IA que trabajan en **Dxrk** (configurador/orquesta
 - Setup: `uv sync --all-extras --dev` (requiere Python 3.14+ y uv)
 - Test SIEMPRE: `uv run python -m pytest -q` — **nunca `uv run pytest`** (resuelve a `/usr/bin/pytest` del sistema, que no ve `textual` ni el venv)
 - Test con cobertura: `uv run python -m pytest -q --cov=dxrk --cov-report=term-missing --cov-fail-under=100`
-- Lint: `uvx ruff check dxrk tests` (regla `--fix` también usada)
-- Typecheck: `uv run mypy dxrk` (excluye `tests/`)
+- Lint: `uvx ruff==0.16.4 check dxrk tests scripts` y `uvx ruff==0.16.4 format --check dxrk tests scripts` (regla `--fix` también usada)
+- Typecheck: `uv run mypy dxrk scripts` (excluye `tests/`)
 - Audit de dependencias: `uv audit`
-- Docs: `mkdocs serve` / `mkdocs build` (config `mkdocs.yml`, tema Material + mkdocstrings)
+- Docs: `uv run zensical build --strict` (config `mkdocs.yml`; el deploy versionado sigue con `mkdocs` + `mike`)
 - Release: tag `v*` desde `main` dispara changelog + GitHub release (sin PyPI; distribución vía git, ver `.github/workflows/publish.yml:26-29`) (no tocar workflows de release)
 
 ## Arquitectura

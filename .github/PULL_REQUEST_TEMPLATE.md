@@ -14,10 +14,11 @@
 
 ## Verificaciones
 
-- [ ] `uvx ruff check dxrk tests` pasa
-- [ ] `uv run mypy dxrk` pasa
-- [ ] `uv run pytest -q` pasa (con los tests nuevos si corresponde)
+- [ ] `uvx ruff==0.16.4 check dxrk tests scripts` y `uvx ruff==0.16.4 format --check dxrk tests scripts` pasan
+- [ ] `uv run mypy dxrk scripts` pasa
+- [ ] `uv run python -m pytest -q` pasa (con los tests nuevos si corresponde)
 - [ ] `uv audit` sin vulnerabilidades nuevas
+- [ ] `uv run zensical build --strict` pasa
 - [ ] Tests para cambios de comportamiento agregados
 
 ## Cómo se probó

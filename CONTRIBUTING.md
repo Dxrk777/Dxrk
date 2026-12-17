@@ -22,10 +22,12 @@ uv sync --all-extras --dev
 Antes de pushear, todo debe pasar en verde:
 
 ```bash
-uvx ruff check dxrk tests     # lint
-uv run mypy dxrk              # type check
-uv run pytest -q              # tests (suite completa)
-uv audit                      # seguridad de dependencias
+uvx ruff==0.16.4 check dxrk tests scripts            # lint
+uvx ruff==0.16.4 format --check dxrk tests scripts   # formato
+uv run mypy dxrk scripts                              # type check
+uv run python -m pytest -q                            # tests (suite completa)
+uv audit                                              # seguridad de dependencias
+uv run zensical build --strict                        # docs (mismo build que CI)
 ```
 
 Los mismos checks corren en CI (ubuntu, macos, windows) — si pasa local, pasa en CI.

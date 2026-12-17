@@ -303,14 +303,15 @@ grep -E "requires-python|classifiers|readme|license|keywords|urls" pyproject.tom
 
 # 4) local quality gates (mismo que CI)
 uv sync --all-extras --dev
-uvx ruff check dxrk tests           # 0 errors
-uv run mypy dxrk                    # 218 files, 0 errors, python_version 3.13
-uv run pytest -q --cov=dxrk --cov-report=term --cov-fail-under=80  # >=80%
-uv audit                            # 0 vulns
+uvx ruff==0.16.4 check dxrk tests scripts          # 0 errors
+uvx ruff==0.16.4 format --check dxrk tests scripts
+uv run mypy dxrk scripts                           # 0 errors, python_version 3.14
+uv run python -m pytest -q                         # 100% coverage (addopts)
+uv audit                                           # 0 vulns
 
 # 5) docs
-uv run mkdocs build                 # 0 warnings, site/ generado
-# opcional: uv run mkdocs serve y verificar /dx/, /memory/, /adr/
+uv run zensical build --strict                     # 0 issues, site/ generado
+# opcional: uv run zensical serve y verificar /dx/, /memory/, /adr/
 
 # 6) build sdist + wheel (smoke local, sin PyPI: sin twine check)
 uv build                            # dist/dxrk-0.2.0.tar.gz + .whl
@@ -441,9 +442,9 @@ Cada ejemplo con `README` snippet + `uv run python examples/memory-30s.py` en CI
 | **Install size** | 0 MB extra (memory) | 0 MB | `du -sh .venv` |
 | **Cold start** | <50 ms wake_up | <40 ms | `bench_memory.py --cold` |
 | **Tests** | 141 memory + 2760 total, 80% cov (objetivo v0.2.0; v1.5.0 actual: 7160 tests, 100% cov) | 180 + 3000, 85% | `pytest --cov` |
-| **Types** | `mypy dxrk` 0 errors | 0 | CI |
-| **Ruff** | 0 | 0 | `uvx ruff check` |
-| **Docs build** | 0 warnings | 0 | `mkdocs build` |
+| **Types** | `mypy dxrk scripts` 0 errors | 0 | CI |
+| **Ruff** | 0 | 0 | `uvx ruff==0.16.4 check/format` |
+| **Docs build** | 0 issues | 0 | `zensical build --strict` |
 | **README hero** | 7 badges + 30s quickstart | + social proof | manual |
 | **Benchmarks page** | live + reproducible | + LOCOMO full | `docs/benchmarks.md` |
 | **Stars** | baseline + launch spike | +50% organic | GH insights |
@@ -490,10 +491,11 @@ Cada ejemplo con `README` snippet + `uv run python examples/memory-30s.py` en CI
 Cada PR verifica:
 
 ```bash
-uvx ruff check dxrk tests
-uv run mypy dxrk
-uv run pytest -q --cov=dxrk --cov-report=term --cov-fail-under=80  # gate histórico v0.2.0; v1.5.0 usa 100%
-uv run mkdocs build  # 0 warnings
+uvx ruff==0.16.4 check dxrk tests scripts
+uvx ruff==0.16.4 format --check dxrk tests scripts
+uv run mypy dxrk scripts
+uv run python -m pytest -q  # 100% coverage (gate actual; v0.2.0 usaba --cov-fail-under=80)
+uv run zensical build --strict  # 0 issues
 ```
 
 ---

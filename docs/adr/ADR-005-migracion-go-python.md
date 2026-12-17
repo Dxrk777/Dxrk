@@ -26,7 +26,7 @@ sin auditoría dedicada, y un sistema de skills **96.9% contenido sin curar**
 (import masivo de 4 fuentes externas). El conteo de agentes era inconsistente
 (28 vs 42 según la fuente) y no existía `SECURITY.md` ni proceso de reporte privado.
 
-La auditoría profunda del **2026-08-09** (`/home/dxrk/DXRK-AUDITORIA-2026-08-09.md`,
+La auditoría profunda del **2026-08-09** (`DXRK-AUDITORIA-2026-08-09.md`,
 externa al repo, commit `74d6280`) describe **exclusivamente esa era Go**:
 intento real de compilar Go 1.25.12 (§24), superficie `exec.Command` (§32),
 conteo de agentes con fecha exacta (§29), licencias de las 4 fuentes de skills (§31).
@@ -83,7 +83,7 @@ masivo) sin saber que fueron decisiones rechazadas, no olvidos.
    no existen; el código Python equivalente vive bajo `dxrk/` con `ruff` + `mypy`
    + `pytest` en CI (ver `CONTRIBUTING.md`, `.github/workflows/ci.yml`).
 5. **Auditoría 2026-08-09 archivada/obsoleta**: el archivo vive fuera del repo
-   (`/home/dxrk/DXRK-AUDITORIA-2026-08-09.md`) y **no se importa a `docs/`**.
+   (`DXRK-AUDITORIA-2026-08-09.md`) y **no se importa a `docs/`**.
    Su valor restante es histórico (entender por qué se migró), no operativo.
    Ninguna de sus tablas P0–P3 aplica a `main`.
 
@@ -167,7 +167,7 @@ superseded parcial, no ignorarla.
 - `pyproject.toml` — `requires-python >=3.13`, `[project.scripts] dxrk-py`
 - `docs/adr/ADR-003-hybrid-vs-stdlib.md` — rechazo de híbrido Rust/Go y sidecar `dxrk-memory`
 - `mkdocs.yml` — `nav` incluye `ADR-005`, `site_description` (14 agents)
-- Archivo externo (NO importado, solo histórico): `/home/dxrk/DXRK-AUDITORIA-2026-08-09.md`
+- Archivo externo (NO importado, solo histórico): `DXRK-AUDITORIA-2026-08-09.md`
   (§6 skills 96.9%, §24 compilación Go 1.25.12, §29 conteo de agentes, §31 licencias skills, §32 `exec.Command` ×22)
 
 > **Verificación**: `find . -name "*.go" -not -path "*/.git/*" | wc -l` → `0`;

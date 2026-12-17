@@ -411,10 +411,10 @@ Gate local actual:
 
 | Check | Resultado |
 | --- | --- |
-| Tests | **7.406 passed**, 1 skipped |
+| Tests | **7600 passed**, 1 skipped |
 | Coverage | **100.00%** (branch coverage, fail-under 100) |
-| Ruff | Limpio (`uvx ruff check dxrk tests`) |
-| Mypy | **367 archivos**, sin errores |
+| Ruff | Limpio (`uvx ruff==0.16.4 check dxrk tests scripts` + `format --check`) |
+| Mypy | **380 archivos**, sin errores |
 | `uv audit` | Limpio |
 | `uv build` | Wheel con `Requires-Python: >=3.14` |
 | CI | Linux, macOS y Windows sobre Python 3.14 |
@@ -437,10 +437,12 @@ uv run python -m pytest -q --no-cov \
 ### Otros gates
 
 ```bash
-uvx ruff check dxrk tests
-uv run mypy dxrk
+uvx ruff==0.16.4 check dxrk tests scripts
+uvx ruff==0.16.4 format --check dxrk tests scripts
+uv run mypy dxrk scripts
 uv audit
 uv build
+uv run zensical build --strict
 ```
 
 ---
@@ -506,7 +508,7 @@ Las contribuciones son bienvenidas. Antes de abrir un PR:
 
 1. Leé [`CONTRIBUTING.md`](CONTRIBUTING.md) y [`CODE_OF_CONDUCT.md`](CODE_OF_CONDUCT.md).
 2. Corré `uv sync --all-extras --dev`.
-3. Asegurate de que pasen `uv run python -m pytest`, `uvx ruff check dxrk tests`, `uv run mypy dxrk` y `uv audit`.
+3. Asegurate de que pasen `uv run python -m pytest -q`, `uvx ruff==0.16.4 check dxrk tests scripts`, `uvx ruff==0.16.4 format --check dxrk tests scripts`, `uv run mypy dxrk scripts`, `uv audit` y `uv run zensical build --strict`.
 4. Usá conventional commits y mantené los cambios atómicos.
 5. No commitees `.env`, secretos, tokens ni claves privadas.
 

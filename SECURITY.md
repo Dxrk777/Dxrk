@@ -6,6 +6,7 @@ Tómate en serio la seguridad de Dxrk. Reportar vulnerabilidades de forma respon
 
 | Versión | Soportada          |
 | ------- | ------------------ |
+| 1.6.x   | ✅ Sí              |
 | 1.5.x   | ✅ Sí              |
 | 1.4.x   | ✅ Sí              |
 | 1.3.x   | ❌ No (actualizar) |
@@ -35,4 +36,4 @@ Tómate en serio la seguridad de Dxrk. Reportar vulnerabilidades de forma respon
 
 - Nunca se commiten secretos (tokens, API keys, contraseñas). El repo tiene .gitignore que cubre `.env*` (con excepción documentada de `.env.example`, que no lleva valores reales).
 - Los secretos (tokens de API, credenciales) viven SOLO en archivos locales fuera del repo (`.env`, variables de entorno). Nota: Dxrk no publica en PyPI, así que no hay tokens de PyPI que gestionar.
-- Los cambios con impacto en seguridad pasan revisión de código y el CI ejecuta mypy + pytest en cada PR.
+- Los cambios con impacto en seguridad pasan revisión de código y el CI ejecuta `ruff check` + `ruff format --check`, `mypy dxrk scripts`, `actionlint`, `uv audit`, `zensical build --strict` y `pytest` con cobertura del 100% en cada PR.
