@@ -9,6 +9,10 @@ on:
 permissions:
   contents: read
 
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   test:
     runs-on: ${{ matrix.os }}
@@ -71,9 +75,17 @@ jobs:
       - name: Type check (mypy)
         run: uv run mypy dxrk scripts
 
+      - name: Hygiene (pre-commit)
+        if: matrix.os == 'ubuntu-latest'
+        run: SKIP=ruff,ruff-format,mypy,actionlint uvx pre-commit==4.7.0 run --all-files
+
       - name: Build docs (strict)
         if: matrix.os == 'ubuntu-latest'
-        run: uv run mkdocs build --strict
+        run: uv run zensical build --strict
+
+      - name: Build package (smoke)
+        if: matrix.os == 'ubuntu-latest'
+        run: uv build
 
       - name: Test (pytest + coverage)
         shell: bash

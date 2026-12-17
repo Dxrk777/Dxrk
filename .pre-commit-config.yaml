@@ -5,6 +5,8 @@ repos:
       - id: trailing-whitespace
       - id: end-of-file-fixer
       - id: check-yaml
+        # mkdocs.yml uses the python/name YAML tag for pymdownx fences.
+        args: [--unsafe]
       - id: check-added-large-files
       - id: check-json
       - id: check-merge-conflict
