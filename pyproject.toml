@@ -125,6 +125,7 @@ dev = [
     # mike 2.2.0 (latest) depends on verspec; verspec is archived but has no known vulnerabilities.
     "mike>=2.2.0",
     "mypy>=2.4.1",
+    "zensical>=0.1.6,<0.2",
 ]
 bench = [
     "pytest-benchmark>=5.3.1",
