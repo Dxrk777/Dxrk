@@ -15,16 +15,19 @@ repos:
   - repo: https://github.com/astral-sh/ruff-pre-commit
     rev: v0.16.4
     hooks:
-      - id: ruff
+      - id: ruff-check
         args: [--fix]
       - id: ruff-format
 
-  - repo: https://github.com/pre-commit/mirrors-mypy
-    rev: v2.4.1
+  # Local hook: mypy needs the project env (typed deps) to match CI.
+  - repo: local
     hooks:
       - id: mypy
-        additional_dependencies: [types-PyYAML]
-        files: ^dxrk/
+        name: mypy
+        entry: uv run mypy dxrk scripts
+        language: system
+        pass_filenames: false
+        files: ^(dxrk|scripts)/
 
   - repo: https://github.com/rhysd/actionlint
     rev: v1.7.12
