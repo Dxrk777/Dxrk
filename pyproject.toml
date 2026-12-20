@@ -32,7 +32,7 @@ dependencies = [
     "cryptography>=51.0.1,<52.0",
     "beautifulsoup4>=4.15.0,<5",
     "psutil>=7.2.2",
-    "urllib3>=2.8.0",
+    "urllib3>=2.8.1",
 ]
 
 [project.urls]
@@ -47,7 +47,7 @@ dxrk-py = "dxrk.__main__:main"
 
 [project.optional-dependencies]
 dev = ["pytest>=9.2.0", "pytest-cov>=7.1.0", "coverage>=7.18.0", "pytest-asyncio>=1.5.0"]
-typecheck = ["mypy>=2.4.1", "pytest>=9.2.0"]
+typecheck = ["mypy>=2.5.0", "pytest>=9.2.0"]
 swe = ["fire>=0.7.1", "python-dotenv>=1.2.4"]
 bench = ["pytest-benchmark>=5.3.1"]
 omni = ["edge-tts>=7.4.2,<8", "Pillow>=13.0.0,<14", "websockets>=17.4,<18"]
@@ -124,7 +124,7 @@ dev = [
     "mkdocstrings-python>=2.0.11",
     # mike 2.2.0 (latest) depends on verspec; verspec is archived but has no known vulnerabilities.
     "mike>=2.2.0",
-    "mypy>=2.4.1",
+    "mypy>=2.5.0",
     "zensical>=0.1.6,<0.2",
 ]
 bench = [
